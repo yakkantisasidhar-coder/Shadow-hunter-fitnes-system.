@@ -1,15 +1,17 @@
-import { Router, Response } from 'express';
+import { Router, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
+import { getActiveBackend } from '../db/pg.js';
+import { adminRepository, RepositoryNotFoundError } from '../db/repositories/index.js';
 import { requireAuth, requireSuperAdmin, AuthenticatedRequest } from '../middleware/auth.js';
-import { 
-  UserRole, 
-  SubRole, 
-  GymPermission, 
-  GymAccessRecord, 
-  TeamRole, 
-  TeamMember, 
+import {
+  UserRole,
+  SubRole,
+  GymPermission,
+  GymAccessRecord,
+  TeamRole,
+  TeamMember,
   TeamInvite,
-  GymClaimRequest 
+  GymClaimRequest
 } from '../types.js';
 
 export const adminRouter = Router();
@@ -18,7 +20,16 @@ export const adminRouter = Router();
 adminRouter.use(requireAuth, requireSuperAdmin);
 
 // Platform Metrics
-adminRouter.get('/metrics', (_req, res) => {
+adminRouter.get('/metrics', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const metrics = await adminRepository.getPlatformMetrics({ userId: req.user!.id });
+      return res.json(metrics);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const users = Object.values(dbStore.getData().userProfiles);
   const gyms = dbStore.getData().gyms;
   const payments = dbStore.getData().payments;
@@ -40,8 +51,21 @@ adminRouter.get('/metrics', (_req, res) => {
 });
 
 // User Administration
-adminRouter.get('/users', (req, res) => {
+adminRouter.get('/users', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { search, role } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const users = await adminRepository.listUsers(
+        { userId: req.user!.id },
+        { search: search as string | undefined, role: role as string | undefined }
+      );
+      return res.json({ users });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   let users = Object.values(dbStore.getData().userProfiles);
 
   if (search) {
@@ -57,9 +81,20 @@ adminRouter.get('/users', (req, res) => {
 });
 
 // Suspend / Restore User
-adminRouter.post('/users/:id/suspend', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/users/:id/suspend', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { suspend } = req.body; // boolean
   const targetUserId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const user = await adminRepository.setUserSuspension({ userId: req.user!.id }, targetUserId, Boolean(suspend), req.user!.email);
+      return res.json({ profile: user });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
   const profile = dbStore.getUserProfile(targetUserId);
 
   if (!profile) return res.status(404).json({ error: 'User profile not found' });
@@ -85,9 +120,19 @@ adminRouter.post('/users/:id/suspend', (req: AuthenticatedRequest, res: Response
 });
 
 // Role & Permission Management
-adminRouter.post('/users/:id/role', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/users/:id/role', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const targetUserId = req.params.id as string;
   const { role, subRoles, gymId } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const user = await adminRepository.updateUserRole({ userId: req.user!.id }, targetUserId, String(role || 'individual'), subRoles, req.user!.email);
+      return res.json({ user });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const profile = dbStore.getUserProfile(targetUserId);
   const userRecord = dbStore.findUserById(targetUserId);
@@ -133,14 +178,27 @@ adminRouter.post('/users/:id/role', (req: AuthenticatedRequest, res: Response) =
 // ==========================================
 
 // 1. View all registered application users with search and gymAccess details
-adminRouter.get('/gym-access/users', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.get('/gym-access/users', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { search } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const [users, gyms] = await Promise.all([
+        adminRepository.listGymAccessUsers({ userId: req.user!.id }, search as string | undefined),
+        adminRepository.listGyms({ userId: req.user!.id })
+      ]);
+      return res.json({ users, gyms });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   let profiles = Object.values(dbStore.getData().userProfiles);
 
   if (search) {
     const s = (search as string).toLowerCase();
-    profiles = profiles.filter(p => 
-      p.fullName.toLowerCase().includes(s) || 
+    profiles = profiles.filter(p =>
+      p.fullName.toLowerCase().includes(s) ||
       p.email.toLowerCase().includes(s) ||
       p.id.toLowerCase().includes(s)
     );
@@ -163,11 +221,30 @@ adminRouter.get('/gym-access/users', (req: AuthenticatedRequest, res: Response) 
 });
 
 // 2. Grant Gym Owner privileges & assign one or multiple gyms with granular permissions
-adminRouter.post('/gym-access/grant', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/gym-access/grant', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { userId, gymIds, permissions, role = 'gym_owner' } = req.body;
 
   if (!userId || !gymIds || !Array.isArray(gymIds) || gymIds.length === 0) {
     return res.status(400).json({ error: 'Target userId and at least one gymId are required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const granted = [];
+      for (const gId of gymIds) {
+        const rec = await adminRepository.grantGymAccess({ userId: req.user!.id }, {
+          targetUserId: String(userId),
+          gymId: String(gId),
+          role: String(role),
+          permissions: Array.isArray(permissions) ? permissions : [],
+          actorEmail: req.user!.email
+        });
+        granted.push(rec);
+      }
+      return res.json({ success: true, granted });
+    } catch (err) {
+      return next(err);
+    }
   }
 
   const profile = dbStore.getUserProfile(userId);
@@ -239,11 +316,20 @@ adminRouter.post('/gym-access/grant', (req: AuthenticatedRequest, res: Response)
 });
 
 // 3. Revoke Gym Owner privileges for a gym
-adminRouter.post('/gym-access/revoke', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/gym-access/revoke', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { userId, gymId } = req.body;
 
   if (!userId || !gymId) {
     return res.status(400).json({ error: 'Target userId and gymId are required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      await adminRepository.revokeGymAccess({ userId: req.user!.id }, String(userId), String(gymId), req.user!.email);
+      return res.json({ success: true, message: `Privileges revoked for gym '${gymId}'.` });
+    } catch (err) {
+      return next(err);
+    }
   }
 
   const profile = dbStore.getUserProfile(userId);
@@ -285,11 +371,21 @@ adminRouter.post('/gym-access/revoke', (req: AuthenticatedRequest, res: Response
 });
 
 // 4. Temporarily suspend / restore gym access
-adminRouter.post('/gym-access/status', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/gym-access/status', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { userId, gymId, status } = req.body; // 'active' | 'suspended'
 
   if (!userId || !gymId || !status) {
     return res.status(400).json({ error: 'Target userId, gymId, and status are required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const rec = await adminRepository.updateGymAccessStatus({ userId: req.user!.id }, String(userId), String(gymId), String(status), req.user!.email);
+      return res.json({ success: true, message: `Access status updated to '${status}'.`, access: rec });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
   }
 
   const profile = dbStore.getUserProfile(userId);
@@ -321,11 +417,21 @@ adminRouter.post('/gym-access/status', (req: AuthenticatedRequest, res: Response
 });
 
 // 5. Modify individual permissions for a user's gym grant
-adminRouter.post('/gym-access/permissions', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/gym-access/permissions', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { userId, gymId, permissions } = req.body;
 
   if (!userId || !gymId || !Array.isArray(permissions)) {
     return res.status(400).json({ error: 'Target userId, gymId, and permissions array are required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const rec = await adminRepository.updateGymAccessPermissions({ userId: req.user!.id }, String(userId), String(gymId), permissions, req.user!.email);
+      return res.json({ success: true, access: rec });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
   }
 
   const profile = dbStore.getUserProfile(userId);
@@ -357,9 +463,22 @@ adminRouter.post('/gym-access/permissions', (req: AuthenticatedRequest, res: Res
 });
 
 // 6. View complete authorization history
-adminRouter.get('/gym-access/history', (_req, res) => {
-  const logs = dbStore.getData().auditLogs.filter(l => 
-    l.action.startsWith('GYM_ACCESS_') || 
+adminRouter.get('/gym-access/history', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const logs = await adminRepository.listAuditLogs({ userId: req.user!.id });
+      const history = logs.filter((l: any) =>
+        String(l.action || '').startsWith('GYM_ACCESS_') ||
+        ['ASSIGN_ROLE', 'APPROVE_GYM', 'UPDATE_GYM_STATUS', 'CHANGE_GYM_STATUS'].includes(l.action)
+      );
+      return res.json({ history });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const logs = dbStore.getData().auditLogs.filter(l =>
+    l.action.startsWith('GYM_ACCESS_') ||
     l.action === 'ASSIGN_ROLE' ||
     l.action === 'APPROVE_GYM' ||
     l.action === 'UPDATE_GYM_STATUS'
@@ -368,20 +487,49 @@ adminRouter.get('/gym-access/history', (_req, res) => {
 });
 
 // Gym Administration
-adminRouter.get('/gyms', (_req, res) => {
+adminRouter.get('/gyms', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gyms = await adminRepository.listGyms({ userId: req.user!.id });
+      return res.json({ gyms });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const gyms = dbStore.getData().gyms;
   res.json({ gyms });
 });
 
 // Approve or Suspend Gym
-adminRouter.post('/gyms/:id/status', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/gyms/:id/status', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { status } = req.body; // 'approved' | 'suspended' | 'pending'
   const gymId = req.params.id as string;
+  if (
+    typeof status !== 'string' ||
+    !['pending', 'approved', 'suspended'].includes(status)
+  ) {
+    return res.status(400).json({
+      error: 'Invalid gym status. Allowed values: pending, approved, suspended.'
+    });
+  }
+
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await adminRepository.updateGymStatus({ userId: req.user!.id }, gymId, String(status), req.user!.email);
+      return res.json({ gym });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
 
   if (!gym) return res.status(404).json({ error: 'Gym not found' });
 
-  gym.status = status;
+  gym.status = status as 'pending' | 'approved' | 'suspended';
   dbStore.save();
 
   dbStore.addAuditLog({
@@ -399,7 +547,16 @@ adminRouter.post('/gyms/:id/status', (req: AuthenticatedRequest, res: Response) 
 });
 
 // Audit Logs
-adminRouter.get('/audit-logs', (_req, res) => {
+adminRouter.get('/audit-logs', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const logs = await adminRepository.listAuditLogs({ userId: req.user!.id }, req.query as any);
+      return res.json({ logs, auditLogs: logs });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const logs = dbStore.getData().auditLogs || [];
   res.json({ logs, auditLogs: logs });
 });
@@ -438,7 +595,16 @@ adminRouter.get('/analytics', (_req, res) => {
 // ==========================================
 
 // Get All Platform Gyms with Claim & Verification Status
-adminRouter.get('/gym-network', (_req, res) => {
+adminRouter.get('/gym-network', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gyms = await adminRepository.listGyms({ userId: req.user!.id });
+      return res.json({ gyms });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const gyms = dbStore.getData().gyms;
   const members = dbStore.getData().gymMembers || [];
   const brandings = dbStore.getData().gymBrandings || {};
@@ -486,15 +652,40 @@ adminRouter.get('/gym-network', (_req, res) => {
 });
 
 // Get All Gym Claim Requests
-adminRouter.get('/claims', (_req, res) => {
+adminRouter.get('/claims', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const claims = await adminRepository.listGymClaims({ userId: req.user!.id });
+      return res.json({ claims });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const claims = dbStore.getData().gymClaims || [];
   res.json({ claims });
 });
 
 // Review Gym Claim (Approve / Reject / Under Review)
-adminRouter.post('/claims/:claimId/review', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/claims/:claimId/review', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const claimId = req.params.claimId as string;
   const { status, reviewNotes } = req.body; // 'approved' | 'rejected' | 'under_review'
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const claim = await adminRepository.reviewGymClaim(
+        { userId: req.user!.id },
+        claimId,
+        status === 'approved' ? 'approve' : 'reject',
+        req.user!.email,
+        reviewNotes
+      );
+      return res.json({ claim });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const claims = dbStore.getData().gymClaims || [];
   const claim = claims.find(c => c.id === claimId);
@@ -593,9 +784,24 @@ adminRouter.post('/claims/:claimId/review', (req: AuthenticatedRequest, res: Res
 });
 
 // Directly Assign or Revoke Gym Ownership
-adminRouter.post('/gym-network/:id/ownership', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/gym-network/:id/ownership', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { newOwnerUserId, revokeOnly = false, notes } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await adminRepository.transferGymOwnership(
+        { userId: req.user!.id },
+        gymId,
+        revokeOnly ? '' : String(newOwnerUserId || ''),
+        req.user!.email
+      );
+      return res.json({ gym });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
   if (!gym) return res.status(404).json({ error: 'Gym not found' });
@@ -680,12 +886,28 @@ adminRouter.post('/gym-network/:id/ownership', (req: AuthenticatedRequest, res: 
 });
 
 // View Complete Gym History (Ownership + Audits)
-adminRouter.get('/gym-network/:id/history', (req, res) => {
+adminRouter.get('/gym-network/:id/history', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const [gyms, logs] = await Promise.all([
+        adminRepository.listGyms({ userId: req.user!.id }),
+        adminRepository.listAuditLogs({ userId: req.user!.id })
+      ]);
+      const gym = gyms.find((g: any) => g.id === gymId);
+      if (!gym) return res.status(404).json({ error: 'Gym not found' });
+      const auditLogs = logs.filter((l: any) => l.gym_id === gymId || l.target_id === gymId);
+      return res.json({ gym, ownershipHistory: gym.ownership_history || [], auditLogs });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
   if (!gym) return res.status(404).json({ error: 'Gym not found' });
 
-  const auditLogs = dbStore.getData().auditLogs.filter(l => 
+  const auditLogs = dbStore.getData().auditLogs.filter(l =>
     l.targetId === gymId || (l.details && l.details.includes(gym.name))
   );
 
@@ -701,18 +923,46 @@ adminRouter.get('/gym-network/:id/history', (req, res) => {
 // ==========================================
 
 // Get Team Members & Pending Invites
-adminRouter.get('/team', (_req, res) => {
+adminRouter.get('/team', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const teamMembers = await adminRepository.listPlatformTeam({ userId: req.user!.id });
+      return res.json({ teamMembers, teamInvites: [] });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const teamMembers = dbStore.getData().teamMembers || [];
   const teamInvites = dbStore.getData().teamInvites || [];
   res.json({ teamMembers, teamInvites });
 });
 
 // Invite Team Member
-adminRouter.post('/team/invite', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/team/invite', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { email, fullName, role, customRoleName, allowedGyms = 'all', permissions = [] } = req.body;
 
   if (!email || !role) {
     return res.status(400).json({ error: 'Email and team role are required' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const isPlatformOwner = req.user?.email === 'admin@shadowhunter.com' || req.user?.id === 'user-admin-1';
+      if (role === 'super_admin' && !isPlatformOwner) {
+        return res.status(403).json({ error: 'Hierarchy Restriction: Only the Platform Owner can grant or invite Super Admin accounts.' });
+      }
+      const member = await adminRepository.invitePlatformTeamMember({ userId: req.user!.id }, {
+        id: `team-${Date.now()}`,
+        email: String(email),
+        fullName: String(fullName || email.split('@')[0]),
+        role: String(role),
+        permissions: Array.isArray(permissions) ? permissions : []
+      });
+      return res.status(201).json({ member });
+    } catch (err) {
+      return next(err);
+    }
   }
 
   // PLATFORM OWNER HIERARCHY LOCK:
@@ -775,7 +1025,20 @@ adminRouter.post('/team/invite', (req: AuthenticatedRequest, res: Response) => {
 });
 
 // Edit Team Member Permissions & Scopes
-adminRouter.post('/team/:memberId/permissions', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/team/:memberId/permissions', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const member = await adminRepository.updatePlatformTeamPermissions(
+        { userId: req.user!.id },
+        String(req.params.memberId),
+        Array.isArray(req.body.permissions) ? req.body.permissions : []
+      );
+      return res.json({ member });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
   const memberId = req.params.memberId as string;
   const { role, customRoleName, allowedGyms, permissions } = req.body;
 
@@ -816,7 +1079,20 @@ adminRouter.post('/team/:memberId/permissions', (req: AuthenticatedRequest, res:
 });
 
 // Suspend / Restore Team Member
-adminRouter.post('/team/:memberId/status', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/team/:memberId/status', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const member = await adminRepository.updatePlatformTeamStatus(
+        { userId: req.user!.id },
+        String(req.params.memberId),
+        String(req.body.status || 'active')
+      );
+      return res.json({ member });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
   const memberId = req.params.memberId as string;
   const { status } = req.body; // 'active' | 'suspended' | 'revoked'
 
@@ -847,7 +1123,15 @@ adminRouter.post('/team/:memberId/status', (req: AuthenticatedRequest, res: Resp
 });
 
 // Revoke and Remove Team Member
-adminRouter.delete('/team/:memberId', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.delete('/team/:memberId', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      await adminRepository.deletePlatformTeamMember({ userId: req.user!.id }, String(req.params.memberId));
+      return res.json({ success: true });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const memberId = req.params.memberId as string;
   const members = dbStore.getData().teamMembers || [];
   const member = members.find(m => m.id === memberId);
@@ -876,8 +1160,20 @@ adminRouter.delete('/team/:memberId', (req: AuthenticatedRequest, res: Response)
 });
 
 // Team Audit Logs
-adminRouter.get('/team/audit', (_req, res) => {
-  const logs = dbStore.getData().auditLogs.filter(l => 
+adminRouter.get('/team/audit', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const allLogs = await adminRepository.listAuditLogs({ userId: req.user!.id });
+      const logs = allLogs.filter((l: any) =>
+        String(l.action || '').startsWith('TEAM_') || String(l.action || '').startsWith('CLAIM_')
+      );
+      return res.json({ logs });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const logs = dbStore.getData().auditLogs.filter(l =>
     l.action.startsWith('TEAM_') || l.action.startsWith('CLAIM_')
   );
   res.json({ logs });
@@ -887,7 +1183,16 @@ adminRouter.get('/team/audit', (_req, res) => {
 // SUPER ADMIN – WHATSAPP INTEGRATION HEALTH
 // ==========================================
 
-adminRouter.get('/whatsapp-health', (_req, res) => {
+adminRouter.get('/whatsapp-health', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const health = await adminRepository.getWhatsAppHealth({ userId: req.user!.id });
+      return res.json(health);
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const store = dbStore.getData();
   const integrations = Object.values(store.whatsappIntegrations || {});
   const gyms = store.gyms || [];
@@ -926,10 +1231,20 @@ adminRouter.get('/whatsapp-health', (_req, res) => {
 // ==========================================
 
 // Verify or Flag Gym Official Website
-adminRouter.post('/verify-gym-website', (req: AuthenticatedRequest, res: Response) => {
-  const { gymId, action, reviewNotes } = req.body; // action: 'verify' | 'flag' | 'unverify'
+adminRouter.post('/verify-gym-website', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const { gymId, action, reviewNotes, websiteUrl } = req.body; // action: 'verify' | 'flag' | 'unverify'
   if (!gymId || !action) {
     return res.status(400).json({ error: 'gymId and action are required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await adminRepository.verifyGymWebsite({ userId: req.user!.id }, String(gymId), websiteUrl, action === 'verify');
+      return res.json({ success: true, gymId, websiteStatus: gym.website_status, websiteUrl: gym.website_url });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
   }
 
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
@@ -962,42 +1277,106 @@ adminRouter.post('/verify-gym-website', (req: AuthenticatedRequest, res: Respons
 });
 
 // Verify Trainer Certifications
-adminRouter.post('/verify-trainer-certification', (req: AuthenticatedRequest, res: Response) => {
-  const { trainerId, certName, verified } = req.body;
-  if (!trainerId || !certName) {
-    return res.status(400).json({ error: 'trainerId and certName are required.' });
-  }
+// Verify Trainer Certifications
+adminRouter.post('/verify-trainer-certification', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const { trainerId, certName, verified, reviewNote } = req.body;
 
-  const trainer = dbStore.getData().gymTrainers.find(t => t.id === trainerId);
-  if (!trainer) return res.status(404).json({ error: 'Trainer not found.' });
-
-  if (!trainer.certifications) trainer.certifications = [];
-  const cert = trainer.certifications.find(c => c.name.toLowerCase() === certName.toLowerCase());
-
-  if (cert) {
-    cert.verified = Boolean(verified);
-  } else {
-    trainer.certifications.push({
-      name: certName,
-      issuingOrg: 'Accredited Sports Institution',
-      year: new Date().getFullYear(),
-      verified: Boolean(verified)
+  if (
+    typeof trainerId !== 'string' || !trainerId.trim() ||
+    typeof certName !== 'string' || !certName.trim() ||
+    typeof verified !== 'boolean'
+  ) {
+    return res.status(400).json({
+      error: 'trainerId, certName and boolean verified are required.'
     });
   }
 
+  if (reviewNote !== undefined && typeof reviewNote !== 'string') {
+    return res.status(400).json({ error: 'reviewNote must be a string.' });
+  }
+
+  if (!req.user?.id || !req.user.email) {
+    return res.status(401).json({ error: 'Authenticated administrator identity is required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const trainer = await adminRepository.verifyTrainerCertification(
+        { userId: req.user.id },
+        trainerId.trim(),
+        certName.trim(),
+        verified,
+        req.user.email,
+        reviewNote?.trim()
+      );
+
+      return res.json({ success: true, trainerId, trainer });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) {
+        return res.status(404).json({ error: err.message });
+      }
+
+      if (
+        err instanceof Error &&
+        err.message.includes('Supporting certificate evidence is required')
+      ) {
+        return res.status(400).json({ error: err.message });
+      }
+
+      return next(err);
+    }
+  }
+
+  const trainer = dbStore.getData().gymTrainers.find(
+    t => t.id === trainerId.trim()
+  );
+
+  if (!trainer) {
+    return res.status(404).json({ error: 'Trainer not found.' });
+  }
+
+  const cert = trainer.certifications?.find(
+    c => c.name.toLowerCase() === certName.trim().toLowerCase()
+  );
+
+  if (!cert) {
+    return res.status(404).json({
+      error: `Certificate '${certName}' not found for this trainer.`
+    });
+  }
+
+  if (verified && !cert.evidenceUrl && !cert.evidenceReference) {
+    return res.status(400).json({
+      error: 'Supporting certificate evidence is required before verification.'
+    });
+  }
+
+  cert.verified = verified;
+  cert.reviewedAt = new Date().toISOString();
+  cert.reviewedBy = req.user.id;
+
+  if (reviewNote !== undefined) {
+    cert.reviewNote = reviewNote.trim();
+  }
+
   dbStore.addAuditLog({
-    actorId: req.user?.id || 'admin',
-    actorEmail: req.user?.email || 'admin@shadowhunter.com',
+    actorId: req.user.id,
+    actorEmail: req.user.email,
     actorRole: 'super_admin',
     action: 'TRAINER_CERT_VERIFICATION',
-    targetType: 'user',
-    targetId: trainerId,
-    details: `Certification '${certName}' set to verified=${Boolean(verified)} for coach ${trainer.name}`,
+    targetType: 'trainer',
+    targetId: trainer.id,
+    details: `Certificate '${cert.name}' set to verified=${verified}. Note: ${reviewNote?.trim() || 'None'}`,
     ipAddress: req.ip || '127.0.0.1'
   });
 
   dbStore.save();
-  res.json({ success: true, trainerId, certifications: trainer.certifications });
+
+  return res.json({
+    success: true,
+    trainerId,
+    certifications: trainer.certifications
+  });
 });
 
 // ==========================================
@@ -1050,8 +1429,24 @@ adminRouter.get('/permanent-ids/search', (req: AuthenticatedRequest, res: Respon
 });
 
 // Get Gym Subscription Entitlements & Search
-adminRouter.get('/subscription-centre/gyms', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.get('/subscription-centre/gyms', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const query = (req.query.q as string || '').toLowerCase().trim();
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      let gyms = await adminRepository.listSubscriptionCentreGyms({ userId: req.user!.id });
+      if (query) {
+        gyms = gyms.filter((g: any) =>
+          String(g.name || '').toLowerCase().includes(query) ||
+          String(g.id || '').toLowerCase().includes(query)
+        );
+      }
+      return res.json({ gyms });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const store = dbStore.getData();
   if (!store.gymEntitlements) store.gymEntitlements = {};
 
@@ -1108,7 +1503,7 @@ adminRouter.get('/subscription-centre/gyms', (req: AuthenticatedRequest, res: Re
 });
 
 // Update Subscription Entitlement (Upgrade, Downgrade, Extend, Suspend)
-adminRouter.post('/subscription-centre/update-entitlement', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/subscription-centre/update-entitlement', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const {
     gymId,
     planId,
@@ -1123,6 +1518,21 @@ adminRouter.post('/subscription-centre/update-entitlement', (req: AuthenticatedR
   } = req.body;
 
   if (!gymId) return res.status(400).json({ error: 'gymId is required' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const entitlement = await adminRepository.updateGymEntitlement({ userId: req.user!.id }, String(gymId), {
+        planId,
+        planName,
+        status,
+        expiryDate,
+        enabledFeatures
+      });
+      return res.json({ success: true, entitlement });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const store = dbStore.getData();
   if (!store.gymEntitlements) store.gymEntitlements = {};
@@ -1177,15 +1587,37 @@ adminRouter.post('/subscription-centre/update-entitlement', (req: AuthenticatedR
 });
 
 // Platform Staff & Granular Permission Management
-adminRouter.get('/platform-staff/groups', (_req: AuthenticatedRequest, res: Response) => {
+adminRouter.get('/platform-staff/groups', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const permissionGroups = await adminRepository.listStaffGroups({ userId: req.user!.id });
+      return res.json({ permissionGroups });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const store = dbStore.getData();
   if (!store.platformStaffRoles) store.platformStaffRoles = [];
   res.json({ permissionGroups: store.platformStaffRoles });
 });
 
-adminRouter.post('/platform-staff/groups', (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post('/platform-staff/groups', async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const { name, description, permissions, assignedGymIds } = req.body;
   if (!name || !permissions) return res.status(400).json({ error: 'Name and permissions are required' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const group = await adminRepository.createStaffGroup({ userId: req.user!.id }, {
+        id: `group-${Date.now()}`,
+        name: String(name),
+        permissions: Array.isArray(permissions) ? permissions : []
+      });
+      return res.status(201).json({ group });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const store = dbStore.getData();
   if (!store.platformStaffRoles) store.platformStaffRoles = [];
@@ -1220,14 +1652,20 @@ adminRouter.post('/platform-staff/groups', (req: AuthenticatedRequest, res: Resp
 // DISASTER RECOVERY & ATOMIC BACKUP MANAGEMENT
 // ==========================================
 
-// List Available Database Backups
+// List Available Database Backups (JSON backend only)
 adminRouter.get('/backups', requireSuperAdmin, (_req: AuthenticatedRequest, res: Response) => {
+  if (getActiveBackend() === 'postgres') {
+    return res.status(400).json({ error: 'JSON snapshot backups are only supported when DB_BACKEND=json.' });
+  }
   const backups = dbStore.listBackups();
   res.json({ backups, total: backups.length });
 });
 
-// Trigger Snapshot Backup
+// Trigger Snapshot Backup (JSON backend only)
 adminRouter.post('/backups/create', requireSuperAdmin, (req: AuthenticatedRequest, res: Response) => {
+  if (getActiveBackend() === 'postgres') {
+    return res.status(400).json({ error: 'JSON snapshot backups are only supported when DB_BACKEND=json.' });
+  }
   const { label } = req.body;
   const backup = dbStore.createBackup(label || 'admin_snapshot');
 
@@ -1249,8 +1687,11 @@ adminRouter.post('/backups/create', requireSuperAdmin, (req: AuthenticatedReques
   });
 });
 
-// Restore Snapshot Backup
+// Restore Snapshot Backup (JSON backend only)
 adminRouter.post('/backups/restore', requireSuperAdmin, (req: AuthenticatedRequest, res: Response) => {
+  if (getActiveBackend() === 'postgres') {
+    return res.status(400).json({ error: 'JSON snapshot restore is only supported when DB_BACKEND=json.' });
+  }
   const { filename } = req.body;
   if (!filename) {
     return res.status(400).json({ error: 'Snapshot filename is required for restoration.' });

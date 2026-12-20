@@ -1,0 +1,184 @@
+// server/src/db/repositories/userProfileRepository.ts
+import { withDbContext, VerifiedDbContext } from '../context.js';
+import { SubRole, UserProfile, UserRole } from '../../types.js';
+
+export interface CreateUserProfileInput {
+  id?: string;
+  email: string;
+  fullName: string;
+  role?: UserRole;
+  subscriptionTier?: UserProfile['subscriptionTier'];
+  customAvatarUrl?: string;
+  publicDisplayName?: string;
+  publicBio?: string;
+}
+
+export interface UpdateUserProfileInput {
+  fullName?: string;
+  customAvatarUrl?: string;
+  publicProfileEnabled?: boolean;
+  publicDisplayName?: string;
+  publicBio?: string;
+  privacySettings?: UserProfile['privacySettings'];
+}
+
+function mapProfileRow(row: any): UserProfile {
+  return {
+    id: row.user_id || row.id,
+    email: row.email || '',
+    fullName: row.full_name,
+    role: (row.role || 'individual') as UserRole,
+    subRoles: Array.isArray(row.sub_roles) ? (row.sub_roles as SubRole[]) : [],
+    subscriptionTier: (row.subscription_tier || 'free') as UserProfile['subscriptionTier'],
+    customAvatarUrl: row.custom_avatar_url ?? undefined,
+    publicProfileEnabled: row.public_profile_enabled ?? true,
+    publicDisplayName: row.public_display_name ?? row.full_name,
+    publicBio: row.public_bio ?? undefined,
+    privacySettings: row.privacy_settings ?? {
+      showBio: true,
+      showBadges: true,
+      showChallenges: true,
+      showConsistency: true,
+      showRankings: true
+    },
+    districtRank: row.district_rank ?? undefined,
+    stateRank: row.state_rank ?? undefined,
+    nationalRank: row.national_rank ?? undefined,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at)
+  };
+}
+
+/**
+ * User Profile Repository.
+ * Enforces strict self-isolation: all reads/creates/updates operate ONLY on `ctx.userId`
+ * inside `withDbContext(ctx)`. One user can never read or modify another user's private profile.
+ */
+export const userProfileRepository = {
+  async getPublicMemberProfile(memberId: string): Promise<{ status: 'found' | 'private' | 'not_found'; member?: any }> {
+    if (!memberId || !memberId.trim()) return { status: 'not_found' };
+    return withDbContext({ userId: 'anon', gymId: null }, async (db) => {
+      const res = await db.query<{ result: any }>(
+        `SELECT app.get_public_member_profile($1) AS result`,
+        [memberId.trim()]
+      );
+      const result = res.rows[0]?.result;
+      if (!result || result.status === 'not_found') return { status: 'not_found' };
+      if (result.status === 'private') return { status: 'private' };
+      return { status: 'found', member: result.member };
+    });
+  },
+
+  async getOwnProfile(ctx: VerifiedDbContext): Promise<UserProfile | null> {
+    if (!ctx.userId) {
+      throw new Error('Authenticated user context is required to read user profile.');
+    }
+
+    return withDbContext(ctx, async (db) => {
+      const res = await db.query(
+        `SELECT id, user_id, email, full_name, role, sub_roles, subscription_tier,
+                custom_avatar_url, public_profile_enabled, public_display_name, public_bio,
+                privacy_settings, district_rank, state_rank, national_rank, created_at, updated_at
+         FROM public.user_profiles
+         WHERE user_id = $1
+         LIMIT 1`,
+        [ctx.userId]
+      );
+      return res.rows[0] ? mapProfileRow(res.rows[0]) : null;
+    });
+  },
+
+  async createProfile(ctx: VerifiedDbContext, input: CreateUserProfileInput): Promise<UserProfile> {
+    if (!ctx.userId) {
+      throw new Error('Authenticated user context is required to create user profile.');
+    }
+
+    // Prevent role escalation: never allow creating a super_admin profile from client input
+    const safeRole: UserRole =
+      input.role === 'gym_member' || input.role === 'gym_owner' || input.role === 'individual'
+        ? input.role
+        : 'individual';
+
+    const profileId = input.id || ctx.userId;
+
+    return withDbContext(ctx, async (db) => {
+      const res = await db.query(
+        `INSERT INTO public.user_profiles (
+           id, user_id, email, full_name, role, subscription_tier,
+           custom_avatar_url, public_display_name, public_bio
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         RETURNING id, user_id, email, full_name, role, sub_roles, subscription_tier,
+                   custom_avatar_url, public_profile_enabled, public_display_name, public_bio,
+                   privacy_settings, district_rank, state_rank, national_rank, created_at, updated_at`,
+        [
+          profileId,
+          ctx.userId,
+          input.email.trim().toLowerCase(),
+          input.fullName.trim(),
+          safeRole,
+          input.subscriptionTier || 'free',
+          input.customAvatarUrl ?? null,
+          input.publicDisplayName ?? input.fullName.trim(),
+          input.publicBio ?? null
+        ]
+      );
+      return mapProfileRow(res.rows[0]);
+    });
+  },
+
+  async updateOwnProfile(
+    ctx: VerifiedDbContext,
+    patch: UpdateUserProfileInput
+  ): Promise<UserProfile | null> {
+    if (!ctx.userId) {
+      throw new Error('Authenticated user context is required to update user profile.');
+    }
+
+    const updates: string[] = [];
+    const values: unknown[] = [ctx.userId];
+
+    if (patch.fullName !== undefined) {
+      values.push(patch.fullName.trim());
+      updates.push(`full_name = $${values.length}`);
+    }
+    if (patch.customAvatarUrl !== undefined) {
+      values.push(patch.customAvatarUrl);
+      updates.push(`custom_avatar_url = $${values.length}`);
+    }
+    if (patch.publicProfileEnabled !== undefined) {
+      values.push(patch.publicProfileEnabled);
+      updates.push(`public_profile_enabled = $${values.length}`);
+    }
+    if (patch.publicDisplayName !== undefined) {
+      values.push(patch.publicDisplayName);
+      updates.push(`public_display_name = $${values.length}`);
+    }
+    if (patch.publicBio !== undefined) {
+      values.push(patch.publicBio);
+      updates.push(`public_bio = $${values.length}`);
+    }
+    if (patch.privacySettings !== undefined) {
+      values.push(JSON.stringify(patch.privacySettings));
+      updates.push(`privacy_settings = $${values.length}::jsonb`);
+    }
+
+    if (updates.length === 0) {
+      return this.getOwnProfile(ctx);
+    }
+
+    updates.push('updated_at = NOW()');
+
+    return withDbContext(ctx, async (db) => {
+      const res = await db.query(
+        `UPDATE public.user_profiles
+         SET ${updates.join(', ')}
+         WHERE user_id = $1
+         RETURNING id, user_id, email, full_name, role, sub_roles, subscription_tier,
+                   custom_avatar_url, public_profile_enabled, public_display_name, public_bio,
+                   privacy_settings, district_rank, state_rank, national_rank, created_at, updated_at`,
+        values
+      );
+      return res.rows[0] ? mapProfileRow(res.rows[0]) : null;
+    });
+  }
+};

@@ -1,25 +1,25 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { 
-  UserProfile, 
-  Exercise, 
-  WorkoutProgram, 
-  WorkoutHistoryItem, 
-  DailyNutritionLog, 
-  BodyMeasurementLog, 
-  ProgressPhoto, 
-  FitnessChallenge, 
-  AchievementBadge, 
-  Gym, 
-  GymMemberRecord, 
-  GymTrainer, 
-  GymAnnouncement, 
-  GymCompetition, 
-  SubscriptionPlan, 
-  PaymentTransaction, 
-  AppNotification, 
-  AuditLogItem, 
+import {
+  UserProfile,
+  Exercise,
+  WorkoutProgram,
+  WorkoutHistoryItem,
+  DailyNutritionLog,
+  BodyMeasurementLog,
+  ProgressPhoto,
+  FitnessChallenge,
+  AchievementBadge,
+  Gym,
+  GymMemberRecord,
+  GymTrainer,
+  GymAnnouncement,
+  GymCompetition,
+  SubscriptionPlan,
+  PaymentTransaction,
+  AppNotification,
+  AuditLogItem,
   ChatMessage,
   GymMessage,
   GymInvoice,
@@ -49,16 +49,18 @@ import {
   UserMissionProgress,
   PermanentIdRecord,
   GymSubscriptionEntitlement,
-  PlatformStaffPermissionGroup
+  PlatformStaffPermissionGroup,
+  GymGroupClass
 } from '../types.js';
 import { SEED_EXERCISES, SEED_WORKOUT_PROGRAMS, SEED_SUBSCRIPTION_PLANS } from './seedData.js';
-import { 
-  SEED_GYM_PLANS, 
-  SEED_GYM_MEMBERS, 
-  SEED_GYM_INVOICES, 
-  SEED_GYM_PAYMENTS, 
-  SEED_GYM_ATTENDANCE, 
-  SEED_GYM_EXPENSES 
+import {
+  SEED_GYM_PLANS,
+  SEED_GYM_MEMBERS,
+  SEED_GYM_INVOICES,
+  SEED_GYM_PAYMENTS,
+  SEED_GYM_ATTENDANCE,
+  SEED_GYM_EXPENSES,
+  SEED_GYM_GROUP_CLASSES
 } from './gymManagementSeed.js';
 import {
   SEED_PT_PACKAGES,
@@ -92,6 +94,10 @@ export interface DatabaseSchema {
     email: string;
     passwordHash: string;
     role: UserProfile['role'];
+    isVerified?: boolean;
+    verificationToken?: string;
+    resetToken?: string;
+    resetTokenExpires?: string;
   }>;
   userProfiles: Record<string, UserProfile>;
   exercises: Exercise[];
@@ -139,6 +145,7 @@ export interface DatabaseSchema {
   permanentIds: PermanentIdRecord[];
   gymEntitlements: Record<string, GymSubscriptionEntitlement>;
   platformStaffRoles: PlatformStaffPermissionGroup[];
+  gymGroupClasses?: GymGroupClass[];
 }
 
 class DatabaseStore {
@@ -156,10 +163,54 @@ class DatabaseStore {
   }
 
   private loadDatabase(): DatabaseSchema {
-    if (fs.existsSync(DB_FILE)) {
+    const tryParseFile = (filePath: string): DatabaseSchema | null => {
       try {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
-        const parsed: DatabaseSchema = JSON.parse(raw);
+        if (!fs.existsSync(filePath)) return null;
+        const raw = fs.readFileSync(filePath, 'utf-8');
+        if (!raw || raw.trim().length === 0) return null;
+        const parsed = JSON.parse(raw) as DatabaseSchema;
+        if (parsed && Array.isArray(parsed.users) && parsed.userProfiles) {
+          return parsed;
+        }
+      } catch (e) {
+        console.warn(`[DB RECOVERY] Corrupt database file encountered at ${filePath}:`, (e as any)?.message);
+      }
+      return null;
+    };
+
+    let parsed: DatabaseSchema | null = null;
+
+    if (fs.existsSync(DB_FILE)) {
+      parsed = tryParseFile(DB_FILE);
+      if (!parsed) {
+        console.warn('[DB RECOVERY] Primary db.json is corrupted or unreadable. Initiating recovery sequence...');
+        // Attempt 1: Load from rolling db.json.bak
+        const bakPath = path.join(DATA_DIR, 'db.json.bak');
+        parsed = tryParseFile(bakPath);
+        if (parsed) {
+          console.log('[DB RECOVERY] Successfully recovered database state from db.json.bak');
+        } else {
+          // Attempt 2: Recover from latest backup snapshot in backups directory
+          if (fs.existsSync(BACKUP_DIR)) {
+            const backups = fs.readdirSync(BACKUP_DIR)
+              .filter(f => f.endsWith('.json'))
+              .sort()
+              .reverse();
+            for (const backupFilename of backups) {
+              const candidatePath = path.join(BACKUP_DIR, backupFilename);
+              parsed = tryParseFile(candidatePath);
+              if (parsed) {
+                console.log(`[DB RECOVERY] Successfully recovered database state from snapshot ${backupFilename}`);
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (parsed) {
+      try {
         if (!parsed.gymMessages) parsed.gymMessages = [];
         if (!parsed.gymInvoices || parsed.gymInvoices.length === 0) parsed.gymInvoices = SEED_GYM_INVOICES;
         if (!parsed.gymPayments || parsed.gymPayments.length === 0) parsed.gymPayments = SEED_GYM_PAYMENTS;
@@ -167,6 +218,7 @@ class DatabaseStore {
         if (!parsed.gymExpenses || parsed.gymExpenses.length === 0) parsed.gymExpenses = SEED_GYM_EXPENSES;
         if (!parsed.gymPlans || parsed.gymPlans.length === 0) parsed.gymPlans = SEED_GYM_PLANS;
         if (!parsed.gymMembers || parsed.gymMembers.length <= 1) parsed.gymMembers = SEED_GYM_MEMBERS;
+        if (!parsed.gymGroupClasses || parsed.gymGroupClasses.length === 0) parsed.gymGroupClasses = SEED_GYM_GROUP_CLASSES;
 
         // Ecosystem entities initialization
         if (!parsed.ptPackages || parsed.ptPackages.length === 0) parsed.ptPackages = SEED_PT_PACKAGES;
@@ -212,8 +264,8 @@ class DatabaseStore {
           parsed.gymMembers.forEach(m => {
             if (!m.memberCategory) m.memberCategory = 'general';
             if (!m.activeServices) {
-              m.activeServices = m.id === 'gm-1' 
-                ? ['general_membership', 'personal_training'] 
+              m.activeServices = m.id === 'gm-1'
+                ? ['general_membership', 'personal_training']
                 : ['general_membership'];
             }
             if (!m.serviceDetails) {
@@ -258,6 +310,7 @@ class DatabaseStore {
                   'manage_gym_announcements',
                   'edit_gym_info',
                   'manage_personal_training',
+                  'manage_group_classes',
                   'manage_branding'
                 ],
                 assignedAt: new Date(Date.now() - 86400000 * 90).toISOString(),
@@ -267,6 +320,9 @@ class DatabaseStore {
           } else if (owner.gymAccess['gym-apex-1']) {
             if (!owner.gymAccess['gym-apex-1'].permissions.includes('manage_personal_training')) {
               owner.gymAccess['gym-apex-1'].permissions.push('manage_personal_training');
+            }
+            if (!owner.gymAccess['gym-apex-1'].permissions.includes('manage_group_classes')) {
+              owner.gymAccess['gym-apex-1'].permissions.push('manage_group_classes');
             }
             if (!owner.gymAccess['gym-apex-1'].permissions.includes('manage_branding')) {
               owner.gymAccess['gym-apex-1'].permissions.push('manage_branding');
@@ -281,7 +337,7 @@ class DatabaseStore {
         if (parsed.gymTrainers) {
           parsed.gymTrainers.forEach((t, idx) => {
             if (!t.profilePhotoUrl) {
-              t.profilePhotoUrl = idx === 0 
+              t.profilePhotoUrl = idx === 0
                 ? 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=300&q=80'
                 : 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=300&q=80';
             }
@@ -324,9 +380,7 @@ class DatabaseStore {
             }
             if (!t.publicContact) {
               t.publicContact = {
-                email: t.email,
-                phone: '+91 91234 56789',
-                showContact: true
+              showContact: false
               };
             }
             if (!t.approvedReviews || t.approvedReviews.length === 0) {
@@ -637,7 +691,22 @@ class DatabaseStore {
   public save() {
     try {
       this.ensureDirectoryExists();
-      fs.writeFileSync(DB_FILE, JSON.stringify(this.data, null, 2), 'utf-8');
+      const payload = JSON.stringify(this.data, null, 2);
+
+      // 1. Maintain a rolling valid backup copy before replacing primary database
+      const bakPath = path.join(DATA_DIR, 'db.json.bak');
+      if (fs.existsSync(DB_FILE)) {
+        try {
+          fs.copyFileSync(DB_FILE, bakPath);
+        } catch (_copyErr) {
+          // Non-fatal if backup copy fails
+        }
+      }
+
+      // 2. Atomic write via temporary file + atomic rename
+      const tempPath = path.join(DATA_DIR, `db.json.tmp.${Date.now()}.${Math.random().toString(36).substring(2, 7)}`);
+      fs.writeFileSync(tempPath, payload, 'utf-8');
+      fs.renameSync(tempPath, DB_FILE);
     } catch (err) {
       console.error('Failed to save db.json:', err);
     }
@@ -708,25 +777,25 @@ class DatabaseStore {
         {
           id: 'user-admin-1',
           email: 'admin@shadowhunter.com',
-          passwordHash: 'admin123', // In production use bcrypt
+          passwordHash: '$2a$10$x9sELkXPWNdh/t8J6CMgn.gz2O517suvILSqVZllUN5UpYh0Mb8G.', // admin123 (bcrypt hashed)
           role: 'super_admin'
         },
         {
           id: 'user-owner-1',
           email: 'owner@apexfitness.com',
-          passwordHash: 'owner123',
+          passwordHash: '$2a$10$EpNFyw4nXA5zaIaxwjrT3OPqxvt8c4Xnb/qD3rGV41O4b6R8aAiCW', // owner123 (bcrypt hashed)
           role: 'gym_owner'
         },
         {
           id: 'user-member-1',
           email: 'member@apexfitness.com',
-          passwordHash: 'member123',
+          passwordHash: '$2a$10$J0yPXdciCeyoFi2LHeSMVulwG5fFvoThQLkiqBKEK7YHKmtkUOW.K', // member123 (bcrypt hashed)
           role: 'gym_member'
         },
         {
           id: 'user-athlete-1',
           email: 'alex@shadowhunter.com',
-          passwordHash: 'athlete123',
+          passwordHash: '$2a$10$bHNNFsmog1aLllEdUX3USelJU381tfgsCoL7ygE2m/T3Fa9N/nCK.', // athlete123 (bcrypt hashed)
           role: 'individual'
         }
       ],
@@ -1244,7 +1313,8 @@ class DatabaseStore {
       userMissionProgress: [],
       permanentIds: [],
       gymEntitlements: {},
-      platformStaffRoles: []
+      platformStaffRoles: [],
+      gymGroupClasses: SEED_GYM_GROUP_CLASSES
     };
 
     return defaultData;
@@ -1261,6 +1331,23 @@ class DatabaseStore {
 
   public findUserById(id: string) {
     return this.data.users.find(u => u.id === id);
+  }
+
+  public findUserByVerificationToken(token: string) {
+    return this.data.users.find(u => u.verificationToken === token);
+  }
+
+  public findUserByResetToken(token: string) {
+    return this.data.users.find(u => u.resetToken === token);
+  }
+
+  public updateUser(userId: string, partial: Partial<DatabaseSchema['users'][0]>) {
+    const user = this.data.users.find(u => u.id === userId);
+    if (user) {
+      Object.assign(user, partial);
+      this.save();
+    }
+    return user;
   }
 
   public getUserProfile(userId: string): UserProfile | undefined {

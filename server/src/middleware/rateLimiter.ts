@@ -16,7 +16,7 @@ setInterval(() => {
       memoryStore.delete(key);
     }
   }
-}, 5 * 60 * 1000);
+}, 5 * 60 * 1000).unref();
 
 export interface RateLimiterOptions {
   windowMs: number;

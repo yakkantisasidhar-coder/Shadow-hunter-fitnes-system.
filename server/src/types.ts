@@ -2,13 +2,13 @@ export type UserRole = 'individual' | 'gym_member' | 'gym_owner' | 'super_admin'
 
 export type SubRole = 'moderator' | 'manager' | 'editor' | 'trainer';
 
-export type FitnessGoal = 
-  | 'weight_loss' 
-  | 'muscle_building' 
-  | 'strength_improvement' 
-  | 'general_fitness' 
-  | 'endurance' 
-  | 'flexibility' 
+export type FitnessGoal =
+  | 'weight_loss'
+  | 'muscle_building'
+  | 'strength_improvement'
+  | 'general_fitness'
+  | 'endurance'
+  | 'flexibility'
   | 'weight_maintenance';
 
 export type FitnessExperience = 'beginner' | 'intermediate' | 'advanced';
@@ -37,8 +37,16 @@ export interface UserProfile {
   gymStatus?: 'pending' | 'approved' | 'rejected' | 'none';
   gymAccess?: Record<string, GymAccessRecord>;
   subscriptionTier: 'free' | 'monthly' | 'quarterly' | 'annual' | 'gym_collab';
+  subscriptionStartedAt?: string;
+  subscriptionExpiresAt?: string;
+  subscriptionStatus?: 'active' | 'expired' | 'free';
   isSuspended?: boolean;
+  isVerified?: boolean;
   avatarUrl?: string;
+  customAvatarUrl?: string;
+  phoneNumber?: string;
+  sessionsRevokedAt?: string;
+  tokenVersion?: number;
   // Public Profile & Privacy Preferences
   publicProfileEnabled?: boolean;
   publicDisplayName?: string;
@@ -57,7 +65,7 @@ export interface UserProfile {
   updatedAt: string;
 }
 
-export type MuscleGroup = 
+export type MuscleGroup =
   | 'Chest'
   | 'Back'
   | 'Shoulders'
@@ -284,6 +292,7 @@ export type GymPermission =
   | 'manage_gym_announcements'
   | 'edit_gym_info'
   | 'manage_personal_training'
+  | 'manage_group_classes'
   | 'manage_branding'
   | 'manage_whatsapp';
 
@@ -297,19 +306,19 @@ export interface GymAccessRecord {
   assignedBy: string;
 }
 
-export type MemberCategory = 
-  | 'general' 
-  | 'personal_training' 
-  | 'group_training' 
-  | 'online_coaching' 
-  | 'trial' 
-  | 'inactive' 
+export type MemberCategory =
+  | 'general'
+  | 'personal_training'
+  | 'group_training'
+  | 'online_coaching'
+  | 'trial'
+  | 'inactive'
   | 'expired';
 
-export type GymActiveService = 
-  | 'general_membership' 
-  | 'personal_training' 
-  | 'group_training' 
+export type GymActiveService =
+  | 'general_membership'
+  | 'personal_training'
+  | 'group_training'
   | 'online_coaching';
 
 export interface GymMemberRecord {
@@ -372,6 +381,25 @@ export interface GymMemberRecord {
   paymentStatus?: 'paid' | 'unpaid' | 'overdue' | 'partial';
   appliedAt: string;
   approvedAt?: string;
+}
+
+export interface GymGroupClass {
+  id: string;
+  gymId: string;
+  name: string;
+  instructorName: string;
+  instructorId?: string;
+  dayOfWeek: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  bookedCount: number;
+  enrolledMemberIds: string[];
+  room?: string;
+  difficulty: 'All Levels' | 'Beginner' | 'Intermediate' | 'Advanced';
+  description?: string;
+  isActive: boolean;
+  createdAt: string;
 }
 
 export interface GymInvoice {
@@ -451,15 +479,22 @@ export interface GymTrainer {
   experienceYears: number;
   bio: string;
   assignedClientsCount: number;
+  verificationStatus?: 'unverified' | 'under_review' | 'verified' | 'rejected';
   // Public Trainer Profile additions
   profilePhotoUrl?: string;
   qualifications?: string[];
   certifications?: Array<{
-    name: string;
-    issuingOrg: string;
-    year: number;
-    verified: boolean;
-  }>;
+  name: string;
+  issuingOrg: string;
+  year: number;
+  verified: boolean;
+  evidenceUrl?: string;
+  evidenceReference?: string;
+  submittedAt?: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  reviewNote?: string;
+}>;
   specializations?: string[];
   associatedGyms?: Array<{
     gymId: string;
@@ -564,7 +599,7 @@ export interface AuditLogItem {
   actorEmail: string;
   actorRole: string;
   action: string;
-  targetType: 'user' | 'gym' | 'permission' | 'system' | 'subscription' | 'payment';
+  targetType: 'user' | 'gym' | 'trainer' | 'permission' | 'system' | 'subscription' | 'payment';
   targetId: string;
   details: string;
   ipAddress: string;
@@ -687,13 +722,13 @@ export interface GymGalleryItem {
 // SUPER ADMIN – MY TEAM
 // ==========================================
 
-export type TeamRole = 
-  | 'super_admin' 
-  | 'admin' 
-  | 'finance_manager' 
-  | 'support_team' 
-  | 'moderator' 
-  | 'gym_manager' 
+export type TeamRole =
+  | 'super_admin'
+  | 'admin'
+  | 'finance_manager'
+  | 'support_team'
+  | 'moderator'
+  | 'gym_manager'
   | 'custom_role';
 
 export interface TeamMember {
@@ -779,13 +814,13 @@ export interface TrainerRankingItem {
   avatarUrl?: string;
   gymId: string;
   gymName: string;
-  district?: string;
-  state?: string;
+  district?: string | null;
+  state?: string | null;
   specialty: string;
   experienceYears: number;
-  averageRating: number;
   reviewCount: number;
   assignedClientsCount: number;
+  verificationStatus?: 'unverified' | 'under_review' | 'verified' | 'rejected';
   score: number;
   movement?: 'up' | 'down' | 'same';
   verifiedCertificationsCount: number;
@@ -861,12 +896,12 @@ export interface WhatsAppTemplate {
   createdAt: string;
 }
 
-export type WhatsAppCampaignType = 
-  | 'festival' 
-  | 'renewal_reminder' 
-  | 'announcement' 
-  | 'fitness_tip' 
-  | 'birthday' 
+export type WhatsAppCampaignType =
+  | 'festival'
+  | 'renewal_reminder'
+  | 'announcement'
+  | 'fitness_tip'
+  | 'birthday'
   | 'general';
 
 export interface WhatsAppCampaign {
@@ -911,6 +946,9 @@ export interface WhatsAppMessageLog {
   mediaUrl?: string;
   status: 'queued' | 'submitted' | 'delivered' | 'read' | 'failed';
   failureReason?: string;
+  retryCount?: number;
+  lastRetryAt?: string;
+  isSimulation?: boolean;
   submittedAt: string;
   deliveredAt?: string;
   readAt?: string;
@@ -970,15 +1008,15 @@ export interface GymDesignTemplate {
 // ==========================================
 
 export type ChallengeFrequency = 'daily' | 'weekly' | 'monthly' | 'special_event';
-export type ChallengeDiscipline = 
-  | 'Strength' 
-  | 'Cardio' 
-  | 'Flexibility' 
-  | 'Endurance' 
-  | 'Consistency' 
-  | 'Weight Management' 
-  | 'Personal Training' 
-  | 'Group Activities' 
+export type ChallengeDiscipline =
+  | 'Strength'
+  | 'Cardio'
+  | 'Flexibility'
+  | 'Endurance'
+  | 'Consistency'
+  | 'Weight Management'
+  | 'Personal Training'
+  | 'Group Activities'
   | 'General Fitness';
 
 export interface DynamicMission {

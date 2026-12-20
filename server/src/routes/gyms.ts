@@ -1,11 +1,25 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
 import { requireAuth, requireRole, requireGymPermission, AuthenticatedRequest } from '../middleware/auth.js';
-import { 
-  Gym, 
-  GymMemberRecord, 
-  GymTrainer, 
-  GymAnnouncement, 
+import { triggerWhatsAppAttendanceNotification, triggerWhatsAppClassBookingNotification } from './whatsapp.js';
+import { getActiveBackend } from '../db/pg.js';
+import {
+  gymRepository,
+  trainerRepository,
+  communicationRepository,
+  authorizationRepository,
+  attendanceBookingRepository,
+  billingRepository,
+  RepositoryNotFoundError,
+  RepositoryAuthorizationError,
+  RepositoryConflictError
+} from '../db/repositories/index.js';
+import {
+  Gym,
+  GymPermission,
+  GymMemberRecord,
+  GymTrainer,
+  GymAnnouncement,
   GymMessage,
   GymInvoice,
   GymPaymentRecord,
@@ -19,19 +33,28 @@ import {
   GymGalleryItem,
   GymClaimRequest,
   MemberCategory,
-  GymActiveService
+  GymActiveService,
+  GymGroupClass
 } from '../types.js';
 
 export const gymsRouter = Router();
 
 // List Gyms
-gymsRouter.get('/', (_req, res) => {
+gymsRouter.get('/', async (req, res, next) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gyms = await gymRepository.listPublicDirectory(req.query);
+      return res.json({ gyms });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const gyms = dbStore.getData().gyms;
   res.json({ gyms });
 });
 
 // Register Gym (Gym Owner)
-gymsRouter.post('/register', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/register', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { name, address, city, phone, capacity, facilities, partnershipTier = 'standard' } = req.body;
@@ -41,6 +64,26 @@ gymsRouter.post('/register', requireAuth, (req: AuthenticatedRequest, res: Respo
 
   const cleanName = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().substring(0, 4);
   const joinCode = `${cleanName}${Math.floor(1000 + Math.random() * 9000)}`;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await gymRepository.createGym({ userId: req.user.id }, {
+        id: `gym-${Date.now()}`,
+        name,
+        ownerEmail: req.user.email,
+        ownerName: req.user.email,
+        address,
+        city: city || 'Metropolis',
+        phone,
+        joinCode,
+        capacity: Number(capacity) || 200,
+        facilities: facilities || ['Weightlifting Area', 'Cardio Deck', 'Locker Rooms']
+      });
+      return res.status(201).json({ gym });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const newGym: Gym = {
     id: `gym-${Date.now()}`,
@@ -100,11 +143,30 @@ gymsRouter.post('/register', requireAuth, (req: AuthenticatedRequest, res: Respo
 });
 
 // Join Gym using Code
-gymsRouter.post('/join-by-code', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/join-by-code', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { joinCode } = req.body;
   if (!joinCode) return res.status(400).json({ error: 'Gym join code is required' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const memberRecord = await gymRepository.submitJoinRequest(
+        { userId: req.user.id },
+        req.body.gymId || 'gym-1',
+        {
+          id: `gm-${Date.now()}`,
+          userName: req.user.email,
+          userEmail: req.user.email,
+          phone: req.body.phone,
+          planId: req.body.planId
+        }
+      );
+      return res.json({ message: 'Application submitted! Pending approval from gym owner.', memberRecord });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const gym = dbStore.getData().gyms.find(g => g.joinCode.toUpperCase() === joinCode.trim().toUpperCase());
   if (!gym) return res.status(404).json({ error: 'Invalid gym code. Please check with your gym front desk.' });
@@ -150,17 +212,70 @@ gymsRouter.post('/join-by-code', requireAuth, (req: AuthenticatedRequest, res: R
   res.json({ message: 'Application submitted! Pending approval from gym owner.', memberRecord });
 });
 
-// Get Specific Gym Details
-gymsRouter.get('/:id', (req, res) => {
-  const gym = dbStore.getData().gyms.find(g => g.id === req.params.id);
-  if (!gym) return res.status(404).json({ error: 'Gym not found' });
+function sanitizePublicGymTrainer(t: any) {
+  return {
+    id: t.id,
+    name: t.name,
+    specialty: t.specialty,
+    experienceYears: t.experienceYears ?? t.experience_years ?? 0,
+    bio: t.bio ?? null,
+    profilePhotoUrl: t.profilePhotoUrl ?? t.profile_photo_url ?? null,
+    averageRating: t.averageRating ?? t.average_rating ?? 0,
+    reviewCount: t.reviewCount ?? t.review_count ?? 0,
+    districtRank: t.districtRank ?? t.district_rank ?? null
+  };
+}
 
-  const trainers = dbStore.getData().gymTrainers.filter(t => t.gymId === gym.id);
+function sanitizePublicGymRecord(g: any) {
+  return {
+    id: g.id,
+    name: g.name,
+    address: g.address,
+    city: g.city,
+    district: g.district,
+    state: g.state,
+    country: g.country,
+    capacity: Number(g.capacity ?? 0),
+    memberCount: Number(g.memberCount ?? g.member_count ?? 0),
+    facilities: Array.isArray(g.facilities) ? g.facilities : [],
+    status: g.status,
+    claimStatus: g.claimStatus ?? g.claim_status,
+    verificationStatus: g.verificationStatus ?? g.verification_status,
+    logoUrl: g.logoUrl ?? g.logo_url ?? undefined,
+    coverImageUrl: g.coverImageUrl ?? g.cover_image_url ?? undefined
+  };
+}
+
+// Get Specific Gym Details
+gymsRouter.get('/:id', async (req, res, next) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await gymRepository.getPublicGymById(req.params.id);
+      if (!gym) return res.status(404).json({ error: 'Gym not found' });
+      const ctx = { userId: (req as any).user?.id || 'anon', gymId: req.params.id };
+      const [rawTrainers, announcements] = await Promise.all([
+        trainerRepository.listPublicGymTrainers(req.params.id),
+        communicationRepository.listGymAnnouncements(ctx, req.params.id)
+      ]);
+      const trainers = rawTrainers.map(sanitizePublicGymTrainer);
+      return res.json({ gym: sanitizePublicGymRecord(gym), trainers, announcements, competitions: [] });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const gym = dbStore.getData().gyms.find(g => g.id === req.params.id);
+  if (!gym || gym.status !== 'approved') return res.status(404).json({ error: 'Gym not found' });
+
+  const trainers = (dbStore.getData().gymTrainers || [])
+    .filter(t => t.gymId === gym.id && (t as any).isActive !== false)
+    .map(sanitizePublicGymTrainer);
   const announcements = dbStore.getData().gymAnnouncements.filter(a => a.gymId === gym.id);
   const competitions = dbStore.getData().gymCompetitions.filter(c => c.gymId === gym.id);
 
   res.json({
-    gym,
+    gym: sanitizePublicGymRecord(gym),
     trainers,
     announcements,
     competitions
@@ -172,9 +287,19 @@ gymsRouter.get('/:id', (req, res) => {
 // ==========================================
 
 // Get Gym Members with filtering, category, sorting, and search
-gymsRouter.get('/:id/members', requireAuth, requireGymPermission('view_member_profiles'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/members', requireAuth, requireGymPermission('view_member_profiles'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { status, category, search, sortBy } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const statusParam = status && status !== 'all' ? (status as string) : undefined;
+      const members = await gymRepository.listMembers({ userId: req.user!.id }, gymId, statusParam, req.query);
+      return res.json({ members, total: members.length });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   let members = (dbStore.getData().gymMembers || []).filter(m => m.gymId === gymId);
 
@@ -188,8 +313,8 @@ gymsRouter.get('/:id/members', requireAuth, requireGymPermission('view_member_pr
 
   if (search) {
     const s = (search as string).toLowerCase();
-    members = members.filter(m => 
-      m.userName.toLowerCase().includes(s) || 
+    members = members.filter(m =>
+      m.userName.toLowerCase().includes(s) ||
       m.userEmail.toLowerCase().includes(s) ||
       (m.phone && m.phone.toLowerCase().includes(s)) ||
       (m.planName && m.planName.toLowerCase().includes(s))
@@ -400,10 +525,38 @@ gymsRouter.post('/:id/members/:memberId/status', requireAuth, requireGymPermissi
 });
 
 // Member Application: Approve / Reject
-gymsRouter.post('/:id/members/:memberId/action', requireAuth, requireGymPermission('manage_gym_members'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/members/:memberId/action', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { action, assignedTrainerId } = req.body; // 'approve' | 'reject'
+  const gymId = String(req.params.id);
+  const memberId = String(req.params.memberId);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      if (action === 'approve') {
+        const member = await gymRepository.approveMembershipRequest(
+          { userId: req.user.id },
+          gymId,
+          memberId,
+          { assignedTrainerId }
+        );
+        return res.json({ member });
+      } else {
+        const member = await gymRepository.rejectMembershipRequest(
+          { userId: req.user.id },
+          gymId,
+          memberId
+        );
+        return res.json({ member });
+      }
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryAuthorizationError) return res.status(403).json({ error: err.message });
+      return next(err);
+    }
+  }
+
   const gym = dbStore.getData().gyms.find(g => g.id === req.params.id);
   if (!gym) return res.status(404).json({ error: 'Gym not found' });
 
@@ -463,9 +616,22 @@ gymsRouter.post('/:id/members/:memberId/action', requireAuth, requireGymPermissi
 // ==========================================
 
 // Get Invoices
-gymsRouter.get('/:id/invoices', requireAuth, requireGymPermission('manage_monthly_bills'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/invoices', requireAuth, requireGymPermission('manage_monthly_bills'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { status, month, search } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const invoices = await billingRepository.listGymInvoices(
+        { userId: req.user!.id },
+        gymId,
+        req.query
+      );
+      return res.json({ invoices });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   let invoices = (dbStore.getData().gymInvoices || []).filter(inv => inv.gymId === gymId);
 
@@ -479,8 +645,8 @@ gymsRouter.get('/:id/invoices', requireAuth, requireGymPermission('manage_monthl
 
   if (search) {
     const s = (search as string).toLowerCase();
-    invoices = invoices.filter(inv => 
-      inv.memberName.toLowerCase().includes(s) || 
+    invoices = invoices.filter(inv =>
+      inv.memberName.toLowerCase().includes(s) ||
       inv.memberEmail.toLowerCase().includes(s) ||
       (inv.receiptNumber && inv.receiptNumber.toLowerCase().includes(s))
     );
@@ -508,9 +674,9 @@ gymsRouter.post('/:id/invoices/generate-monthly', requireAuth, requireGymPermiss
 
   for (const m of members) {
     // Avoid duplicate invoice for same month
-    const existing = currentInvoices.find(inv => 
-      inv.gymId === gymId && 
-      (inv.memberId === m.id || inv.memberEmail === m.userEmail) && 
+    const existing = currentInvoices.find(inv =>
+      inv.gymId === gymId &&
+      (inv.memberId === m.id || inv.memberEmail === m.userEmail) &&
       inv.billingMonth.toLowerCase() === billingMonth.toLowerCase()
     );
 
@@ -558,9 +724,31 @@ gymsRouter.post('/:id/invoices/generate-monthly', requireAuth, requireGymPermiss
 });
 
 // Create Single Manual Invoice
-gymsRouter.post('/:id/invoices', requireAuth, requireGymPermission('manage_monthly_bills'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/invoices', requireAuth, requireGymPermission('manage_monthly_bills'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
-  const { memberId, amount, billingMonth, dueDate, notes } = req.body;
+  const { memberId, amount, billingMonth, dueDate, notes, invoiceType } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const invoice = await billingRepository.createGymInvoice(
+        { userId: req.user!.id },
+        gymId,
+        {
+          id: `inv-${gymId}-${Date.now()}`,
+          memberId: memberId || 'mem-1',
+          memberName: req.body.memberName || 'Member',
+          memberEmail: req.body.memberEmail,
+          amount: Number(amount) || 2000,
+          billingMonth: billingMonth || 'November 2026',
+          dueDate: dueDate || new Date(Date.now() + 86400000 * 5).toISOString().split('T')[0]
+        }
+      );
+      return res.status(201).json({ invoice });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const member = (dbStore.getData().gymMembers || []).find(m => m.id === memberId && m.gymId === gymId);
   if (!member) return res.status(404).json({ error: 'Member not found' });
@@ -588,10 +776,33 @@ gymsRouter.post('/:id/invoices', requireAuth, requireGymPermission('manage_month
 });
 
 // Record Cash, UPI, or Online Payment against an Invoice
-gymsRouter.post('/:id/invoices/:invoiceId/record-payment', requireAuth, requireGymPermission('record_payments'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/invoices/:invoiceId/record-payment', requireAuth, requireGymPermission('record_payments'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const invoiceId = req.params.invoiceId as string;
   const { amount, paymentMethod, transactionRef, notes } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const payment = await billingRepository.recordGymPayment(
+        { userId: req.user!.id },
+        gymId,
+        {
+          id: `pay-${gymId}-${Date.now()}`,
+          memberId: req.body.memberId,
+          memberName: req.body.memberName || 'Member',
+          amount: Number(amount),
+          paymentMethod: (paymentMethod as any) || 'cash',
+          receiptNumber: transactionRef || `REC-${Date.now()}`,
+          invoiceId
+        }
+      );
+      return res.json({ payment });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryConflictError) return res.status(409).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const invoice = (dbStore.getData().gymInvoices || []).find(inv => inv.id === invoiceId && inv.gymId === gymId);
   if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
@@ -710,8 +921,8 @@ gymsRouter.get('/:id/payments', requireAuth, requireGymPermission('record_paymen
 
   if (search) {
     const s = (search as string).toLowerCase();
-    payments = payments.filter(p => 
-      p.memberName.toLowerCase().includes(s) || 
+    payments = payments.filter(p =>
+      p.memberName.toLowerCase().includes(s) ||
       p.receiptNumber.toLowerCase().includes(s) ||
       (p.transactionRef && p.transactionRef.toLowerCase().includes(s))
     );
@@ -741,7 +952,7 @@ gymsRouter.get('/:id/financials', requireAuth, requireGymPermission('view_financ
   // SEPARATE REGULAR MEMBERSHIP REVENUE FROM PERSONAL TRAINING REVENUE
   const membershipInvoices = invoices.filter(inv => inv.invoiceType !== 'personal_training');
   const ptInvoices = invoices.filter(inv => inv.invoiceType === 'personal_training');
-  
+
   const membershipBilled = membershipInvoices.reduce((sum, inv) => sum + inv.amount, 0);
   const ptBilled = ptInvoices.reduce((sum, inv) => sum + inv.amount, 0);
 
@@ -892,9 +1103,24 @@ gymsRouter.post('/:id/plans', requireAuth, requireGymPermission('manage_membersh
 });
 
 // Attendance Records
-gymsRouter.get('/:id/attendance', requireAuth, requireGymPermission('manage_attendance'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/attendance', requireAuth, requireGymPermission('manage_attendance'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { date } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const dateParam = typeof date === 'string' ? date : undefined;
+      const attendance = await attendanceBookingRepository.listAttendance(
+        { userId: req.user!.id },
+        gymId,
+        dateParam,
+        req.query
+      );
+      return res.json({ attendance });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   let attendance = (dbStore.getData().gymAttendance || []).filter(a => a.gymId === gymId);
 
@@ -906,9 +1132,28 @@ gymsRouter.get('/:id/attendance', requireAuth, requireGymPermission('manage_atte
 });
 
 // Member Check-in
-gymsRouter.post('/:id/attendance/check-in', requireAuth, requireGymPermission('manage_attendance'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/attendance/check-in', requireAuth, requireGymPermission('manage_attendance'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { memberId } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const attendance = await attendanceBookingRepository.checkInMember(
+        { userId: req.user!.id },
+        gymId,
+        {
+          id: `att-${Date.now()}`,
+          memberId: String(memberId),
+          memberName: req.body.memberName || 'Member'
+        }
+      );
+      return res.status(201).json({ attendance });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryAuthorizationError) return res.status(403).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const member = (dbStore.getData().gymMembers || []).find(m => m.id === memberId && m.gymId === gymId);
   if (!member) return res.status(404).json({ error: 'Member not found' });
@@ -934,13 +1179,32 @@ gymsRouter.post('/:id/attendance/check-in', requireAuth, requireGymPermission('m
   dbStore.getData().gymAttendance.unshift(newRecord);
   dbStore.save();
 
+  // Trigger automated WhatsApp attendance notification (if enabled & consented)
+  triggerWhatsAppAttendanceNotification(gymId, member.id, newRecord).catch(err => {
+    console.warn('[WhatsApp] Attendance check-in notification error:', err?.message || err);
+  });
+
   res.status(201).json({ attendance: newRecord });
 });
 
 // Member Check-out
-gymsRouter.post('/:id/attendance/check-out', requireAuth, requireGymPermission('manage_attendance'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/attendance/check-out', requireAuth, requireGymPermission('manage_attendance'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { attendanceId } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const attendance = await attendanceBookingRepository.checkOutMember(
+        { userId: req.user!.id },
+        gymId,
+        attendanceId
+      );
+      return res.json({ attendance });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const record = (dbStore.getData().gymAttendance || []).find(a => a.id === attendanceId && a.gymId === gymId);
   if (!record) return res.status(404).json({ error: 'Attendance check-in record not found' });
@@ -983,8 +1247,28 @@ gymsRouter.put('/:id/profile', requireAuth, requireGymPermission('edit_gym_info'
 
 
 // Add Trainer
-gymsRouter.post('/:id/trainers', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/trainers', requireAuth, requireGymPermission('manage_gym_staff'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
+  const { name, email, specialty, experienceYears, bio } = req.body;
+  if (!name || !specialty) return res.status(400).json({ error: 'Trainer name and specialty required' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gymId = String(req.params.id);
+      const trainer = await trainerRepository.createTrainer({ userId: req.user.id }, gymId, {
+        id: `trainer-${Date.now()}`,
+        name: String(name),
+        email: email || '',
+        specialty: String(specialty),
+        experienceYears: Number(experienceYears) || 3,
+        bio: bio || 'Professional fitness trainer.'
+      });
+      return res.status(201).json({ trainer });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const gym = dbStore.getData().gyms.find(g => g.id === req.params.id);
   if (!gym) return res.status(404).json({ error: 'Gym not found' });
@@ -992,9 +1276,6 @@ gymsRouter.post('/:id/trainers', requireAuth, (req: AuthenticatedRequest, res: R
   if (req.user.role !== 'super_admin' && gym.ownerId !== req.user.id) {
     return res.status(403).json({ error: 'Forbidden' });
   }
-
-  const { name, email, specialty, experienceYears, bio } = req.body;
-  if (!name || !specialty) return res.status(400).json({ error: 'Trainer name and specialty required' });
 
   const newTrainer: GymTrainer = {
     id: `trainer-${Date.now()}`,
@@ -1013,18 +1294,29 @@ gymsRouter.post('/:id/trainers', requireAuth, (req: AuthenticatedRequest, res: R
 });
 
 // Post Announcement
-gymsRouter.post('/:id/announcements', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/announcements', requireAuth, requireGymPermission('manage_gym_announcements'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-
-  const gym = dbStore.getData().gyms.find(g => g.id === req.params.id);
-  if (!gym) return res.status(404).json({ error: 'Gym not found' });
-
-  if (req.user.role !== 'super_admin' && gym.ownerId !== req.user.id) {
-    return res.status(403).json({ error: 'Forbidden' });
-  }
 
   const { title, content, priority = 'normal' } = req.body;
   if (!title || !content) return res.status(400).json({ error: 'Title and content are required' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const announcement = await communicationRepository.createGymAnnouncement({ userId: req.user.id }, String(req.params.id), {
+        id: `ann-${Date.now()}`,
+        title: String(title),
+        content: String(content),
+        priority: String(priority),
+        author: req.user.email || 'Gym Administration'
+      });
+      return res.status(201).json({ announcement });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const gym = dbStore.getData().gyms.find(g => g.id === req.params.id);
+  if (!gym) return res.status(404).json({ error: 'Gym not found' });
 
   const authorProfile = dbStore.getUserProfile(req.user.id);
   const newAnnouncement: GymAnnouncement = {
@@ -1044,10 +1336,119 @@ gymsRouter.post('/:id/announcements', requireAuth, (req: AuthenticatedRequest, r
   res.status(201).json({ announcement: newAnnouncement });
 });
 
+const GYM_MESSAGING_STAFF_PERMISSIONS: GymPermission[] = [
+  'manage_gym_announcements',
+  'view_member_profiles',
+  'manage_gym_members',
+  'manage_personal_training',
+  'manage_group_classes'
+];
+
+async function requireGymMessagingAccess(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    if (req.user.role === 'super_admin') {
+      return next();
+    }
+
+    const gymId = req.params.id as string;
+    if (!gymId) {
+      return res.status(400).json({ error: 'Gym facility ID is required.' });
+    }
+
+    if (getActiveBackend() === 'postgres') {
+      const authz = await authorizationRepository.getGymAuthorization({ userId: req.user.id }, gymId);
+      if (authz.isSuperAdmin) {
+        return next();
+      }
+      if (authz.status === 'active') {
+        if (authz.gymRole === 'gym_owner' || authz.gymRole === 'gym_member') {
+          return next();
+        }
+        if (
+          (authz.gymRole === 'manager' || authz.gymRole === 'trainer') &&
+          authz.permissions.some(p => GYM_MESSAGING_STAFF_PERMISSIONS.includes(p))
+        ) {
+          return next();
+        }
+      }
+
+      const membership = await authorizationRepository.verifyGymMembership({ userId: req.user.id }, gymId);
+      if (membership.isMember) {
+        return next();
+      }
+
+      return res.status(403).json({
+        error: authz.denialReason || `Forbidden: You do not possess authorized clearance for gym facility '${gymId}'.`
+      });
+    }
+
+    const profile = dbStore.getUserProfile(req.user.id);
+    if (profile?.isSuspended) {
+      return res.status(403).json({ error: 'Account is suspended by platform administration.' });
+    }
+
+    const gym = dbStore.getData().gyms.find(g => g.id === gymId);
+    if (gym && gym.ownerId === req.user.id) {
+      return next();
+    }
+    if (profile?.role === 'gym_owner' && profile.gymId === gymId && profile.gymStatus === 'approved') {
+      return next();
+    }
+
+    const accessRecord = profile?.gymAccess?.[gymId];
+    if (accessRecord) {
+      if (accessRecord.status !== 'active') {
+        return res.status(403).json({
+          error: `Access Denied: Your privileges for this gym are currently '${accessRecord.status}'.`
+        });
+      }
+      if (accessRecord.role === 'gym_owner') {
+        return next();
+      }
+      if (
+        (accessRecord.role === 'gym_staff' || accessRecord.role === 'gym_trainer') &&
+        Array.isArray(accessRecord.permissions) &&
+        accessRecord.permissions.some(p => GYM_MESSAGING_STAFF_PERMISSIONS.includes(p))
+      ) {
+        return next();
+      }
+      return res.status(403).json({
+        error: `Forbidden: Missing required messaging permission for gym facility '${gymId}'.`
+      });
+    }
+
+    const isActiveMember = (dbStore.getData().gymMembers || []).some(
+      m => m.gymId === gymId && (m.userId === req.user!.id || m.id === req.user!.id) && m.status === 'active'
+    );
+    if (isActiveMember) {
+      return next();
+    }
+
+    return res.status(403).json({
+      error: `Forbidden: You do not possess authorized clearance for gym facility '${gymId}'.`
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 // Get Gym Messages (Community & Trainer Q&A)
-gymsRouter.get('/:id/messages', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/messages', requireAuth, requireGymMessagingAccess, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const channel = req.query.channel as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const messages = await communicationRepository.listGymMessages({ userId: req.user!.id }, gymId, channel);
+      return res.json({ messages });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const allMessages = dbStore.getData().gymMessages || [];
   let filtered = allMessages.filter(m => m.gymId === gymId);
@@ -1060,17 +1461,34 @@ gymsRouter.get('/:id/messages', requireAuth, (req: AuthenticatedRequest, res: Re
 });
 
 // Post a Message (Community or Trainer Q&A)
-gymsRouter.post('/:id/messages', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/messages', requireAuth, requireGymMessagingAccess, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const gymId = req.params.id as string;
-  const gym = dbStore.getData().gyms.find(g => g.id === gymId);
-  if (!gym) return res.status(404).json({ error: 'Gym not found' });
-
   const { content, channel = 'community', targetTrainerId, targetTrainerName } = req.body;
   if (!content || !content.trim()) {
     return res.status(400).json({ error: 'Message content is required' });
   }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const message = await communicationRepository.appendGymMessage({ userId: req.user.id }, gymId, {
+        id: `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        senderName: req.user.email || 'Fitness Member',
+        senderRole: req.user.role,
+        channel: channel === 'trainer_qa' ? 'trainer_qa' : 'community',
+        targetTrainerId,
+        targetTrainerName,
+        content: content.trim()
+      });
+      return res.status(201).json({ message });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const gym = dbStore.getData().gyms.find(g => g.id === gymId);
+  if (!gym) return res.status(404).json({ error: 'Gym not found' });
 
   const profile = dbStore.getUserProfile(req.user.id);
 
@@ -1102,26 +1520,60 @@ gymsRouter.post('/:id/messages', requireAuth, (req: AuthenticatedRequest, res: R
 // ==========================================
 
 // Get PT Packages
-gymsRouter.get('/:id/pt/packages', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/pt/packages', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const packages = await attendanceBookingRepository.listPtPackages({ userId: req.user!.id }, gymId);
+      return res.json({ packages });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const packages = (dbStore.getData().ptPackages || []).filter(p => p.gymId === gymId);
   res.json({ packages });
 });
 
 // Alias: /:id/pt-packages
-gymsRouter.get('/:id/pt-packages', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/pt-packages', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const packages = await attendanceBookingRepository.listPtPackages({ userId: req.user!.id }, gymId);
+      return res.json({ packages });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const packages = (dbStore.getData().ptPackages || []).filter(p => p.gymId === gymId);
   res.json({ packages });
 });
 
 // Create PT Package
-gymsRouter.post('/:id/pt/packages', requireAuth, requireGymPermission('manage_personal_training'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/pt/packages', requireAuth, requireGymPermission('manage_personal_training'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { name, type, totalSessions, priceInr, validityDays, description, trainerSpecialtyRequired } = req.body;
 
   if (!name || !priceInr || !totalSessions) {
     return res.status(400).json({ error: 'Package name, price, and total sessions are required' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const pkg = await attendanceBookingRepository.createPtPackage({ userId: req.user!.id }, gymId, {
+        id: `pt-pkg-${gymId}-${Date.now()}`,
+        name: String(name),
+        type: type === 'group' ? 'group' : 'one_on_one',
+        totalSessions: Number(totalSessions),
+        priceInr: Number(priceInr),
+        validityDays: Number(validityDays) || 30,
+        description: description || '',
+        trainerSpecialtyRequired
+      });
+      return res.status(201).json({ package: pkg });
+    } catch (err) {
+      return next(err);
+    }
   }
 
   const newPackage: PersonalTrainingPackage = {
@@ -1157,9 +1609,20 @@ gymsRouter.post('/:id/pt/packages', requireAuth, requireGymPermission('manage_pe
 });
 
 // Update / Toggle PT Package
-gymsRouter.put('/:id/pt/packages/:pkgId', requireAuth, requireGymPermission('manage_personal_training'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.put('/:id/pt/packages/:pkgId', requireAuth, requireGymPermission('manage_personal_training'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const pkgId = req.params.pkgId as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const pkg = await attendanceBookingRepository.updatePtPackage({ userId: req.user!.id }, gymId, pkgId, req.body || {});
+      return res.json({ package: pkg });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
   const pkg = (dbStore.getData().ptPackages || []).find(p => p.id === pkgId && p.gymId === gymId);
 
   if (!pkg) return res.status(404).json({ error: 'PT Package not found' });
@@ -1178,16 +1641,150 @@ gymsRouter.put('/:id/pt/packages/:pkgId', requireAuth, requireGymPermission('man
 });
 
 // Get PT Sessions
-gymsRouter.get('/:id/pt/sessions', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/pt/sessions', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
   const gymId = req.params.id as string;
+  if (!gymId) return res.status(400).json({ error: 'Gym facility ID is required.' });
+
   const { trainerId, memberId, status } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      let effectiveTrainerId = trainerId as string | undefined;
+      let effectiveMemberId = memberId as string | undefined;
+
+      if (req.user.role !== 'super_admin') {
+        const authz = await authorizationRepository.getGymAuthorization({ userId: req.user.id }, gymId);
+        let authorizedScope: 'all' | 'trainer' | 'member' | null = null;
+        let activeMemberId: string | null = null;
+
+        if (authz.isSuperAdmin) {
+          authorizedScope = 'all';
+        } else if (authz.status === 'active') {
+          if (authz.gymRole === 'gym_owner') {
+            authorizedScope = 'all';
+          } else if (
+            authz.gymRole === 'manager' &&
+            (authz.permissions.includes('manage_personal_training') || authz.permissions.includes('view_member_profiles'))
+          ) {
+            authorizedScope = 'all';
+          } else if (
+            authz.gymRole === 'trainer' &&
+            (authz.permissions.includes('manage_personal_training') || authz.permissions.includes('view_member_profiles'))
+          ) {
+            authorizedScope = 'trainer';
+          } else if (authz.gymRole === 'gym_member') {
+            const membership = await authorizationRepository.verifyGymMembership({ userId: req.user.id }, gymId);
+            if (membership.isMember && membership.memberId) {
+              authorizedScope = 'member';
+              activeMemberId = membership.memberId;
+            }
+          }
+        }
+
+        if (!authorizedScope) {
+          const membership = await authorizationRepository.verifyGymMembership({ userId: req.user.id }, gymId);
+          if (membership.isMember && membership.memberId) {
+            authorizedScope = 'member';
+            activeMemberId = membership.memberId;
+          }
+        }
+
+        if (!authorizedScope) {
+          return res.status(403).json({
+            error: authz.denialReason || `Forbidden: You do not possess clearance for gym facility '${gymId}'.`
+          });
+        }
+
+        if (authorizedScope === 'trainer') {
+          effectiveTrainerId = req.user.id;
+        } else if (authorizedScope === 'member' && activeMemberId) {
+          effectiveMemberId = activeMemberId;
+        }
+      }
+
+      const sessions = await attendanceBookingRepository.listPtSessions({ userId: req.user.id }, gymId, {
+        trainerId: effectiveTrainerId,
+        memberId: effectiveMemberId,
+        status: status as string | undefined
+      });
+      return res.json({ sessions });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const profile = dbStore.getUserProfile(req.user.id);
+  if (profile?.isSuspended) {
+    return res.status(403).json({ error: 'Account is suspended by platform administration.' });
+  }
+
+  const gym = dbStore.getData().gyms.find(g => g.id === gymId);
+  const gymTrainer = (dbStore.getData().gymTrainers || []).find(
+    t => t.gymId === gymId && (t.id === req.user?.id || (profile?.fullName && t.name === profile?.fullName))
+  );
+  const memberRecord = (dbStore.getData().gymMembers || []).find(
+    m => m.gymId === gymId && (m.userId === req.user!.id || m.id === req.user!.id) && m.status === 'active'
+  );
+
+  let authorizedScope: 'all' | 'trainer' | 'member' | null = null;
+
+  if (req.user.role === 'super_admin') {
+    authorizedScope = 'all';
+  } else if (
+    (gym && gym.ownerId === req.user.id) ||
+    (profile?.role === 'gym_owner' && profile.gymId === gymId && profile.gymStatus === 'approved')
+  ) {
+    authorizedScope = 'all';
+  } else {
+    const accessRecord = profile?.gymAccess?.[gymId];
+    if (accessRecord) {
+      if (accessRecord.status !== 'active') {
+        return res.status(403).json({
+          error: `Access Denied: Your privileges for this gym are currently '${accessRecord.status}'.`
+        });
+      }
+      if (accessRecord.role === 'gym_owner') {
+        authorizedScope = 'all';
+      } else if (
+        accessRecord.role === 'gym_staff' &&
+        Array.isArray(accessRecord.permissions) &&
+        (accessRecord.permissions.includes('manage_personal_training') ||
+          accessRecord.permissions.includes('view_member_profiles'))
+      ) {
+        authorizedScope = 'all';
+      } else if (
+        accessRecord.role === 'gym_trainer' &&
+        Array.isArray(accessRecord.permissions) &&
+        (accessRecord.permissions.includes('manage_personal_training') ||
+          accessRecord.permissions.includes('view_member_profiles'))
+      ) {
+        authorizedScope = 'trainer';
+      }
+    } else if (gymTrainer) {
+      authorizedScope = 'trainer';
+    } else if (memberRecord) {
+      authorizedScope = 'member';
+    }
+  }
+
+  if (!authorizedScope) {
+    return res.status(403).json({ error: `Forbidden: You do not possess clearance for gym facility '${gymId}'.` });
+  }
 
   let sessions = (dbStore.getData().ptSessions || []).filter(s => s.gymId === gymId);
 
-  if (trainerId && trainerId !== 'all') {
+  if (authorizedScope === 'trainer') {
+    const trainerName = profile?.fullName;
+    sessions = sessions.filter(s => s.trainerId === req.user?.id || (trainerName && s.trainerName === trainerName));
+  } else if (authorizedScope === 'member') {
+    sessions = sessions.filter(s => s.memberId === memberRecord?.id || s.memberId === req.user?.id);
+  } else if (trainerId && trainerId !== 'all') {
     sessions = sessions.filter(s => s.trainerId === trainerId);
   }
-  if (memberId) {
+
+  if (memberId && authorizedScope !== 'member') {
     sessions = sessions.filter(s => s.memberId === memberId);
   }
   if (status && status !== 'all') {
@@ -1198,12 +1795,31 @@ gymsRouter.get('/:id/pt/sessions', requireAuth, (req: AuthenticatedRequest, res:
 });
 
 // Schedule PT Session
-gymsRouter.post('/:id/pt/sessions', requireAuth, requireGymPermission('manage_personal_training'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/pt/sessions', requireAuth, requireGymPermission('manage_personal_training'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
-  const { trainerId, memberId, packageId, scheduledAt, durationMinutes = 60, notes } = req.body;
+  const { trainerId, memberId, packageId, scheduledAt, durationMinutes = 60, notes, trainerName, memberName, packageName } = req.body;
 
   if (!trainerId || !memberId || !scheduledAt) {
     return res.status(400).json({ error: 'Trainer, member, and scheduled date/time are required' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const session = await attendanceBookingRepository.bookPtSession({ userId: req.user!.id }, gymId, {
+        id: `pt-sess-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        trainerId: String(trainerId),
+        trainerName: String(trainerName || 'Trainer'),
+        memberId: String(memberId),
+        memberName: String(memberName || 'Member'),
+        packageId,
+        packageName,
+        scheduledAt: String(scheduledAt),
+        durationMinutes: Number(durationMinutes)
+      });
+      return res.status(201).json({ session });
+    } catch (err) {
+      return next(err);
+    }
   }
 
   const trainer = (dbStore.getData().gymTrainers || []).find(t => t.id === trainerId);
@@ -1233,10 +1849,20 @@ gymsRouter.post('/:id/pt/sessions', requireAuth, requireGymPermission('manage_pe
 });
 
 // Complete PT Session (decrements remaining sessions on member's package)
-gymsRouter.post('/:id/pt/sessions/:sessId/complete', requireAuth, requireGymPermission('manage_personal_training'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/pt/sessions/:sessId/complete', requireAuth, requireGymPermission('manage_personal_training'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const sessId = req.params.sessId as string;
   const { sessionNotes } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const session = await attendanceBookingRepository.completePtSession({ userId: req.user!.id }, gymId, sessId, sessionNotes);
+      return res.json({ session });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const session = (dbStore.getData().ptSessions || []).find(s => s.id === sessId && s.gymId === gymId);
   if (!session) return res.status(404).json({ error: 'PT Session not found' });
@@ -1277,9 +1903,19 @@ gymsRouter.post('/:id/pt/sessions/:sessId/complete', requireAuth, requireGymPerm
 });
 
 // Cancel PT Session
-gymsRouter.post('/:id/pt/sessions/:sessId/cancel', requireAuth, requireGymPermission('manage_personal_training'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/pt/sessions/:sessId/cancel', requireAuth, requireGymPermission('manage_personal_training'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const sessId = req.params.sessId as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const session = await attendanceBookingRepository.cancelPtSession({ userId: req.user!.id }, gymId, sessId);
+      return res.json({ session });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const session = (dbStore.getData().ptSessions || []).find(s => s.id === sessId && s.gymId === gymId);
   if (!session) return res.status(404).json({ error: 'PT Session not found' });
@@ -1290,10 +1926,130 @@ gymsRouter.post('/:id/pt/sessions/:sessId/cancel', requireAuth, requireGymPermis
   res.json({ session });
 });
 
+const PT_TRAINER_VIEW_PERMISSIONS: GymPermission[] = [
+  'manage_personal_training',
+  'view_member_profiles',
+  'manage_gym_staff'
+];
+
 // Get Trainers with Availability & Performance
-gymsRouter.get('/:id/pt/trainers', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/pt/trainers', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
   const gymId = req.params.id as string;
-  const trainers = (dbStore.getData().gymTrainers || []).filter(t => t.gymId === gymId);
+  if (!gymId) return res.status(400).json({ error: 'Gym facility ID is required.' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      let authorizedScope: 'staff' | 'member' | null = null;
+
+      if (req.user.role === 'super_admin') {
+        authorizedScope = 'staff';
+      } else {
+        const authz = await authorizationRepository.getGymAuthorization({ userId: req.user.id }, gymId);
+        if (authz.isSuperAdmin) {
+          authorizedScope = 'staff';
+        } else if (authz.status === 'suspended' || authz.status === 'revoked') {
+          return res.status(403).json({
+            error: authz.denialReason || `Access Denied: Your privileges for this gym are currently '${authz.status}'.`
+          });
+        } else if (authz.status === 'active') {
+          if (authz.gymRole === 'gym_owner') {
+            authorizedScope = 'staff';
+          } else if (
+            (authz.gymRole === 'manager' || authz.gymRole === 'trainer') &&
+            authz.permissions.some(p => PT_TRAINER_VIEW_PERMISSIONS.includes(p))
+          ) {
+            authorizedScope = 'staff';
+          } else if (authz.gymRole === 'gym_member') {
+            const membership = await authorizationRepository.verifyGymMembership({ userId: req.user.id }, gymId);
+            if (membership.isMember) {
+              authorizedScope = 'member';
+            }
+          }
+        }
+
+        if (!authorizedScope) {
+          const membership = await authorizationRepository.verifyGymMembership({ userId: req.user.id }, gymId);
+          if (membership.isMember) {
+            authorizedScope = 'member';
+          }
+        }
+
+        if (!authorizedScope) {
+          return res.status(403).json({
+            error: authz.denialReason || `Forbidden: You do not possess clearance for gym facility '${gymId}'.`
+          });
+        }
+      }
+
+      if (authorizedScope === 'member') {
+        const rawTrainers = await trainerRepository.listPublicGymTrainers(gymId);
+        return res.json({ trainers: rawTrainers.map(sanitizePublicGymTrainer) });
+      }
+
+      const trainers = await trainerRepository.listGymTrainers({ userId: req.user.id }, gymId);
+      return res.json({ trainers });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const profile = dbStore.getUserProfile(req.user.id);
+  if (profile?.isSuspended) {
+    return res.status(403).json({ error: 'Account is suspended by platform administration.' });
+  }
+
+  const gym = dbStore.getData().gyms.find(g => g.id === gymId);
+  const gymTrainer = (dbStore.getData().gymTrainers || []).find(
+    t => t.gymId === gymId && (t as any).isActive !== false && (t as any).userId === req.user!.id
+  );
+  const isActiveMember = (dbStore.getData().gymMembers || []).some(
+    m => m.gymId === gymId && (m.userId === req.user!.id || m.id === req.user!.id) && m.status === 'active'
+  );
+
+  let authorizedScope: 'staff' | 'member' | null = null;
+
+  if (req.user.role === 'super_admin') {
+    authorizedScope = 'staff';
+  } else if (
+    (gym && gym.ownerId === req.user.id) ||
+    (profile?.role === 'gym_owner' && profile.gymId === gymId && profile.gymStatus === 'approved')
+  ) {
+    authorizedScope = 'staff';
+  } else {
+    const accessRecord = profile?.gymAccess?.[gymId];
+    if (accessRecord) {
+      if (accessRecord.status !== 'active') {
+        return res.status(403).json({
+          error: `Access Denied: Your privileges for this gym are currently '${accessRecord.status}'.`
+        });
+      }
+      if (accessRecord.role === 'gym_owner') {
+        authorizedScope = 'staff';
+      } else if (
+        (accessRecord.role === 'gym_staff' || accessRecord.role === 'gym_trainer') &&
+        Array.isArray(accessRecord.permissions) &&
+        accessRecord.permissions.some(p => PT_TRAINER_VIEW_PERMISSIONS.includes(p))
+      ) {
+        authorizedScope = 'staff';
+      }
+    } else if (gymTrainer) {
+      authorizedScope = 'staff';
+    } else if (isActiveMember) {
+      authorizedScope = 'member';
+    }
+  }
+
+  if (!authorizedScope) {
+    return res.status(403).json({
+      error: `Forbidden: You do not possess clearance for gym facility '${gymId}'.`
+    });
+  }
+
+  const trainers = (dbStore.getData().gymTrainers || []).filter(
+    t => t.gymId === gymId && (t as any).isActive !== false
+  );
   const availabilities = dbStore.getData().trainerAvailabilities || [];
   const sessions = dbStore.getData().ptSessions || [];
 
@@ -1303,8 +2059,10 @@ gymsRouter.get('/:id/pt/trainers', requireAuth, (req: AuthenticatedRequest, res:
     const completed = trainerSessions.filter(s => s.status === 'completed').length;
     const scheduled = trainerSessions.filter(s => s.status === 'scheduled').length;
 
+    const baseTrainer = authorizedScope === 'member' ? sanitizePublicGymTrainer(t) : t;
+
     return {
-      ...t,
+      ...baseTrainer,
       workingDays: avail?.workingDays || ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
       timeSlots: avail?.timeSlots || ['07:00 - 08:00', '17:00 - 18:00'],
       maxClients: avail?.maxClients || 15,
@@ -1319,9 +2077,23 @@ gymsRouter.get('/:id/pt/trainers', requireAuth, (req: AuthenticatedRequest, res:
 });
 
 // Update Trainer Availability
-gymsRouter.post('/:id/pt/trainers/:trainerId/availability', requireAuth, requireGymPermission('manage_gym_staff'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/pt/trainers/:trainerId/availability', requireAuth, requireGymPermission('manage_gym_staff'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
   const trainerId = req.params.trainerId as string;
   const { workingDays, timeSlots, maxClients } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const availability = await trainerRepository.upsertTrainerAvailability({ userId: req.user!.id }, gymId, trainerId, {
+        workingDays: workingDays || ['Monday', 'Wednesday', 'Friday'],
+        timeSlots: timeSlots || ['08:00 - 09:00', '18:00 - 19:00'],
+        maxClients: maxClients !== undefined ? Number(maxClients) : 15
+      });
+      return res.json({ availability });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   let availabilities = dbStore.getData().trainerAvailabilities;
   if (!availabilities) {
@@ -1352,9 +2124,19 @@ gymsRouter.post('/:id/pt/trainers/:trainerId/availability', requireAuth, require
 });
 
 // Assign Client to Trainer for PT
-gymsRouter.post('/:id/pt/assign-trainer', requireAuth, requireGymPermission('manage_personal_training'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/pt/assign-trainer', requireAuth, requireGymPermission('manage_personal_training'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { memberId, trainerId, packageId } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const result = await trainerRepository.assignTrainerToMember({ userId: req.user!.id }, gymId, String(memberId), String(trainerId));
+      return res.json(result);
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
 
   const member = (dbStore.getData().gymMembers || []).find(m => m.id === memberId && m.gymId === gymId);
   if (!member) return res.status(404).json({ error: 'Member not found' });
@@ -1443,7 +2225,9 @@ gymsRouter.get('/:id/pt/reports', requireAuth, requireGymPermission('view_financ
   const invoices = (dbStore.getData().gymInvoices || []).filter(i => i.gymId === gymId && i.invoiceType === 'personal_training');
   const payments = (dbStore.getData().gymPayments || []).filter(p => p.gymId === gymId);
   const sessions = (dbStore.getData().ptSessions || []).filter(s => s.gymId === gymId);
-  const trainers = (dbStore.getData().gymTrainers || []).filter(t => t.gymId === gymId);
+  const trainers = (dbStore.getData().gymTrainers || []).filter(
+    t => t.gymId === gymId && (t as any).isActive !== false
+  );
 
   const ptBilled = invoices.reduce((sum, i) => sum + i.amount, 0) || 30500;
   const ptInvoiceIds = new Set(invoices.map(i => i.id));
@@ -1486,17 +2270,17 @@ gymsRouter.post('/:id/claim', requireAuth, (req: AuthenticatedRequest, res: Resp
 
   // Anti-Collision Guard: Check if already verified or has active pending claim
   if (gym.claimStatus === 'verified' && gym.ownerId) {
-    return res.status(400).json({ 
-      error: `Collision Blocked: "${gym.name}" is already verified and claimed by an authorized owner. Contact Super Admin to dispute ownership.` 
+    return res.status(400).json({
+      error: `Collision Blocked: "${gym.name}" is already verified and claimed by an authorized owner. Contact Super Admin to dispute ownership.`
     });
   }
 
-  const existingPendingClaim = (dbStore.getData().gymClaims || []).find(c => 
+  const existingPendingClaim = (dbStore.getData().gymClaims || []).find(c =>
     c.gymId === gymId && (c.status === 'pending_review' || c.status === 'under_review')
   );
   if (existingPendingClaim) {
-    return res.status(409).json({ 
-      error: `Collision Blocked: An active ownership claim for "${gym.name}" is currently under review by Super Admin.` 
+    return res.status(409).json({
+      error: `Collision Blocked: An active ownership claim for "${gym.name}" is currently under review by Super Admin.`
     });
   }
 
@@ -1856,6 +2640,332 @@ gymsRouter.post('/:gymId/financials/record-verified-payment', requireAuth, requi
     outstandingBalance: newBalance,
     receiptNumber: safeTxRef
   });
+});
+
+// ==========================================
+// 6. GROUP CLASSES MANAGEMENT MODULE
+// ==========================================
+
+// Get Group Classes for a Gym (Supports filtering by dayOfWeek, difficulty, instructorId, isActive)
+const handleGetClasses = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const classes = await attendanceBookingRepository.listGroupClasses(
+        { userId: req.user!.id },
+        gymId
+      );
+      return res.json({ success: true, classes });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  let classes = (dbStore.getData().gymGroupClasses || []).filter(c => c.gymId === gymId);
+
+  const { dayOfWeek, difficulty, instructorId, isActive } = req.query;
+  if (dayOfWeek) {
+    classes = classes.filter(c => c.dayOfWeek.toLowerCase() === String(dayOfWeek).toLowerCase());
+  }
+  if (difficulty) {
+    classes = classes.filter(c => c.difficulty.toLowerCase() === String(difficulty).toLowerCase());
+  }
+  if (instructorId) {
+    classes = classes.filter(c => c.instructorId === String(instructorId));
+  }
+  if (isActive !== undefined) {
+    const activeBool = isActive === 'true';
+    classes = classes.filter(c => c.isActive === activeBool);
+  }
+
+  res.json({ success: true, classes });
+};
+
+gymsRouter.get('/:id/classes', requireAuth, handleGetClasses);
+gymsRouter.get('/:id/group-classes', requireAuth, handleGetClasses);
+
+// Create Group Class
+const handleCreateClass = (req: AuthenticatedRequest, res: Response) => {
+  const gymId = req.params.id as string;
+  const {
+    name,
+    instructorName,
+    instructorId,
+    dayOfWeek,
+    startTime,
+    endTime,
+    capacity,
+    room,
+    difficulty = 'All Levels',
+    description
+  } = req.body;
+
+  if (!name || !instructorName || !dayOfWeek || !startTime || !endTime) {
+    return res.status(400).json({
+      error: 'Class name, instructor name, day of week, start time, and end time are required'
+    });
+  }
+
+  const validDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  if (!validDays.includes(dayOfWeek)) {
+    return res.status(400).json({ error: `Invalid dayOfWeek. Must be one of: ${validDays.join(', ')}` });
+  }
+
+  const newClass: GymGroupClass = {
+    id: `class-${gymId}-${Date.now()}`,
+    gymId,
+    name,
+    instructorName,
+    instructorId: instructorId || undefined,
+    dayOfWeek,
+    startTime,
+    endTime,
+    capacity: Number(capacity) > 0 ? Number(capacity) : 20,
+    bookedCount: 0,
+    enrolledMemberIds: [],
+    room: room || 'Main Studio',
+    difficulty: difficulty || 'All Levels',
+    description: description || '',
+    isActive: true,
+    createdAt: new Date().toISOString()
+  };
+
+  const store = dbStore.getData();
+  if (!store.gymGroupClasses) store.gymGroupClasses = [];
+  store.gymGroupClasses.push(newClass);
+
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: 'CREATE_GROUP_CLASS' as any,
+    targetType: 'gym',
+    targetId: newClass.id,
+    details: `Created group class "${newClass.name}" on ${newClass.dayOfWeek} (${newClass.startTime}-${newClass.endTime})`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+
+  dbStore.save();
+  res.status(201).json({ success: true, class: newClass });
+};
+
+gymsRouter.post('/:id/classes', requireAuth, requireGymPermission('manage_group_classes'), handleCreateClass);
+gymsRouter.post('/:id/group-classes', requireAuth, requireGymPermission('manage_group_classes'), handleCreateClass);
+
+// Update Group Class
+const handleUpdateClass = (req: AuthenticatedRequest, res: Response) => {
+  const gymId = req.params.id as string;
+  const classId = req.params.classId as string;
+
+  const store = dbStore.getData();
+  const targetClass = (store.gymGroupClasses || []).find(c => c.id === classId && c.gymId === gymId);
+  if (!targetClass) {
+    return res.status(404).json({ error: 'Group class not found' });
+  }
+
+  const {
+    name,
+    instructorName,
+    instructorId,
+    dayOfWeek,
+    startTime,
+    endTime,
+    capacity,
+    room,
+    difficulty,
+    description,
+    isActive
+  } = req.body;
+
+  if (name !== undefined) targetClass.name = name;
+  if (instructorName !== undefined) targetClass.instructorName = instructorName;
+  if (instructorId !== undefined) targetClass.instructorId = instructorId;
+  if (dayOfWeek !== undefined) targetClass.dayOfWeek = dayOfWeek;
+  if (startTime !== undefined) targetClass.startTime = startTime;
+  if (endTime !== undefined) targetClass.endTime = endTime;
+  if (capacity !== undefined) targetClass.capacity = Number(capacity) || targetClass.capacity;
+  if (room !== undefined) targetClass.room = room;
+  if (difficulty !== undefined) targetClass.difficulty = difficulty;
+  if (description !== undefined) targetClass.description = description;
+  if (isActive !== undefined) targetClass.isActive = Boolean(isActive);
+
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: 'UPDATE_GROUP_CLASS' as any,
+    targetType: 'gym',
+    targetId: targetClass.id,
+    details: `Updated group class "${targetClass.name}" details`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+
+  dbStore.save();
+  res.json({ success: true, class: targetClass });
+};
+
+gymsRouter.put('/:id/classes/:classId', requireAuth, requireGymPermission('manage_group_classes'), handleUpdateClass);
+gymsRouter.put('/:id/group-classes/:classId', requireAuth, requireGymPermission('manage_group_classes'), handleUpdateClass);
+
+// Delete Group Class
+const handleDeleteClass = (req: AuthenticatedRequest, res: Response) => {
+  const gymId = req.params.id as string;
+  const classId = req.params.classId as string;
+
+  const store = dbStore.getData();
+  const index = (store.gymGroupClasses || []).findIndex(c => c.id === classId && c.gymId === gymId);
+  if (index === -1) {
+    return res.status(404).json({ error: 'Group class not found' });
+  }
+
+  const removed = store.gymGroupClasses!.splice(index, 1)[0];
+
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: 'DELETE_GROUP_CLASS' as any,
+    targetType: 'gym',
+    targetId: classId,
+    details: `Deleted group class "${removed.name}"`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+
+  dbStore.save();
+  res.json({ success: true, message: 'Group class deleted successfully' });
+};
+
+gymsRouter.delete('/:id/classes/:classId', requireAuth, requireGymPermission('manage_group_classes'), handleDeleteClass);
+gymsRouter.delete('/:id/group-classes/:classId', requireAuth, requireGymPermission('manage_group_classes'), handleDeleteClass);
+
+// Enroll Member into Group Class
+gymsRouter.post('/:id/classes/:classId/enroll', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  const classId = req.params.classId as string;
+  const userId = req.user!.id;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const booking = await attendanceBookingRepository.bookGroupClass(
+        { userId },
+        {
+          gymId,
+          classId,
+          bookingType: 'registered',
+          memberId: userId
+        }
+      );
+      return res.json({ success: true, message: 'Enrolled in group class successfully', class: booking });
+    } catch (err: any) {
+      if (err instanceof RepositoryConflictError) return res.status(400).json({ error: err.message });
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryAuthorizationError) return res.status(403).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const store = dbStore.getData();
+  const targetClass = (store.gymGroupClasses || []).find(c => c.id === classId && c.gymId === gymId);
+  if (!targetClass) {
+    return res.status(404).json({ error: 'Group class not found' });
+  }
+
+  if (!targetClass.isActive) {
+    return res.status(400).json({ error: 'This group class is currently inactive' });
+  }
+
+  // Cross-Gym Security Boundary: Caller must be an active registered member or gym staff/owner
+  const userProfile = dbStore.getUserProfile(userId);
+  const isMember = (store.gymMembers || []).some(m => m.gymId === gymId && (m.userId === userId || m.id === userId) && m.status === 'active');
+  const isGymStaff = req.user?.role === 'super_admin' ||
+    (userProfile?.role === 'gym_owner' && userProfile.gymId === gymId) ||
+    (userProfile?.subRoles?.includes('trainer') && userProfile.gymId === gymId) ||
+    (userProfile?.gymAccess && userProfile.gymAccess[gymId] && userProfile.gymAccess[gymId].status === 'active');
+
+  if (!isMember && !isGymStaff) {
+    return res.status(403).json({
+      error: 'Forbidden: You must be an active registered member of this gym facility to enroll in group classes.'
+    });
+  }
+
+  if (!targetClass.enrolledMemberIds) {
+    targetClass.enrolledMemberIds = [];
+  }
+
+  // Idempotency / Duplicate Enrollment Check
+  if (targetClass.enrolledMemberIds.includes(userId)) {
+    return res.status(400).json({ error: 'You are already enrolled in this group class' });
+  }
+
+  // Strict Capacity Check (prevents race-condition overbooking)
+  if (targetClass.enrolledMemberIds.length >= targetClass.capacity) {
+    return res.status(400).json({ error: 'Group class is already fully booked' });
+  }
+
+  targetClass.enrolledMemberIds.push(userId);
+  targetClass.bookedCount = targetClass.enrolledMemberIds.length;
+
+  store.notifications.unshift({
+    id: `notif-${Date.now()}`,
+    userId,
+    title: 'CLASS RESERVATION CONFIRMED 📅',
+    message: `You are booked for "${targetClass.name}" on ${targetClass.dayOfWeek} at ${targetClass.startTime}. See you there!`,
+    type: 'gym',
+    read: false,
+    createdAt: new Date().toISOString()
+  });
+
+  dbStore.save();
+
+  // Trigger automated WhatsApp booking notification (if enabled & consented)
+  triggerWhatsAppClassBookingNotification(gymId, userId, targetClass).catch(err => {
+    console.warn('[WhatsApp] Class booking notification error:', err?.message || err);
+  });
+
+  res.json({ success: true, message: 'Enrolled in group class successfully', class: targetClass });
+});
+
+// Unenroll Member from Group Class
+gymsRouter.post('/:id/classes/:classId/unenroll', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  const classId = req.params.classId as string;
+  const userId = req.user!.id;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const enrollmentId = typeof req.body?.enrollmentId === 'string' && req.body.enrollmentId.trim()
+        ? req.body.enrollmentId.trim()
+        : userId;
+      const booking = await attendanceBookingRepository.cancelClassBooking(
+        { userId },
+        gymId,
+        classId,
+        enrollmentId
+      );
+      return res.json({ success: true, message: 'Unenrolled from group class successfully', class: booking });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryAuthorizationError) return res.status(403).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const store = dbStore.getData();
+  const targetClass = (store.gymGroupClasses || []).find(c => c.id === classId && c.gymId === gymId);
+  if (!targetClass) {
+    return res.status(404).json({ error: 'Group class not found' });
+  }
+
+  if (!targetClass.enrolledMemberIds || !targetClass.enrolledMemberIds.includes(userId)) {
+    return res.status(400).json({ error: 'You are not enrolled in this group class' });
+  }
+
+  targetClass.enrolledMemberIds = targetClass.enrolledMemberIds.filter(id => id !== userId);
+  targetClass.bookedCount = targetClass.enrolledMemberIds.length;
+
+  dbStore.save();
+  res.json({ success: true, message: 'Unenrolled from group class successfully', class: targetClass });
 });
 
 

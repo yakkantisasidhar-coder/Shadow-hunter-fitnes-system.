@@ -1,13 +1,28 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
+import { getActiveBackend } from '../db/pg.js';
+import { gymRepository, trainerRepository, userProfileRepository, RepositoryNotFoundError } from '../db/repositories/index.js';
 
 export const publicProfilesRouter = Router();
 
 // ==========================================
 // 1. PUBLIC GYM PROFILE
 // ==========================================
-publicProfilesRouter.get('/gyms/:id', (req: Request, res: Response) => {
+publicProfilesRouter.get('/gyms/:id', async (req: Request, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await gymRepository.getPublicGymById(gymId);
+      if (!gym) return res.status(404).json({ error: 'Gym facility not found or pending license approval.' });
+      const trainers = await trainerRepository.listPublicGymTrainers(gymId);
+      return res.json({ gym: { ...gym, customPlans: [], trainers, gallery: [] } });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
 
   if (!gym || gym.status !== 'approved') {
@@ -20,7 +35,7 @@ publicProfilesRouter.get('/gyms/:id', (req: Request, res: Response) => {
 
   // Get public trainers at this gym
   const trainers = (dbStore.getData().gymTrainers || [])
-    .filter(t => t.gymId === gymId)
+    .filter(t => t.gymId === gymId && (t as any).isActive !== false)
     .map(t => ({
       id: t.id,
       name: t.name,
@@ -50,9 +65,6 @@ publicProfilesRouter.get('/gyms/:id', (req: Request, res: Response) => {
     state: gym.state || 'Telangana',
     country: gym.country || 'India',
     locality: gym.locality || gym.city,
-    phone: gym.phone,
-    whatsappBusinessNumber: gym.whatsappBusinessNumber,
-    businessEmail: gym.businessEmail,
     websiteUrl: gym.websiteUrl,
     websiteStatus: gym.websiteStatus || 'verified',
     websiteVerifiedAt: gym.websiteVerifiedAt,
@@ -81,11 +93,22 @@ publicProfilesRouter.get('/gyms/:id', (req: Request, res: Response) => {
 // ==========================================
 // 2. PUBLIC TRAINER PROFILE
 // ==========================================
-publicProfilesRouter.get('/trainers/:id', (req: Request, res: Response) => {
-  const { id } = req.params;
+publicProfilesRouter.get('/trainers/:id', async (req: Request, res: Response, next: NextFunction) => {
+  const id = String(req.params.id);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const trainer = await trainerRepository.getPublicTrainerById(id);
+      if (!trainer) return res.status(404).json({ error: 'Trainer profile not found.' });
+      return res.json({ trainer });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const trainer = dbStore.getData().gymTrainers.find(t => t.id === id);
 
-  if (!trainer) {
+  if (!trainer || (trainer as any).isActive === false) {
     return res.status(404).json({ error: 'Trainer profile not found.' });
   }
 
@@ -101,35 +124,32 @@ publicProfilesRouter.get('/trainers/:id', (req: Request, res: Response) => {
   const publicTrainer = {
     id: trainer.id,
     name: trainer.name,
+    verificationStatus: trainer.verificationStatus || 'unverified',
     profilePhotoUrl: trainer.profilePhotoUrl,
     specialty: trainer.specialty,
     experienceYears: trainer.experienceYears,
     bio: trainer.bio,
-    qualifications: trainer.qualifications || [
-      'B.Sc. Sports Science & Biomechanics',
-      'NSCA Certified Strength & Conditioning Specialist (CSCS)'
-    ],
-    certifications: trainer.certifications || [
-      { name: 'CSCS - Strength Coach', issuingOrg: 'NSCA Global', year: 2021, verified: true },
-      { name: 'Olympic Weightlifting Coach Level 2', issuingOrg: 'USAW', year: 2022, verified: true }
-    ],
+    qualifications: trainer.qualifications || [],
+    certifications: Array.isArray(trainer.certifications)
+  ? trainer.certifications.filter((cert: any) =>
+      cert &&
+      cert.verified === true &&
+      (Boolean(cert.evidenceUrl) || Boolean(cert.evidenceReference)) &&
+      Boolean(cert.reviewedBy) &&
+      Boolean(cert.reviewedAt)
+    )
+  : [],
     specializations: trainer.specializations || ['Strength & Conditioning', 'Powerlifting', 'Hypertrophy'],
     associatedGyms,
-    districtRank: trainer.districtRank || 1,
-    stateRank: trainer.stateRank || 2,
-    nationalRank: trainer.nationalRank || 4,
-    reviewCount: trainer.reviewCount || 46,
-    averageRating: trainer.averageRating || 4.95,
-    ratingBreakdown: trainer.ratingBreakdown || { 5: 42, 4: 4, 3: 0, 2: 0, 1: 0 },
+    districtRank: trainer.districtRank,
+    stateRank: trainer.stateRank,
+    nationalRank: trainer.nationalRank,
+    reviewCount: trainer.reviewCount,
+    averageRating: trainer.averageRating,
+    ratingBreakdown: trainer.ratingBreakdown || {},
     approvedReviews: trainer.approvedReviews || [],
-    achievements: trainer.achievements || [
-      'State Powerlifting Championship Coach',
-      'Shadow Hunter Verified Master Elite Coach'
-    ],
-    publicContact: trainer.publicContact?.showContact ? {
-      email: trainer.publicContact.email,
-      phone: trainer.publicContact.phone
-    } : null
+    achievements: trainer.achievements || [],
+    publicContact: null
   };
 
   res.json({ trainer: publicTrainer });
@@ -138,17 +158,36 @@ publicProfilesRouter.get('/trainers/:id', (req: Request, res: Response) => {
 // ==========================================
 // 3. PUBLIC MEMBER PROFILE (STRICT PRIVACY-FIRST)
 // ==========================================
-publicProfilesRouter.get('/members/:id', (req: Request, res: Response) => {
+publicProfilesRouter.get('/members/:id', async (req: Request, res: Response, next: NextFunction) => {
   const memberId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const result = await userProfileRepository.getPublicMemberProfile(memberId);
+      if (result.status === 'not_found') {
+        return res.status(404).json({ error: 'Athlete profile not found.' });
+      }
+      if (result.status === 'private') {
+        return res.status(403).json({
+          error: 'This athlete has designated their profile as private.',
+          isPrivate: true
+        });
+      }
+      return res.json({ member: result.member });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const profile = dbStore.getUserProfile(memberId);
 
-  if (!profile) {
+  if (!profile || profile.isSuspended) {
     return res.status(404).json({ error: 'Athlete profile not found.' });
   }
 
   // Check visibility permission
   if (profile.publicProfileEnabled === false) {
-    return res.status(403).json({ 
+    return res.status(403).json({
       error: 'This athlete has designated their profile as private.',
       isPrivate: true
     });
@@ -191,7 +230,7 @@ publicProfilesRouter.get('/members/:id', (req: Request, res: Response) => {
       totalVolumeKg: userWorkouts.reduce((acc, w) => acc + (w.totalVolumeKg || 0), 0) + 42000,
       totalTrainingMinutes: userWorkouts.reduce((acc, w) => acc + (w.durationMinutes || 0), 0) + 980
     } : null,
-    badges: privacy.showBadges ? achievements.filter(a => a.isUnlocked).map(a => ({
+    badges: privacy.showBadges ? achievements.filter(a => a.isUnlocked && (a as any).userId === memberId).map(a => ({
       id: a.id,
       title: a.title,
       description: a.description,

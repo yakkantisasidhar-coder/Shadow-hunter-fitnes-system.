@@ -1,7 +1,9 @@
-import { Router, Response } from 'express';
+import { Router, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { DailyNutritionLog, MealItem } from '../types.js';
+import { getActiveBackend } from '../db/pg.js';
+import { fitnessRepository } from '../db/repositories/index.js';
 
 export const nutritionRouter = Router();
 
@@ -32,10 +34,41 @@ nutritionRouter.get('/food-database', (req, res) => {
 });
 
 // Get Today's Log
-nutritionRouter.get('/today', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+nutritionRouter.get('/today', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const todayStr = new Date().toISOString().split('T')[0];
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const log = await fitnessRepository.getOwnNutritionLog({ userId: req.user.id }, todayStr);
+      if (log) {
+        const allMeals = [
+          ...(log.meals?.breakfast || []),
+          ...(log.meals?.lunch || []),
+          ...(log.meals?.dinner || []),
+          ...(log.meals?.snacks || [])
+        ];
+        const totalCalories = allMeals.reduce((s: number, m: any) => s + (Number(m.calories) || 0), 0);
+        const totalProtein = allMeals.reduce((s: number, m: any) => s + (Number(m.proteinGrams) || 0), 0);
+        const totalCarbs = allMeals.reduce((s: number, m: any) => s + (Number(m.carbsGrams) || 0), 0);
+        const totalFat = allMeals.reduce((s: number, m: any) => s + (Number(m.fatGrams) || 0), 0);
+        return res.json({
+          log,
+          totals: {
+            calories: totalCalories,
+            protein: totalProtein,
+            carbs: totalCarbs,
+            fat: totalFat,
+            waterMl: log.water_current_ml || 0
+          }
+        });
+      }
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   let log = dbStore.getData().nutritionLogs.find(l => l.userId === req.user?.id && l.date === todayStr);
 
   if (!log) {
@@ -207,4 +240,33 @@ nutritionRouter.post('/water', requireAuth, (req: AuthenticatedRequest, res: Res
   dbStore.save();
 
   res.json({ waterCurrentMl: log.waterCurrentMl, waterTargetMl: log.waterTargetMl });
+});
+
+// Delete Logged Meal Item
+nutritionRouter.delete('/meals/:mealId', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const { mealId } = req.params;
+  const logs = dbStore.getData().nutritionLogs.filter(l => l.userId === req.user?.id);
+  let found = false;
+
+  for (const log of logs) {
+    for (const cat of ['breakfast', 'lunch', 'dinner', 'snacks'] as const) {
+      if (log.meals[cat]) {
+        const idx = log.meals[cat].findIndex(m => m.id === mealId);
+        if (idx !== -1) {
+          log.meals[cat].splice(idx, 1);
+          found = true;
+          break;
+        }
+      }
+    }
+    if (found) break;
+  }
+
+  if (!found) {
+    return res.status(404).json({ error: 'Meal entry not found' });
+  }
+
+  dbStore.save();
+  return res.json({ success: true, message: 'Meal entry removed successfully' });
 });

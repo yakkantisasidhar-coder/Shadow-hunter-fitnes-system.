@@ -1,13 +1,24 @@
-import { Router, Response } from 'express';
+import { Router, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { BodyMeasurementLog, ProgressPhoto } from '../types.js';
+import { getActiveBackend } from '../db/pg.js';
+import { fitnessRepository } from '../db/repositories/index.js';
 
 export const progressRouter = Router();
 
 // Get Measurements History
-progressRouter.get('/measurements', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+progressRouter.get('/measurements', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const measurements = await fitnessRepository.listOwnBodyMeasurements({ userId: req.user.id }, req.query);
+      return res.json({ measurements });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const measurements = dbStore.getData().bodyMeasurements
     .filter(m => m.userId === req.user?.id)
@@ -17,10 +28,33 @@ progressRouter.get('/measurements', requireAuth, (req: AuthenticatedRequest, res
 });
 
 // Log New Measurement
-progressRouter.post('/measurements', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+progressRouter.post('/measurements', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { weightKg, chestCm, waistCm, armsCm, thighsCm, hipsCm, calvesCm, notes } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const measurement = await fitnessRepository.upsertOwnBodyMeasurement(
+        { userId: req.user.id },
+        {
+          id: (req.body.id as string) || `meas-${Date.now()}`,
+          date: new Date().toISOString().split('T')[0],
+          weightKg: Number(weightKg),
+          chestCm: Number(chestCm) || 0,
+          waistCm: Number(waistCm) || 0,
+          armsCm: Number(armsCm) || 0,
+          thighsCm: Number(thighsCm) || 0,
+          hipsCm: Number(hipsCm) || 0,
+          calvesCm: Number(calvesCm) || 0,
+          notes: notes || null
+        }
+      );
+      return res.status(201).json({ measurement });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const newLog: BodyMeasurementLog = {
     id: `meas-${Date.now()}`,
@@ -50,8 +84,17 @@ progressRouter.post('/measurements', requireAuth, (req: AuthenticatedRequest, re
 });
 
 // Get Progress Photos
-progressRouter.get('/photos', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+progressRouter.get('/photos', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const photos = await fitnessRepository.listOwnProgressPhotos({ userId: req.user.id }, req.query);
+      return res.json({ photos });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const photos = dbStore.getData().progressPhotos
     .filter(p => p.userId === req.user?.id)
@@ -67,12 +110,22 @@ progressRouter.post('/photos', requireAuth, (req: AuthenticatedRequest, res: Res
   const { tag, imageUrl, weightKg, notes } = req.body;
   if (!imageUrl) return res.status(400).json({ error: 'Image URL is required' });
 
+  // Security Sanitization: Prevent XSS / malicious schemes in progress photo URLs
+  const cleanUrl = String(imageUrl).trim();
+  const isSafeUrl = cleanUrl.startsWith('https://') ||
+                    cleanUrl.startsWith('http://') ||
+                    cleanUrl.startsWith('data:image/') ||
+                    cleanUrl.startsWith('/uploads/');
+  if (!isSafeUrl || cleanUrl.toLowerCase().includes('javascript:') || cleanUrl.toLowerCase().includes('<script')) {
+    return res.status(400).json({ error: 'Invalid or unsafe image URL scheme. Must be HTTPS, HTTP, or image data URI.' });
+  }
+
   const newPhoto: ProgressPhoto = {
     id: `photo-${Date.now()}`,
     userId: req.user.id,
     date: new Date().toISOString().split('T')[0],
     tag: tag || 'front',
-    imageUrl,
+    imageUrl: cleanUrl,
     weightKg: Number(weightKg) || 80,
     notes: notes || ''
   };

@@ -1,10 +1,11 @@
-import { 
-  GymCustomPlan, 
-  GymMemberRecord, 
-  GymInvoice, 
-  GymPaymentRecord, 
-  GymAttendanceRecord, 
-  GymExpenseRecord 
+import {
+  GymCustomPlan,
+  GymMemberRecord,
+  GymInvoice,
+  GymPaymentRecord,
+  GymAttendanceRecord,
+  GymExpenseRecord,
+  GymGroupClass
 } from '../types.js';
 
 export const SEED_GYM_PLANS: GymCustomPlan[] = [
@@ -389,5 +390,62 @@ export const SEED_GYM_EXPENSES: GymExpenseRecord[] = [
     amount: 7800,
     date: '2026-11-08',
     recordedBy: 'Marcus Sterling'
+  }
+];
+
+export const SEED_GYM_GROUP_CLASSES: GymGroupClass[] = [
+  {
+    id: 'class-apex-1',
+    gymId: 'gym-apex-1',
+    name: 'Olympic Barbell Technique & Power',
+    instructorName: 'Coach David Miller',
+    instructorId: 'trainer-1',
+    dayOfWeek: 'Monday',
+    startTime: '07:00',
+    endTime: '08:00',
+    capacity: 12,
+    bookedCount: 1,
+    enrolledMemberIds: ['user-member-1'],
+    room: 'Strength Studio A',
+    difficulty: 'Intermediate',
+    description: 'Comprehensive barbell biomechanics: clean & jerk, snatch mechanics, and bar trajectory optimization.',
+    isActive: true,
+    createdAt: '2026-10-01T00:00:00.000Z'
+  },
+  {
+    id: 'class-apex-2',
+    gymId: 'gym-apex-1',
+    name: 'High Intensity Turf Conditioning',
+    instructorName: 'Coach Clara Hughes',
+    instructorId: 'trainer-2',
+    dayOfWeek: 'Wednesday',
+    startTime: '18:00',
+    endTime: '19:00',
+    capacity: 20,
+    bookedCount: 0,
+    enrolledMemberIds: [],
+    room: 'Turf Zone',
+    difficulty: 'All Levels',
+    description: 'Sled pushes, battle ropes, kettlebell snatches and metabolic conditioning intervals.',
+    isActive: true,
+    createdAt: '2026-10-01T00:00:00.000Z'
+  },
+  {
+    id: 'class-apex-3',
+    gymId: 'gym-apex-1',
+    name: 'Mobility & Recovery Flow',
+    instructorName: 'Coach Clara Hughes',
+    instructorId: 'trainer-2',
+    dayOfWeek: 'Saturday',
+    startTime: '09:00',
+    endTime: '10:00',
+    capacity: 15,
+    bookedCount: 0,
+    enrolledMemberIds: [],
+    room: 'Studio B',
+    difficulty: 'Beginner',
+    description: 'Active myofascial release, thoracic mobility, hip opening, and nervous system recovery.',
+    isActive: true,
+    createdAt: '2026-10-01T00:00:00.000Z'
   }
 ];

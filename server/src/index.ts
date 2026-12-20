@@ -1,3 +1,4 @@
+// server/src/index.ts
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -17,6 +18,15 @@ import { leaderboardsRouter } from './routes/leaderboards.js';
 import { whatsappRouter } from './routes/whatsapp.js';
 import { publicProfilesRouter } from './routes/publicProfiles.js';
 import { rateLimiter } from './middleware/rateLimiter.js';
+import {
+  createGracefulShutdown,
+  getHealthHttpResponse,
+  initializeBackendOnStartup,
+  sanitizePgErrorMessage
+} from './db/lifecycle.js';
+import { OutboxWorkerHandle } from './outbox/outboxWorker.js';
+// Import consumers so stubs are registered at startup (side-effect import)
+import './outbox/outboxConsumers.js';
 
 dotenv.config();
 
@@ -27,26 +37,72 @@ const CLIENT_DIST = path.join(__dirname, '../../client/dist');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id']
-}));
-app.use(express.json());
+// Security Headers Middleware
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+// Enforce HTTPS in production
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production' && req.headers['x-forwarded-proto'] !== 'https') {
+    return res.redirect(`https://${req.headers.host}${req.originalUrl}`);
+  }
+  next();
+});
+
+// CORS configuration – restrict origins via CORS_ORIGIN env (comma‑separated).
+const allowedOrigins = process.env.CORS_ORIGIN?.split(',').map(o => o.trim()).filter(Boolean) ?? [];
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow non‑browser requests (no origin) like curl, mobile apps.
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.length === 0 || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'), false);
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id']
+  })
+);
+
+// Capture original raw HTTP request bytes before JSON parsing for cryptographic webhook signature verification
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req: any, _res, buf) => {
+      req.rawBody = buf;
+    }
+  })
+);
 
 // Production Rate Limiting
-app.use('/api/auth/login', rateLimiter({
-  windowMs: 60 * 1000,
-  maxRequests: 25,
-  keyPrefix: 'auth_login',
-  message: 'Too many authentication attempts. Please wait 60 seconds before retrying.'
-}));
-app.use('/api', rateLimiter({
-  windowMs: 60 * 1000,
-  maxRequests: 300,
-  keyPrefix: 'api_global'
-}));
+app.use(
+  '/api/auth/login',
+  rateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: Number(process.env.RATE_LIMIT_LOGIN_MAX) || 50,
+    keyPrefix: 'auth_login',
+    message: 'Too many authentication attempts. Please wait 60 seconds before retrying.'
+  })
+);
+app.use(
+  '/api',
+  rateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || (process.env.NODE_ENV === 'production' ? 600 : 3000),
+    keyPrefix: 'api_global'
+  })
+);
 
 // Routes Mount
 app.use('/api/auth', authRouter);
@@ -65,13 +121,9 @@ app.use('/api/whatsapp', whatsappRouter);
 app.use('/api/public', publicProfilesRouter);
 
 // Health check
-app.get('/api/health', (_req, res) => {
-  res.json({
-    status: 'operational',
-    system: 'SHADOW HUNTER FITNESS SYSTEM API',
-    version: '1.0.0',
-    timestamp: new Date().toISOString()
-  });
+app.get('/api/health', async (_req, res) => {
+  const health = await getHealthHttpResponse();
+  res.status(health.statusCode).json(health.body);
 });
 
 // Serve static frontend build
@@ -83,11 +135,50 @@ app.get('*', (req, res, next) => {
 
 // Global Error Handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('Unhandled Server Error:', err);
-  res.status(500).json({ error: 'Internal Server Error', details: err.message });
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) {
+    console.error('Unhandled Server Error:', err);
+  }
+  res.status(status).json({
+    error: err.type === 'entity.too.large' ? 'Payload Too Large: Request body exceeds size limit' : (err.message || 'Internal Server Error'),
+    statusCode: status
+  });
 });
 
-app.listen(PORT, () => {
-  console.log(`[SHADOW HUNTER] Fitness Backend & Client listening on port ${PORT}`);
+let outboxWorker: OutboxWorkerHandle | null = null;
+let server: ReturnType<typeof app.listen> | null = null;
+
+const shutdown = createGracefulShutdown({
+  getOutboxWorker: () => outboxWorker,
+  clearOutboxWorker: () => {
+    outboxWorker = null;
+  },
+  closeServer: () =>
+    new Promise<void>((resolve) => {
+      if (!server) {
+        resolve();
+        return;
+      }
+      server.close(() => resolve());
+    }),
+  onExit: (code) => {
+    process.exit(code);
+  }
 });
 
+process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
+process.on('SIGINT',  () => { void shutdown('SIGINT'); });
+
+async function startServer() {
+  const startup = await initializeBackendOnStartup();
+  outboxWorker = startup.outboxWorker;
+
+  server = app.listen(PORT, () => {
+    console.log(`[SHADOW HUNTER] Fitness Backend & Client listening on port ${PORT} (Active DB: ${startup.backend})`);
+  });
+}
+
+startServer().catch((err: unknown) => {
+  console.error('[SHADOW HUNTER] Fatal startup error:', sanitizePgErrorMessage(err));
+  process.exit(1);
+});

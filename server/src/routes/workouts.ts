@@ -1,12 +1,28 @@
-import { Router, Response } from 'express';
+import { Router, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { MuscleGroup, WorkoutHistoryItem } from '../types.js';
+import { getActiveBackend } from '../db/pg.js';
+import { fitnessRepository, RepositoryNotFoundError } from '../db/repositories/index.js';
 
 export const workoutsRouter = Router();
 
 // Get Exercises
-workoutsRouter.get('/exercises', (req, res) => {
+workoutsRouter.get('/exercises', async (req, res, next) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const muscleParam = typeof req.query.muscleGroup === 'string' && req.query.muscleGroup !== 'All' ? req.query.muscleGroup : undefined;
+      const exercises = await fitnessRepository.listExercises(
+        { userId: (req as any).user?.id || 'anon' },
+        muscleParam,
+        req.query
+      );
+      return res.json({ exercises });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const { muscleGroup, search } = req.query;
   let exercises = dbStore.getData().exercises;
 
@@ -16,8 +32,8 @@ workoutsRouter.get('/exercises', (req, res) => {
 
   if (search) {
     const term = (search as string).toLowerCase();
-    exercises = exercises.filter(e => 
-      e.name.toLowerCase().includes(term) || 
+    exercises = exercises.filter(e =>
+      e.name.toLowerCase().includes(term) ||
       e.description.toLowerCase().includes(term) ||
       e.equipment.toLowerCase().includes(term)
     );
@@ -34,7 +50,21 @@ workoutsRouter.get('/exercises/:id', (req, res) => {
 });
 
 // Get Workout Programs
-workoutsRouter.get('/programs', (req, res) => {
+workoutsRouter.get('/programs', async (req, res, next) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const categoryParam = typeof req.query.category === 'string' && req.query.category !== 'All' ? req.query.category : undefined;
+      const programs = await fitnessRepository.listWorkoutPrograms(
+        { userId: (req as any).user?.id || 'anon' },
+        categoryParam,
+        req.query
+      );
+      return res.json({ programs });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const { category } = req.query;
   let programs = dbStore.getData().workoutPrograms;
 
@@ -69,21 +99,41 @@ workoutsRouter.get('/programs/:id', (req, res) => {
 });
 
 // Log Workout Session Completion
-workoutsRouter.post('/history', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+workoutsRouter.post('/history', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { programTitle, durationMinutes, caloriesBurned, exercisesCount, totalSets, totalVolumeKg } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const historyItem = await fitnessRepository.logWorkoutSession(
+        { userId: req.user.id },
+        {
+          id: `hist-${Date.now()}`,
+          programTitle: programTitle || 'Custom Workout Session',
+          durationMinutes: typeof durationMinutes === 'number' ? Math.max(1, durationMinutes) : (Number(durationMinutes) || 45),
+          caloriesBurned: typeof caloriesBurned === 'number' ? Math.max(0, caloriesBurned) : (Number(caloriesBurned) || 350),
+          exercisesCount: typeof exercisesCount === 'number' ? Math.max(1, exercisesCount) : (Number(exercisesCount) || 4),
+          totalSets: typeof totalSets === 'number' ? Math.max(1, totalSets) : (Number(totalSets) || 12),
+          totalVolumeKg: typeof totalVolumeKg === 'number' ? Math.max(0, totalVolumeKg) : (Number(totalVolumeKg) || 0)
+        }
+      );
+      return res.status(201).json({ historyItem });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const newLog: WorkoutHistoryItem = {
     id: `hist-${Date.now()}`,
     userId: req.user.id,
     programTitle: programTitle || 'Custom Workout Session',
     completedAt: new Date().toISOString(),
-    durationMinutes: Number(durationMinutes) || 45,
-    caloriesBurned: Number(caloriesBurned) || 350,
-    exercisesCount: Number(exercisesCount) || 4,
-    totalSets: Number(totalSets) || 12,
-    totalVolumeKg: Number(totalVolumeKg) || 1200
+    durationMinutes: typeof durationMinutes === 'number' ? Math.max(1, durationMinutes) : (Number(durationMinutes) || 45),
+    caloriesBurned: typeof caloriesBurned === 'number' ? Math.max(0, caloriesBurned) : (Number(caloriesBurned) || 350),
+    exercisesCount: typeof exercisesCount === 'number' ? Math.max(1, exercisesCount) : (Number(exercisesCount) || 4),
+    totalSets: typeof totalSets === 'number' ? Math.max(1, totalSets) : (Number(totalSets) || 12),
+    totalVolumeKg: typeof totalVolumeKg === 'number' ? Math.max(0, totalVolumeKg) : (Number(totalVolumeKg) || 0)
   };
 
   dbStore.getData().workoutHistory.unshift(newLog);
@@ -105,21 +155,41 @@ workoutsRouter.post('/history', requireAuth, (req: AuthenticatedRequest, res: Re
 });
 
 // Alias for logging workouts
-workoutsRouter.post('/log', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+workoutsRouter.post('/log', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { programTitle, durationMinutes, caloriesBurned, exercisesCount, totalSets, totalVolumeKg } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const historyItem = await fitnessRepository.logWorkoutSession(
+        { userId: req.user.id },
+        {
+          id: `hist-${Date.now()}`,
+          programTitle: programTitle || 'Custom Workout Session',
+          durationMinutes: typeof durationMinutes === 'number' ? Math.max(1, durationMinutes) : (Number(durationMinutes) || 45),
+          caloriesBurned: typeof caloriesBurned === 'number' ? Math.max(0, caloriesBurned) : (Number(caloriesBurned) || 350),
+          exercisesCount: typeof exercisesCount === 'number' ? Math.max(1, exercisesCount) : (Number(exercisesCount) || 4),
+          totalSets: typeof totalSets === 'number' ? Math.max(1, totalSets) : (Number(totalSets) || 12),
+          totalVolumeKg: typeof totalVolumeKg === 'number' ? Math.max(0, totalVolumeKg) : (Number(totalVolumeKg) || 0)
+        }
+      );
+      return res.status(201).json({ historyItem });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   const newLog: WorkoutHistoryItem = {
     id: `hist-${Date.now()}`,
     userId: req.user.id,
     programTitle: programTitle || 'Custom Workout Session',
     completedAt: new Date().toISOString(),
-    durationMinutes: Number(durationMinutes) || 45,
-    caloriesBurned: Number(caloriesBurned) || 350,
-    exercisesCount: Number(exercisesCount) || 4,
-    totalSets: Number(totalSets) || 12,
-    totalVolumeKg: Number(totalVolumeKg) || 1200
+    durationMinutes: typeof durationMinutes === 'number' ? Math.max(1, durationMinutes) : (Number(durationMinutes) || 45),
+    caloriesBurned: typeof caloriesBurned === 'number' ? Math.max(0, caloriesBurned) : (Number(caloriesBurned) || 350),
+    exercisesCount: typeof exercisesCount === 'number' ? Math.max(1, exercisesCount) : (Number(exercisesCount) || 4),
+    totalSets: typeof totalSets === 'number' ? Math.max(1, totalSets) : (Number(totalSets) || 12),
+    totalVolumeKg: typeof totalVolumeKg === 'number' ? Math.max(0, totalVolumeKg) : (Number(totalVolumeKg) || 0)
   };
 
   dbStore.getData().workoutHistory.unshift(newLog);
@@ -140,11 +210,27 @@ workoutsRouter.post('/log', requireAuth, (req: AuthenticatedRequest, res: Respon
 });
 
 // Get User Workout History
-workoutsRouter.get('/history', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+workoutsRouter.get('/history', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const history = await fitnessRepository.listOwnWorkoutHistory({ userId: req.user.id }, req.query);
+      const totalWorkouts = history.length;
+      const totalMinutes = history.reduce((sum: number, h: any) => sum + (Number(h.durationMinutes) || 0), 0);
+      const totalCalories = history.reduce((sum: number, h: any) => sum + (Number(h.caloriesBurned) || 0), 0);
+      const totalVolume = history.reduce((sum: number, h: any) => sum + (Number(h.totalVolumeKg) || 0), 0);
+      return res.json({
+        history,
+        summary: { totalWorkouts, totalMinutes, totalCalories, totalVolume }
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const history = dbStore.getData().workoutHistory.filter(h => h.userId === req.user?.id);
-  
+
   // Calculate quick stats
   const totalWorkouts = history.length;
   const totalMinutes = history.reduce((sum, h) => sum + h.durationMinutes, 0);

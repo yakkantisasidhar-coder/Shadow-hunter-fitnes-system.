@@ -1,10 +1,12 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
-import { 
-  GymRankingItem, 
-  MemberRankingItem, 
-  TrainerRankingItem, 
-  RankingScope 
+import { getActiveBackend } from '../db/pg.js';
+import { trainerRepository } from '../db/repositories/index.js';
+import {
+  GymRankingItem,
+  MemberRankingItem,
+  TrainerRankingItem,
+  RankingScope
 } from '../types.js';
 
 export const leaderboardsRouter = Router();
@@ -25,11 +27,11 @@ leaderboardsRouter.get('/gyms', (req: Request, res: Response) => {
   let gymRankings: GymRankingItem[] = gyms.map(gym => {
     const gymMemberList = members.filter(m => m.gymId === gym.id);
     const activeAthletes = gymMemberList.filter(m => m.status === 'active').length || gym.memberCount || 10;
-    
+
     // Calculate sessions belonging to this gym's members
     const memberUserIds = new Set(gymMemberList.map(m => m.userId));
     const gymWorkouts = history.filter(h => memberUserIds.has(h.userId));
-    
+
     const totalVolumeKg = gymWorkouts.reduce((acc, w) => acc + (w.totalVolumeKg || 0), 0) + (gym.id === 'gym-apex-1' ? 84500 : 72000);
     const totalMinutes = gymWorkouts.reduce((acc, w) => acc + (w.durationMinutes || 0), 0) + (gym.id === 'gym-apex-1' ? 4200 : 3800);
     const avgWorkoutMinutes = activeAthletes > 0 ? Math.round(totalMinutes / activeAthletes) : 65;
@@ -40,9 +42,9 @@ leaderboardsRouter.get('/gyms', (req: Request, res: Response) => {
     const compNum = parseInt(complianceRate, 10);
 
     const score = Math.round(
-      (avgWorkoutMinutes * 1.5 * multiplier) + 
-      (activeAthletes * 4) + 
-      (compNum * 2) + 
+      (avgWorkoutMinutes * 1.5 * multiplier) +
+      (activeAthletes * 4) +
+      (compNum * 2) +
       (totalVolumeKg / 1000)
     );
 
@@ -104,13 +106,13 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
   const gyms = dbStore.getData().gyms;
 
   let memberRankings: MemberRankingItem[] = userProfiles
-    .filter(profile => profile.publicProfileEnabled !== false)
+    .filter(profile => profile.publicProfileEnabled !== false && !profile.isSuspended)
     .map(profile => {
       const userWorkouts = workoutHistory.filter(w => w.userId === profile.id);
       const workoutsCount = userWorkouts.length + (profile.id === 'user-athlete-1' ? 18 : (profile.id === 'user-member-1' ? 19 : 12));
       const volumeKg = userWorkouts.reduce((sum, w) => sum + (w.totalVolumeKg || 0), 0) + (profile.id === 'user-athlete-1' ? 42000 : 28500);
       const trainingMinutes = userWorkouts.reduce((sum, w) => sum + (w.durationMinutes || 0), 0) + (profile.id === 'user-athlete-1' ? 980 : 840);
-      const verifiedAchievementsCount = achievements.filter(a => a.isUnlocked).length + (profile.id === 'user-athlete-1' ? 4 : 3);
+      const verifiedAchievementsCount = achievements.filter(a => a.isUnlocked && (a as any).userId === profile.id).length;
 
       // Dynamically reflect verified dynamic mission points and ranking score
       const store = dbStore.getData();
@@ -121,9 +123,9 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
       const baseRankingScore = (profile as any).rankingScore || 1000;
 
       const progressScore = Math.round(
-        (workoutsCount * 30) + 
-        (trainingMinutes * 0.5) + 
-        (volumeKg * 0.01) + 
+        (workoutsCount * 30) +
+        (trainingMinutes * 0.5) +
+        (volumeKg * 0.01) +
         (verifiedAchievementsCount * 50) +
         dynamicMissionPoints +
         (baseRankingScore - 1000)
@@ -201,18 +203,73 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
 // ==========================================
 // 3. TRAINER LEADERBOARD (District, State, National)
 // ==========================================
-leaderboardsRouter.get('/trainers', (req: Request, res: Response) => {
+leaderboardsRouter.get('/trainers', async (req: Request, res: Response, next: NextFunction) => {
   const { gymId, search, scope = 'national', state: stateFilter, district: districtFilter } = req.query;
-  const trainers = dbStore.getData().gymTrainers || [];
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const rows = await trainerRepository.listTrainerLeaderboard(100);
+      let rankings = rows.map((t: any, idx: number) => ({
+        rank: idx + 1,
+        trainerId: t.id,
+        name: t.name,
+        gymId: t.gym_id,
+        gymName: t.gym_name || 'Gym information unavailable',
+        district: t.district || null,
+        state: t.state || null,
+        specialty: t.specialty,
+        experienceYears: t.experience_years ?? null,
+        averageRating: t.average_rating == null ? null : Number(t.average_rating),
+        reviewCount: Number(t.review_count || 0),
+        assignedClientsCount: Number(t.assigned_clients_count || 0)
+      }));
+      if (scope === 'district' && typeof districtFilter === 'string') {
+         rankings = rankings.filter(
+           (r: any) => r.district?.toLowerCase() === districtFilter.toLowerCase()
+        );
+      } else if (scope === 'state' && typeof stateFilter === 'string') {
+        rankings = rankings.filter(
+          (r: any) => r.state?.toLowerCase() === stateFilter.toLowerCase()
+       );
+     }
+      if (gymId) rankings = rankings.filter((r: any) => r.gymId === gymId);
+      if (search && typeof search === 'string') {
+        const q = search.toLowerCase();
+        rankings = rankings.filter((r: any) =>
+          r.name?.toLowerCase().includes(q) ||
+          r.specialty?.toLowerCase().includes(q) ||
+          r.gymName?.toLowerCase().includes(q)
+       );
+      }
+      rankings.forEach((item: any, index: number) => {
+        item.rank = index + 1;
+     });
+      return res.json({ rankings, scope });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const trainers = (dbStore.getData().gymTrainers || []).filter(t => {
+    if ((t as any).isActive === false) return false;
+    if ((t as any).userId && dbStore.getUserProfile((t as any).userId)?.isSuspended) return false;
+    return true;
+  });
   const gyms = dbStore.getData().gyms;
 
   let trainerRankings: TrainerRankingItem[] = trainers.map((t, idx) => {
     const store = dbStore.getData();
     const trainerGym = gyms.find(g => g.id === t.gymId);
-    const avgRating = t.averageRating || 4.9;
-    const revCount = t.reviewCount || 40;
-    const clients = t.assignedClientsCount || 8;
-    const certCount = t.certifications?.filter(c => c.verified).length || 3;
+    const avgRating = t.averageRating ?? null;
+    const revCount = t.reviewCount ?? 0;
+    const clients = t.assignedClientsCount ?? 0;
+    const certCount = t.certifications?.filter(c =>
+      c &&
+      c.verified === true &&
+      (Boolean(c.evidenceUrl) || Boolean(c.evidenceReference)) &&
+      Boolean(c.reviewedBy) &&
+      Boolean(c.reviewedAt)
+    ).length ?? 0;
 
     // Student achievement contribution to trainer rankings
     const trainerStudents = (store.gymMembers || []).filter(
@@ -223,15 +280,15 @@ leaderboardsRouter.get('/trainers', (req: Request, res: Response) => {
       p => studentUserIds.has(p.userId) && p.verificationStatus === 'verified'
     );
     const studentPointsTotal = studentPointTxs.reduce((sum, p) => sum + (p.pointsEarned || 0), 0);
-    const studentBonusScore = Math.round(studentPointsTotal * 0.15) + (trainerStudents.length * 20);
+    const studentBonusScore = Math.round(studentPointsTotal * 0.15);
 
     // Score based on verified rating, student testimonials, athlete load, and student achievements
     const score = Math.round(
-      (avgRating * 200) + 
-      (revCount * 15) + 
-      (clients * 25) + 
-      (certCount * 50) + 
-      (t.experienceYears * 10) +
+      ((avgRating ?? 0) * 200) +
+      (revCount * 15) +
+      (clients * 25) +
+      (certCount * 50) +
+      ((t.experienceYears ?? 0) * 10) +
       studentBonusScore
     );
 
@@ -240,12 +297,12 @@ leaderboardsRouter.get('/trainers', (req: Request, res: Response) => {
       trainerId: t.id,
       name: t.name,
       avatarUrl: t.profilePhotoUrl,
-      gymId: t.gymId || 'gym-apex-1',
-      gymName: trainerGym ? trainerGym.name : 'Apex Performance Athletic Club',
-      district: trainerGym?.district || 'Hyderabad',
-      state: trainerGym?.state || 'Telangana',
+      gymId: t.gymId || '',
+      gymName: trainerGym?.name || 'Gym information unavailable',
+      district: trainerGym?.district || null,
+      state: trainerGym?.state || null,
       specialty: t.specialty,
-      experienceYears: t.experienceYears || 5,
+      experienceYears: t.experienceYears ?? null,
       averageRating: avgRating,
       reviewCount: revCount,
       assignedClientsCount: clients,
@@ -270,9 +327,9 @@ leaderboardsRouter.get('/trainers', (req: Request, res: Response) => {
   // Filter by Search
   if (search) {
     const s = (search as string).toLowerCase();
-    trainerRankings = trainerRankings.filter(t => 
-      t.name.toLowerCase().includes(s) || 
-      t.specialty.toLowerCase().includes(s) || 
+    trainerRankings = trainerRankings.filter(t =>
+      t.name.toLowerCase().includes(s) ||
+      t.specialty.toLowerCase().includes(s) ||
       t.gymName.toLowerCase().includes(s)
     );
   }
