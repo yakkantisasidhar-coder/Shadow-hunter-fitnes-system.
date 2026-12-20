@@ -663,28 +663,53 @@ export const billingRepository = {
           if (!settled.resolved_user_id) {
             throw new RepositoryValidationError(`Stored payment order '${input.razorpayOrderId}' is missing owner user_id.`);
           }
-
           resolvedOwnerUserId = settled.resolved_user_id;
-          resolvedOrderGymId = settled.resolved_gym_id ?? input.gymId ?? null;
-          subscriptionActivated = Boolean(settled.activated);
+          resolvedOrderGymId = settled.resolved_gym_id ?? null;
 
-          if (subscriptionActivated) {
-            await outboxRepository.insertSystemOutboxEvent(db, {
-              idempotencyKey: `sub-activated-${input.eventId}`,
-              eventType: 'billing.subscription_activated',
-              aggregateType: 'subscription',
-              aggregateId: input.razorpayOrderId,
-              payload: {
-                eventId: input.eventId,
-                razorpayOrderId: input.razorpayOrderId,
-                paymentId: settled.payment_id,
-                amount: input.amount,
-                currency: input.currency
-              },
-              gymId: resolvedOrderGymId,
-              userId: resolvedOwnerUserId
-            });
+          if (!settled.payment_id) {
+            throw new RepositoryValidationError(
+              `Settled SaaS payment '${input.razorpayOrderId}' is missing its internal payment id.`
+            );
           }
+
+             // Activate the tier even when the payment was already settled.
+             // This also repairs previous successful payments whose tier was not activated.
+          const activationRes = await db.query<{ activated_tier: string }>(
+            `SELECT app.billing_activate_subscription_tier_from_webhook($1, $2, $3)
+            AS activated_tier`,
+           [
+             settled.payment_id,
+             resolvedOwnerUserId,
+             resolvedOrderGymId
+           ]
+          );
+
+          const activatedTier = activationRes.rows[0]?.activated_tier;
+
+          if (!activatedTier) {
+            throw new RepositoryValidationError(
+             'Subscription tier activation did not return a tier.'
+            );
+         }
+
+          subscriptionActivated = true;
+
+          await outboxRepository.insertSystemOutboxEvent(db, {
+           idempotencyKey: `sub-activated-${settled.payment_id}`,
+           eventType: 'billing.subscription_activated',
+           aggregateType: 'subscription',
+           aggregateId: input.razorpayOrderId,
+           payload: {
+            eventId: input.eventId,
+            razorpayOrderId: input.razorpayOrderId,
+            paymentId: settled.payment_id,
+            subscriptionTier: activatedTier,
+            amount: input.amount,
+            currency: input.currency
+           },
+            gymId: resolvedOrderGymId,
+            userId: resolvedOwnerUserId
+          });
         }
 
         await db.query(
