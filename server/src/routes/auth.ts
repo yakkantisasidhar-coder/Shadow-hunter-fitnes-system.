@@ -499,11 +499,20 @@ authRouter.post('/register', async (req, res) => {
         message: 'A 6-digit verification code has been sent to your email.'
       });
     } catch (err: any) {
+      console.error('[AUTH REGISTER ERROR]', err);
       if (err instanceof RepositoryConflictError) {
-        return res.status(409).json({ error: 'An account with this email address already exists.' });
+        return res.status(409).json({
+          error: 'An account with this email address already exists.'
+       });
       }
-      return res.status(500).json({ error: 'Registration failed. Please try again.' });
+
+      return res.status(500).json({
+       error: 'Registration failed. Please try again.'
+     });
     }
+
+
+     
   }
 
   const existing = dbStore.findUserByEmail(email);
