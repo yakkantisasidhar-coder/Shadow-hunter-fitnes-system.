@@ -72,8 +72,9 @@ export const authRepository = {
   }) {
     try {
       return await withDbContext({ userId: null, gymId: null }, async (db) => {
-        const res = await db.query<{
+      const res = await db.query<{
           id: string;
+          sh_id: string | null;
           email: string;
           full_name: string;
           role: string;
@@ -81,7 +82,7 @@ export const authRepository = {
           is_verified: boolean;
           created_at: string | Date;
         }>(
-          `SELECT id, email, full_name, role, subscription_tier, is_verified, created_at
+          `SELECT id, sh_id, email, full_name, role, subscription_tier, is_verified, created_at
            FROM app.auth_register_individual($1, $2, $3, $4, $5, $6, $7)`,
           [
             input.id,
@@ -115,6 +116,7 @@ export const authRepository = {
 
         return {
           id: created.id,
+          shId: created.sh_id ?? undefined,
           email: created.email,
           fullName: created.full_name,
           role: 'individual' as UserRole,
@@ -129,24 +131,30 @@ export const authRepository = {
   },
 
   async linkFirebaseUid(input: {
-    userId: string;
-    firebaseUid: string;
-    verifiedEmail: string;
-  }) {
-    try {
-      return await withDbContext({ userId: null, gymId: null }, async (db) => {
-        const res = await db.query<{ id: string; firebase_uid: string; is_verified: boolean }>(
-          `SELECT id, firebase_uid, is_verified
-           FROM app.auth_link_firebase_uid($1, $2, $3)`,
-          [input.userId, input.firebaseUid, input.verifiedEmail.trim().toLowerCase()]
-        );
-        return res.rows[0] || null;
-      });
-    } catch (err) {
-      throw mapPgError(err);
-    }
-  },
+  firebaseUid: string;
+  verifiedEmail: string;
+}) {
+  try {
+    return await withDbContext({ userId: null, gymId: null }, async (db) => {
+      const res = await db.query<{
+        id: string;
+        firebase_uid: string;
+        is_verified: boolean;
+      }>(
+        `SELECT id, firebase_uid, is_verified
+         FROM app.auth_link_firebase_uid($1, $2)`,
+        [
+          input.firebaseUid,
+          input.verifiedEmail.trim().toLowerCase()
+        ]
+      );
 
+      return res.rows[0] || null;
+    });
+  } catch (err) {
+    throw mapPgError(err);
+  }
+},
   async recordLoginAudit(
     ctx: VerifiedDbContext,
     input: { email: string; role: UserRole; action: string; details: string; ipAddress?: string }
@@ -254,5 +262,83 @@ export const authRepository = {
     } catch (err) {
       throw mapPgError(err);
     }
+  },
+
+  async issueEmailOtp(input: {
+    userId: string;
+    email: string;
+    otpHash: string;
+    cooldownSeconds?: number;
+  }) {
+    try {
+      return await withDbContext({ userId: null, gymId: null }, async (db) => {
+        const res = await db.query<{ otp_id: string; expires_at: string | Date }>(
+          `SELECT otp_id, expires_at FROM app.auth_issue_email_otp($1, $2, $3, $4)`,
+          [input.userId, input.email.trim().toLowerCase(), input.otpHash, input.cooldownSeconds ?? 60]
+        );
+        const row = res.rows[0];
+        return {
+          otpId: row.otp_id,
+          expiresAt: row.expires_at instanceof Date ? row.expires_at.toISOString() : String(row.expires_at)
+        };
+      });
+    } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async verifyEmailOtp(input: { email: string; otpHash: string }) {
+    try {
+      return await withDbContext({ userId: null, gymId: null }, async (db) => {
+        const res = await db.query<{
+          status: 'verified' | 'invalid_otp' | 'expired' | 'max_attempts_exceeded' | 'not_found';
+          user_id: string | null;
+          sh_id: string | null;
+          attempts_remaining: number;
+        }>(
+          `SELECT status, user_id, sh_id, attempts_remaining FROM app.auth_verify_email_otp($1, $2)`,
+          [input.email.trim().toLowerCase(), input.otpHash]
+        );
+        const row = res.rows[0];
+        return {
+          status: row?.status || 'not_found',
+          userId: row?.user_id ?? null,
+          shId: row?.sh_id ?? null,
+          attemptsRemaining: Number(row?.attempts_remaining ?? 0)
+        };
+      });
+    } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async lookupByShId(ctx: VerifiedDbContext, shId: string) {
+    const userId = assertUserContext(ctx);
+    return withDbContext({ userId, gymId: null }, async (db) => {
+      const res = await db.query<{
+        id: string;
+        sh_id: string;
+        email: string;
+        full_name: string;
+        role: string;
+        is_verified: boolean;
+        is_active: boolean;
+      }>(
+        `SELECT id, sh_id, email, full_name, role, is_verified, is_active
+         FROM app.auth_lookup_by_sh_id($1)`,
+        [shId.trim()]
+      );
+      const row = res.rows[0];
+      if (!row) return null;
+      return {
+        id: row.id,
+        shId: row.sh_id,
+        email: row.email,
+        fullName: row.full_name,
+        role: row.role as UserRole,
+        isVerified: Boolean(row.is_verified),
+        isActive: Boolean(row.is_active)
+      };
+    });
   }
 };

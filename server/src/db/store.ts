@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import {
   UserProfile,
@@ -50,7 +51,9 @@ import {
   PermanentIdRecord,
   GymSubscriptionEntitlement,
   PlatformStaffPermissionGroup,
-  GymGroupClass
+  GymGroupClass,
+  EmailOtpRecord,
+  GymInvitationRecord
 } from '../types.js';
 import { SEED_EXERCISES, SEED_WORKOUT_PROGRAMS, SEED_SUBSCRIPTION_PLANS } from './seedData.js';
 import {
@@ -91,6 +94,7 @@ const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 export interface DatabaseSchema {
   users: Array<{
     id: string;
+    shId?: string;
     email: string;
     passwordHash: string;
     role: UserProfile['role'];
@@ -99,6 +103,8 @@ export interface DatabaseSchema {
     resetToken?: string;
     resetTokenExpires?: string;
   }>;
+  emailOtps?: EmailOtpRecord[];
+  gymInvitations?: GymInvitationRecord[];
   userProfiles: Record<string, UserProfile>;
   exercises: Exercise[];
   workoutPrograms: WorkoutProgram[];
@@ -154,6 +160,42 @@ class DatabaseStore {
   constructor() {
     this.ensureDirectoryExists();
     this.data = this.loadDatabase();
+    this.ensureShIdsInMemory();
+  }
+
+  public generateUniqueShId(): string {
+    const existing = new Set<string>();
+    for (const u of this.data.users) {
+      if (u.shId) existing.add(u.shId);
+    }
+    for (const p of Object.values(this.data.userProfiles)) {
+      if (p.shId) existing.add(p.shId);
+    }
+    for (let i = 0; i < 40; i++) {
+      const candidate = String(crypto.randomInt(1000000000, 10000000000));
+      if (!existing.has(candidate)) {
+        return candidate;
+      }
+    }
+    throw new Error('Unable to generate unique 10-digit SH ID.');
+  }
+
+  private ensureShIdsInMemory() {
+    if (!this.data.emailOtps) this.data.emailOtps = [];
+    if (!this.data.gymInvitations) this.data.gymInvitations = [];
+    for (const u of this.data.users) {
+      const prof = this.data.userProfiles[u.id];
+      const canonical = u.shId || prof?.shId || this.generateUniqueShId();
+      u.shId = canonical;
+      if (prof && !prof.shId) {
+        prof.shId = canonical;
+      }
+    }
+    for (const prof of Object.values(this.data.userProfiles)) {
+      if (!prof.shId) {
+        prof.shId = this.generateUniqueShId();
+      }
+    }
   }
 
   private ensureDirectoryExists() {
@@ -1333,6 +1375,15 @@ class DatabaseStore {
     return this.data.users.find(u => u.id === id);
   }
 
+  public findUserByShId(shId: string) {
+    const clean = shId?.trim();
+    if (!clean || !/^\d{10}$/.test(clean)) return undefined;
+    const byUser = this.data.users.find(u => u.shId === clean);
+    if (byUser) return byUser;
+    const prof = Object.values(this.data.userProfiles).find(p => p.shId === clean);
+    return prof ? this.data.users.find(u => u.id === prof.id) : undefined;
+  }
+
   public findUserByVerificationToken(token: string) {
     return this.data.users.find(u => u.verificationToken === token);
   }
@@ -1344,7 +1395,11 @@ class DatabaseStore {
   public updateUser(userId: string, partial: Partial<DatabaseSchema['users'][0]>) {
     const user = this.data.users.find(u => u.id === userId);
     if (user) {
+      const existingShId = user.shId;
       Object.assign(user, partial);
+      if (existingShId) {
+        user.shId = existingShId;
+      }
       this.save();
     }
     return user;
@@ -1355,11 +1410,16 @@ class DatabaseStore {
   }
 
   public setUserProfile(userId: string, profile: UserProfile) {
-    this.data.userProfiles[userId] = profile;
+    const existing = this.data.userProfiles[userId];
+    const immutableShId = existing?.shId || this.findUserById(userId)?.shId || profile.shId || this.generateUniqueShId();
+    this.data.userProfiles[userId] = { ...profile, shId: immutableShId };
     this.save();
   }
 
   public addUser(user: DatabaseSchema['users'][0], profile: UserProfile) {
+    const shId = user.shId || profile.shId || this.generateUniqueShId();
+    user.shId = shId;
+    profile.shId = shId;
     this.data.users.push(user);
     this.data.userProfiles[user.id] = profile;
     this.save();

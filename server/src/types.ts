@@ -17,6 +17,7 @@ export type ActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active'
 
 export interface UserProfile {
   id: string;
+  shId?: string;
   email: string;
   fullName: string;
   age?: number;
@@ -63,6 +64,35 @@ export interface UserProfile {
   nationalRank?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface EmailOtpRecord {
+  id: string;
+  userId: string;
+  email: string;
+  otpHash: string;
+  expiresAt: string;
+  attempts: number;
+  maxAttempts: number;
+  consumedAt?: string;
+  invalidatedAt?: string;
+  createdAt: string;
+}
+
+export interface GymInvitationRecord {
+  id: string;
+  gymId: string;
+  gymName?: string;
+  invitedUserId: string;
+  invitedShId: string;
+  invitedUserName?: string;
+  invitedUserEmail?: string;
+  invitedByUserId: string;
+  invitedByName?: string;
+  status: 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+  expiresAt: string;
+  respondedAt?: string;
+  createdAt: string;
 }
 
 export type MuscleGroup =

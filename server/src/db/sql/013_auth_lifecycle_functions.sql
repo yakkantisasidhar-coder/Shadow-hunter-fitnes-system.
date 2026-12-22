@@ -148,61 +148,74 @@ GRANT EXECUTE ON FUNCTION app.auth_register_individual(VARCHAR, VARCHAR, TEXT, V
 -- ============================================================
 -- 3. VERIFIED FIREBASE ACCOUNT LINKING (ANTI-HIJACKING)
 -- ============================================================
+ -- ============================================================
+-- 3. VERIFIED FIREBASE ACCOUNT LINKING (ANTI-HIJACKING)
+-- ============================================================
+
 DROP FUNCTION IF EXISTS app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR);
+DROP FUNCTION IF EXISTS app.auth_link_firebase_uid(VARCHAR, VARCHAR);
+
 CREATE FUNCTION app.auth_link_firebase_uid(
-    p_user_id        VARCHAR(64),
     p_firebase_uid   VARCHAR(128),
     p_verified_email VARCHAR(255)
 )
 RETURNS TABLE (
-    id          VARCHAR(64),
+    id           VARCHAR(64),
     firebase_uid VARCHAR(128),
-    is_verified BOOLEAN
+    is_verified  BOOLEAN
 )
 SECURITY DEFINER
 SET search_path = pg_catalog, app, public, pg_temp
 LANGUAGE plpgsql AS $$
 DECLARE
-    v_user     RECORD;
+    v_user RECORD;
     v_prev_uid TEXT;
 BEGIN
-    IF p_user_id IS NULL OR pg_catalog.btrim(p_user_id) = ''
-       OR p_firebase_uid IS NULL OR pg_catalog.btrim(p_firebase_uid) = ''
+    IF p_firebase_uid IS NULL OR pg_catalog.btrim(p_firebase_uid) = ''
        OR p_verified_email IS NULL OR pg_catalog.btrim(p_verified_email) = '' THEN
-        RAISE EXCEPTION 'Verified user ID, Firebase UID, and verified email are required' USING ERRCODE = 'SH030';
+        RAISE EXCEPTION 'Verified Firebase UID and email are required'
+            USING ERRCODE = 'SH030';
     END IF;
 
+    -- Find and lock the account using verified email.
     SELECT u.id, u.email, u.firebase_uid, u.is_active
     INTO v_user
     FROM public.users u
-    WHERE u.id = pg_catalog.btrim(p_user_id)
+    WHERE pg_catalog.lower(pg_catalog.btrim(u.email)) =
+          pg_catalog.lower(pg_catalog.btrim(p_verified_email))
     FOR UPDATE;
 
     IF NOT FOUND OR NOT v_user.is_active THEN
-        RAISE EXCEPTION 'Target user account not found or inactive' USING ERRCODE = 'SH004';
+        RAISE EXCEPTION 'Target user account not found or inactive'
+            USING ERRCODE = 'SH004';
     END IF;
 
-    IF pg_catalog.lower(pg_catalog.btrim(v_user.email)) <> pg_catalog.lower(pg_catalog.btrim(p_verified_email)) THEN
-        RAISE EXCEPTION 'Verified Firebase email does not match target account' USING ERRCODE = '42501';
-    END IF;
-
-    IF v_user.firebase_uid IS NOT NULL AND v_user.firebase_uid <> pg_catalog.btrim(p_firebase_uid) THEN
-        RAISE EXCEPTION 'This account is already linked to another Firebase identity' USING ERRCODE = '23505';
+    -- Never overwrite another Firebase identity.
+    IF v_user.firebase_uid IS NOT NULL
+       AND v_user.firebase_uid <> pg_catalog.btrim(p_firebase_uid) THEN
+        RAISE EXCEPTION 'Account already linked to another Firebase identity'
+            USING ERRCODE = '23505';
     END IF;
 
     v_prev_uid := pg_catalog.current_setting('app.current_user_id', TRUE);
     PERFORM pg_catalog.set_config('app.current_user_id', '', TRUE);
+
     BEGIN
         UPDATE public.users
         SET firebase_uid = pg_catalog.btrim(p_firebase_uid),
-            is_verified  = TRUE,
-            updated_at   = pg_catalog.clock_timestamp()
+            is_verified = TRUE,
+            updated_at = pg_catalog.clock_timestamp()
         WHERE public.users.id = v_user.id;
     EXCEPTION WHEN OTHERS THEN
-        PERFORM pg_catalog.set_config('app.current_user_id', COALESCE(v_prev_uid, ''), TRUE);
+        PERFORM pg_catalog.set_config(
+            'app.current_user_id', COALESCE(v_prev_uid, ''), TRUE
+        );
         RAISE;
     END;
-    PERFORM pg_catalog.set_config('app.current_user_id', COALESCE(v_prev_uid, ''), TRUE);
+
+    PERFORM pg_catalog.set_config(
+        'app.current_user_id', COALESCE(v_prev_uid, ''), TRUE
+    );
 
     RETURN QUERY
     SELECT v_user.id::VARCHAR(64),
@@ -211,10 +224,13 @@ BEGIN
 END;
 $$;
 
-ALTER FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR) OWNER TO postgres;
-REVOKE ALL ON FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR) TO shadow_app_user;
+ALTER FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR) OWNER TO postgres;
 
+REVOKE ALL ON FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR)
+FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR)
+TO shadow_app_user;
 -- ============================================================
 -- 4. OWN-SESSION REVOCATION (BOUND TO app.current_user_id())
 -- ============================================================
