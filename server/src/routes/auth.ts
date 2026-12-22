@@ -6,7 +6,7 @@ import { dbStore } from '../db/store.js';
 import { signUserToken, requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { UserProfile } from '../types.js';
 import { sendMail } from '../utils/email.js';
-import { verifyFirebaseIdToken, isFirebaseConfigured } from '../config/firebase.js';
+import { verifyFirebaseIdToken, isFirebaseConfigured, initializeFirebaseAdmin } from '../config/firebase.js';
 import { getActiveBackend } from '../db/pg.js';
 import {
   userProfileRepository,
@@ -17,14 +17,22 @@ import {
 
 export const authRouter = Router();
 
-// CSPRNG token generator for email verification & password resets
+// CSPRNG token & 6-digit OTP generators for email verification & password resets
 function generateVerificationToken(): string {
   return crypto.randomBytes(32).toString('hex');
+}
+
+function generateSixDigitOtp(): string {
+  return String(crypto.randomInt(100000, 1000000));
 }
 
 function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
+
+const OTP_EXPIRY_MS = 10 * 60 * 1000;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 
 // Login
 authRouter.post('/login', async (req, res, next) => {
@@ -175,10 +183,9 @@ authRouter.post('/firebase-login', async (req, res) => {
             return res.status(403).json({ error: 'Verified email ownership is required to link an existing account.' });
           }
           await authRepository.linkFirebaseUid({
-            userId: existing.id,
             firebaseUid,
             verifiedEmail: firebaseEmail
-          });
+         });
         }
 
         const loginInfo = await authRepository.loginLookupByEmail(existing.email);
@@ -338,11 +345,13 @@ authRouter.post('/firebase-login', async (req, res) => {
 
     // 3. No existing user found — create a new account
     const newUserId = `user-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const shId = dbStore.generateUniqueShId();
     const randomPassword = `firebase_managed_${crypto.randomBytes(32).toString('hex')}`;
     const passwordHash = await bcrypt.hash(randomPassword, 10);
 
     const newProfile: UserProfile = {
       id: newUserId,
+      shId,
       email: firebaseEmail,
       fullName: fullName || fbDecoded.name || 'Fitness User',
       role: 'individual',
@@ -361,6 +370,7 @@ authRouter.post('/firebase-login', async (req, res) => {
     dbStore.addUser(
       {
         id: newUserId,
+        shId,
         email: firebaseEmail,
         passwordHash,
         role: 'individual',
@@ -403,9 +413,13 @@ authRouter.post('/firebase-login', async (req, res) => {
 
 // Firebase status check endpoint
 authRouter.get('/firebase-status', (_req, res) => {
+  initializeFirebaseAdmin();
+
+  const configured = isFirebaseConfigured();
+
   return res.json({
-    firebaseConfigured: isFirebaseConfigured(),
-    authMethods: ['custom_jwt', ...(isFirebaseConfigured() ? ['firebase'] : [])]
+    firebaseConfigured: configured,
+    authMethods: ['custom_jwt', ...(configured ? ['firebase'] : [])]
   });
 });
 
@@ -442,7 +456,8 @@ authRouter.post('/register', async (req, res) => {
   if (getActiveBackend() === 'postgres') {
     try {
       const newUserId = `user-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-      const verificationToken = generateVerificationToken();
+      const otp = generateSixDigitOtp();
+      const otpHash = hashToken(otp);
       const passwordHash = await bcrypt.hash(String(password), 10);
 
       const created = await authRepository.registerIndividual({
@@ -450,11 +465,18 @@ authRouter.post('/register', async (req, res) => {
         email: String(email),
         passwordHash,
         fullName: String(fullName),
-        verificationToken: hashToken(verificationToken),
+        verificationToken: otpHash,
         isVerified: false,
         ipAddress: req.ip || '127.0.0.1',
         auditAction: 'USER_REGISTERED',
         auditDetails: 'New account registered with role: individual'
+      });
+
+      await authRepository.issueEmailOtp({
+        userId: created.id,
+        email: created.email,
+        otpHash,
+        cooldownSeconds: 0
       });
 
       const token = signUserToken({
@@ -464,14 +486,18 @@ authRouter.post('/register', async (req, res) => {
         tokenVersion: 1
       });
 
-      const verificationLink = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/verify-email?token=${verificationToken}`;
       await sendMail(
         created.email,
-        'Please verify your Shadow Hunter Fitness account',
-        `Click the link to verify your email: ${verificationLink}`
+        'Your Shadow Hunter Fitness 6-Digit Verification Code',
+        `Your verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
       );
 
-      return res.status(201).json({ token, user: created, message: 'Verification email sent' });
+      return res.status(201).json({
+        token,
+        user: created,
+        requiresOtpVerification: true,
+        message: 'A 6-digit verification code has been sent to your email.'
+      });
     } catch (err: any) {
       if (err instanceof RepositoryConflictError) {
         return res.status(409).json({ error: 'An account with this email address already exists.' });
@@ -486,10 +512,13 @@ authRouter.post('/register', async (req, res) => {
   }
 
   const newUserId = `user-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-  const verificationToken = generateVerificationToken();
+  const shId = dbStore.generateUniqueShId();
+  const otp = generateSixDigitOtp();
+  const otpHash = hashToken(otp);
 
   const newProfile: UserProfile = {
     id: newUserId,
+    shId,
     email,
     fullName,
     age: age ? Number(age) : undefined,
@@ -505,16 +534,31 @@ authRouter.post('/register', async (req, res) => {
     availableWorkoutTime: availableWorkoutTime ? Number(availableWorkoutTime) : 45,
     role: assignedRole,
     subscriptionTier: 'free',
+    isVerified: false,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
 
   const passwordHash = await bcrypt.hash(password, 10);
-  // Store user with hashed verification token
   dbStore.addUser(
-    { id: newUserId, email, passwordHash, role: assignedRole, isVerified: false, verificationToken: hashToken(verificationToken) },
+    { id: newUserId, shId, email, passwordHash, role: assignedRole, isVerified: false, verificationToken: otpHash },
     newProfile
   );
+
+  const data = dbStore.getData();
+  if (!data.emailOtps) data.emailOtps = [];
+  const nowIso = new Date().toISOString();
+  data.emailOtps.push({
+    id: `otp-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
+    userId: newUserId,
+    email: String(email).trim().toLowerCase(),
+    otpHash,
+    expiresAt: new Date(Date.now() + OTP_EXPIRY_MS).toISOString(),
+    attempts: 0,
+    maxAttempts: OTP_MAX_ATTEMPTS,
+    createdAt: nowIso
+  });
+  dbStore.save();
 
   const token = signUserToken({ id: newUserId, email, role: assignedRole });
 
@@ -529,15 +573,234 @@ authRouter.post('/register', async (req, res) => {
     ipAddress: req.ip || '127.0.0.1'
   });
 
-  // Send verification email (stub – logs to console if SMTP not configured)
-  const verificationLink = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/verify-email?token=${verificationToken}`;
   await sendMail(
     email,
-    'Please verify your Shadow Hunter Fitness account',
-    `Click the link to verify your email: ${verificationLink}`
+    'Your Shadow Hunter Fitness 6-Digit Verification Code',
+    `Your verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
   );
 
-  return res.status(201).json({ token, user: newProfile, message: 'Verification email sent' });
+  return res.status(201).json({
+    token,
+    user: newProfile,
+    requiresOtpVerification: true,
+    message: 'A 6-digit verification code has been sent to your email.'
+  });
+});
+
+// 6-Digit Email OTP Verification
+authRouter.post('/verify-email-otp', async (req, res, next) => {
+  const { email, otp } = req.body;
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanOtp = typeof otp === 'string' ? otp.replace(/\D/g, '') : '';
+
+  if (!cleanEmail || cleanOtp.length !== 6) {
+    return res.status(400).json({ error: 'Valid email and 6-digit verification code are required.' });
+  }
+
+  const otpHash = hashToken(cleanOtp);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const result = await authRepository.verifyEmailOtp({ email: cleanEmail, otpHash });
+      if (result.status === 'not_found') {
+        return res.status(400).json({ error: 'Invalid or expired verification code.' });
+      }
+      if (result.status === 'expired') {
+        return res.status(400).json({ error: 'Verification code has expired. Please request a new code.' });
+      }
+      if (result.status === 'max_attempts_exceeded') {
+        return res.status(429).json({ error: 'Maximum verification attempts exceeded. Please request a new code.' });
+      }
+      if (result.status === 'invalid_otp') {
+        return res.status(400).json({
+          error: `Incorrect verification code. ${result.attemptsRemaining} attempt(s) remaining.`
+        });
+      }
+
+      const profile = result.userId ? await userProfileRepository.getOwnProfile({ userId: result.userId }) : null;
+      const loginInfo = await authRepository.loginLookupByEmail(cleanEmail);
+      const token = result.userId
+        ? signUserToken({
+            id: result.userId,
+            email: cleanEmail,
+            role: loginInfo?.role || profile?.role || 'individual',
+            tokenVersion: loginInfo?.tokenVersion || 1
+          })
+        : undefined;
+
+      return res.json({
+        success: true,
+        isVerified: true,
+        shId: result.shId || profile?.shId,
+        token,
+        user: profile,
+        message: 'Email verified successfully!'
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  if (!data.emailOtps) data.emailOtps = [];
+  const activeOtp = [...data.emailOtps]
+    .reverse()
+    .find(o => o.email.toLowerCase() === cleanEmail && !o.consumedAt && !o.invalidatedAt);
+
+  if (!activeOtp) {
+    return res.status(400).json({ error: 'Invalid or expired verification code.' });
+  }
+  if (new Date(activeOtp.expiresAt).getTime() <= Date.now()) {
+    activeOtp.invalidatedAt = new Date().toISOString();
+    dbStore.save();
+    return res.status(400).json({ error: 'Verification code has expired. Please request a new code.' });
+  }
+  if (activeOtp.attempts >= activeOtp.maxAttempts) {
+    return res.status(429).json({ error: 'Maximum verification attempts exceeded. Please request a new code.' });
+  }
+  if (activeOtp.otpHash !== otpHash) {
+    activeOtp.attempts += 1;
+    if (activeOtp.attempts >= activeOtp.maxAttempts) {
+      activeOtp.invalidatedAt = new Date().toISOString();
+    }
+    dbStore.save();
+    const remaining = Math.max(0, activeOtp.maxAttempts - activeOtp.attempts);
+    if (remaining === 0) {
+      return res.status(429).json({ error: 'Maximum verification attempts exceeded. Please request a new code.' });
+    }
+    return res.status(400).json({ error: `Incorrect verification code. ${remaining} attempt(s) remaining.` });
+  }
+
+  const nowIso = new Date().toISOString();
+  activeOtp.consumedAt = nowIso;
+
+  const user = dbStore.findUserById(activeOtp.userId);
+  if (!user) {
+    return res.status(404).json({ error: 'Account not found.' });
+  }
+
+  const assignedShId = user.shId || dbStore.generateUniqueShId();
+  dbStore.updateUser(user.id, {
+    isVerified: true,
+    verificationToken: undefined,
+    shId: assignedShId
+  });
+
+  const profile = dbStore.getUserProfile(user.id);
+  if (profile) {
+    dbStore.setUserProfile(user.id, {
+      ...profile,
+      shId: profile.shId || assignedShId,
+      isVerified: true,
+      updatedAt: nowIso
+    });
+  }
+
+  dbStore.addAuditLog({
+    actorId: user.id,
+    actorEmail: user.email,
+    actorRole: user.role,
+    action: 'EMAIL_VERIFIED',
+    targetType: 'user',
+    targetId: user.id,
+    details: 'User email verified via 6-digit OTP.',
+    ipAddress: req.ip || '127.0.0.1'
+  });
+
+  const updatedProfile = dbStore.getUserProfile(user.id);
+  const token = signUserToken({ id: user.id, email: user.email, role: user.role, tokenVersion: (updatedProfile?.tokenVersion || 1) });
+
+  return res.json({
+    success: true,
+    isVerified: true,
+    shId: assignedShId,
+    token,
+    user: updatedProfile,
+    message: 'Email verified successfully!'
+  });
+});
+
+// Resend 6-Digit Email Verification OTP (with cooldown & account-enumeration protection)
+authRouter.post('/resend-verification-otp', async (req, res, next) => {
+  const cleanEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  if (!cleanEmail) {
+    return res.status(400).json({ error: 'Email address is required.' });
+  }
+
+  const genericResponse = {
+    success: true,
+    message: 'If an unverified account exists for this email, a new 6-digit verification code has been sent.'
+  };
+
+  const otp = generateSixDigitOtp();
+  const otpHash = hashToken(otp);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const user = await authRepository.loginLookupByEmail(cleanEmail);
+      if (!user || user.isVerified) {
+        return res.json(genericResponse);
+      }
+      await authRepository.issueEmailOtp({
+        userId: user.id,
+        email: cleanEmail,
+        otpHash,
+        cooldownSeconds: 60
+      });
+      await sendMail(
+        cleanEmail,
+        'Your Shadow Hunter Fitness 6-Digit Verification Code',
+        `Your new verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
+      );
+      return res.json(genericResponse);
+    } catch (err: any) {
+      if (err?.code === 'SH031') {
+        return res.status(429).json({ error: 'Please wait 60 seconds before requesting another verification code.' });
+      }
+      return next(err);
+    }
+  }
+
+  const user = dbStore.findUserByEmail(cleanEmail);
+  if (!user || user.isVerified) {
+    return res.json(genericResponse);
+  }
+
+  const data = dbStore.getData();
+  if (!data.emailOtps) data.emailOtps = [];
+  const latestActive = [...data.emailOtps]
+    .reverse()
+    .find(o => o.userId === user.id && !o.consumedAt && !o.invalidatedAt);
+
+  if (latestActive && Date.now() - new Date(latestActive.createdAt).getTime() < OTP_RESEND_COOLDOWN_MS) {
+    return res.status(429).json({ error: 'Please wait 60 seconds before requesting another verification code.' });
+  }
+
+  const nowIso = new Date().toISOString();
+  for (const o of data.emailOtps) {
+    if (o.userId === user.id && !o.consumedAt && !o.invalidatedAt) {
+      o.invalidatedAt = nowIso;
+    }
+  }
+  data.emailOtps.push({
+    id: `otp-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
+    userId: user.id,
+    email: cleanEmail,
+    otpHash,
+    expiresAt: new Date(Date.now() + OTP_EXPIRY_MS).toISOString(),
+    attempts: 0,
+    maxAttempts: OTP_MAX_ATTEMPTS,
+    createdAt: nowIso
+  });
+  dbStore.save();
+
+  await sendMail(
+    cleanEmail,
+    'Your Shadow Hunter Fitness 6-Digit Verification Code',
+    `Your new verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
+  );
+
+  return res.json(genericResponse);
 });
 
 // Email verification endpoint
