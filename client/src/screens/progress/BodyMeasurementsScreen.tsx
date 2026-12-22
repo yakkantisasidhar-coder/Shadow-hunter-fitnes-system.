@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Ruler, Plus, ArrowLeft, Calendar, CheckCircle2 } from 'lucide-react';
+import { Ruler, Plus, ArrowLeft, Calendar, CheckCircle2, AlertCircle, TrendingDown, TrendingUp, Minus } from 'lucide-react';
 import { api } from '../../services/api';
 import { BodyMeasurementLog } from '../../types';
 
@@ -10,9 +10,15 @@ interface BodyMeasurementsScreenProps {
 export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ onNavigate }) => {
   const [measurements, setMeasurements] = useState<BodyMeasurementLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Form
+  // Unit System: Metric (kg/cm) vs Imperial (lbs/in)
+  const [unitSystem, setUnitSystem] = useState<'metric' | 'imperial'>('metric');
+
+  // Form (Stored in Metric)
   const [weightKg, setWeightKg] = useState<number>(84);
   const [chestCm, setChestCm] = useState<number>(108);
   const [waistCm, setWaistCm] = useState<number>(83);
@@ -26,8 +32,9 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
     try {
       const res = await api.getMeasurements();
       setMeasurements(res.measurements || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load measurements:', err);
+      setErrorMsg('Failed to load measurement records from server.');
     } finally {
       setLoading(false);
     }
@@ -37,23 +44,55 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
     fetchMeasurements();
   }, []);
 
+  const formatWeight = (kg: number) => {
+    if (unitSystem === 'imperial') {
+      return `${(kg * 2.20462).toFixed(1)} lbs`;
+    }
+    return `${kg} kg`;
+  };
+
+  const formatLength = (cm?: number) => {
+    if (cm === undefined || cm === null || isNaN(cm)) return '—';
+    if (unitSystem === 'imperial') {
+      return `${(cm / 2.54).toFixed(1)} in`;
+    }
+    return `${cm} cm`;
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
+
+    if (weightKg < 25 || weightKg > 350) {
+      setErrorMsg('Weight must be between 25 kg and 350 kg.');
+      return;
+    }
+    if (waistCm < 30 || waistCm > 250) {
+      setErrorMsg('Waist circumference must be between 30 cm and 250 cm.');
+      return;
+    }
+
+    setSaving(true);
     try {
       await api.logMeasurement({
-        weightKg,
-        chestCm,
-        waistCm,
-        armsCm,
-        thighsCm,
-        hipsCm,
-        calvesCm,
-        notes
+        weightKg: Number(weightKg),
+        chestCm: Number(chestCm) || 0,
+        waistCm: Number(waistCm),
+        armsCm: Number(armsCm) || 0,
+        thighsCm: Number(thighsCm) || 0,
+        hipsCm: Number(hipsCm) || 0,
+        calvesCm: Number(calvesCm) || 0,
+        notes: notes.trim()
       });
       setShowModal(false);
+      setSuccessMsg('Body measurements successfully logged!');
+      setTimeout(() => setSuccessMsg(null), 3500);
       fetchMeasurements();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save measurement:', err);
+      setErrorMsg(err?.message || 'Failed to record measurements.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -77,27 +116,75 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
           </p>
         </div>
 
-        <button
-          onClick={() => setShowModal(true)}
-          className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center space-x-1.5"
-        >
-          <Plus size={16} />
-          <span>Record New Measurements</span>
-        </button>
+        <div className="flex items-center space-x-3">
+          {/* Unit Toggle */}
+          <div className="flex rounded-xl bg-surface-light dark:bg-[#1b1926] p-1 border border-surface-borderLight dark:border-surface-borderDark text-xs font-extrabold">
+            <button
+              onClick={() => setUnitSystem('metric')}
+              className={`px-3 py-1.5 rounded-lg transition-all ${
+                unitSystem === 'metric'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-surface-mutedLight dark:text-surface-mutedDark'
+              }`}
+            >
+              Metric (cm/kg)
+            </button>
+            <button
+              onClick={() => setUnitSystem('imperial')}
+              className={`px-3 py-1.5 rounded-lg transition-all ${
+                unitSystem === 'imperial'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-surface-mutedLight dark:text-surface-mutedDark'
+              }`}
+            >
+              Imperial (in/lbs)
+            </button>
+          </div>
+
+          <button
+            onClick={() => setShowModal(true)}
+            className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center space-x-1.5"
+          >
+            <Plus size={16} />
+            <span>Record New Measurements</span>
+          </button>
+        </div>
       </div>
+
+      {/* Alerts */}
+      {errorMsg && (
+        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center space-x-2">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {successMsg && (
+        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold flex items-center space-x-2">
+          <CheckCircle2 size={16} className="shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
 
       {/* Historical Comparison Table */}
       <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-surface-borderLight dark:border-surface-borderDark">
+        <div className="p-5 border-b border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center">
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Historical Measurement Logs
           </h3>
+          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase">
+            Showing in {unitSystem.toUpperCase()}
+          </span>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-xs">Loading measurement records...</div>
+          <div className="p-8 text-center text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            Loading measurement records...
+          </div>
         ) : measurements.length === 0 ? (
-          <div className="p-8 text-center text-xs font-bold">No measurements recorded yet.</div>
+          <div className="p-8 text-center text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            No measurements recorded yet. Click "Record New Measurements" above to log your baseline.
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
@@ -115,25 +202,43 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
-                {measurements.map((log) => (
-                  <tr key={log.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                    <td className="py-3 px-4 font-bold text-primary dark:text-primary-light whitespace-nowrap">
-                      {log.date}
-                    </td>
-                    <td className="py-3 px-4 font-black text-textPrimary-light dark:text-textPrimary-dark">
-                      {log.weightKg} kg
-                    </td>
-                    <td className="py-3 px-4">{log.chestCm} cm</td>
-                    <td className="py-3 px-4 font-bold text-emerald-500">{log.waistCm} cm</td>
-                    <td className="py-3 px-4">{log.armsCm} cm</td>
-                    <td className="py-3 px-4">{log.thighsCm} cm</td>
-                    <td className="py-3 px-4">{log.hipsCm} cm</td>
-                    <td className="py-3 px-4">{log.calvesCm} cm</td>
-                    <td className="py-3 px-4 text-surface-mutedLight dark:text-surface-mutedDark max-w-xs truncate">
-                      {log.notes || '—'}
-                    </td>
-                  </tr>
-                ))}
+                {measurements.map((log, idx) => {
+                  const prevLog = measurements[idx + 1]; // Previous chronological log if sorted descending
+                  const waistDelta = prevLog ? +(log.waistCm - prevLog.waistCm).toFixed(1) : null;
+                  const weightDelta = prevLog ? +(log.weightKg - prevLog.weightKg).toFixed(1) : null;
+
+                  return (
+                    <tr key={log.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                      <td className="py-3 px-4 font-bold text-primary dark:text-primary-light whitespace-nowrap">
+                        {log.date}
+                      </td>
+                      <td className="py-3 px-4 font-black text-textPrimary-light dark:text-textPrimary-dark">
+                        <div>{formatWeight(log.weightKg)}</div>
+                        {weightDelta !== null && weightDelta !== 0 && (
+                          <span className={`text-[10px] font-bold ${weightDelta < 0 ? 'text-emerald-500' : 'text-orange-500'}`}>
+                            {weightDelta > 0 ? `+${weightDelta} kg` : `${weightDelta} kg`}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">{formatLength(log.chestCm)}</td>
+                      <td className="py-3 px-4 font-bold text-emerald-500">
+                        <div>{formatLength(log.waistCm)}</div>
+                        {waistDelta !== null && waistDelta !== 0 && (
+                          <span className={`text-[10px] font-bold ${waistDelta < 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+                            {waistDelta > 0 ? `+${waistDelta} cm` : `${waistDelta} cm`}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">{formatLength(log.armsCm)}</td>
+                      <td className="py-3 px-4">{formatLength(log.thighsCm)}</td>
+                      <td className="py-3 px-4">{formatLength(log.hipsCm)}</td>
+                      <td className="py-3 px-4">{formatLength(log.calvesCm)}</td>
+                      <td className="py-3 px-4 text-surface-mutedLight dark:text-surface-mutedDark max-w-xs truncate">
+                        {log.notes || '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -148,15 +253,17 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
               Record Body Circumference
             </h3>
             <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
-              Use a standard flexible measuring tape. Ensure measurements are taken relaxed before training.
+              Use a standard flexible measuring tape. Ensure measurements are recorded in metric (cm / kg) before training.
             </p>
 
             <form onSubmit={handleSave} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold mb-1">Bodyweight (kg)</label>
+                  <label className="block text-[11px] font-bold mb-1">Bodyweight (kg: 25-350)</label>
                   <input
                     type="number"
+                    min="25"
+                    max="350"
                     step="0.1"
                     value={weightKg}
                     onChange={(e) => setWeightKg(Number(e.target.value))}
@@ -165,9 +272,11 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold mb-1">Waist (cm)</label>
+                  <label className="block text-[11px] font-bold mb-1">Waist (cm: 30-250)</label>
                   <input
                     type="number"
+                    min="30"
+                    max="250"
                     step="0.5"
                     value={waistCm}
                     onChange={(e) => setWaistCm(Number(e.target.value))}
@@ -179,9 +288,11 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold mb-1">Chest (cm)</label>
+                  <label className="block text-[11px] font-bold mb-1">Chest (cm: 30-250)</label>
                   <input
                     type="number"
+                    min="30"
+                    max="250"
                     step="0.5"
                     value={chestCm}
                     onChange={(e) => setChestCm(Number(e.target.value))}
@@ -189,9 +300,11 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold mb-1">Upper Arm (cm)</label>
+                  <label className="block text-[11px] font-bold mb-1">Upper Arm (cm: 15-80)</label>
                   <input
                     type="number"
+                    min="15"
+                    max="80"
                     step="0.5"
                     value={armsCm}
                     onChange={(e) => setArmsCm(Number(e.target.value))}
@@ -205,6 +318,8 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                   <label className="block text-[10px] font-bold mb-1">Thighs (cm)</label>
                   <input
                     type="number"
+                    min="20"
+                    max="120"
                     step="0.5"
                     value={thighsCm}
                     onChange={(e) => setThighsCm(Number(e.target.value))}
@@ -215,6 +330,8 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                   <label className="block text-[10px] font-bold mb-1">Hips (cm)</label>
                   <input
                     type="number"
+                    min="30"
+                    max="200"
                     step="0.5"
                     value={hipsCm}
                     onChange={(e) => setHipsCm(Number(e.target.value))}
@@ -225,6 +342,8 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                   <label className="block text-[10px] font-bold mb-1">Calves (cm)</label>
                   <input
                     type="number"
+                    min="15"
+                    max="80"
                     step="0.5"
                     value={calvesCm}
                     onChange={(e) => setCalvesCm(Number(e.target.value))}
@@ -254,9 +373,10 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold"
+                  disabled={saving}
+                  className="flex-1 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold disabled:opacity-50"
                 >
-                  Save Metrics
+                  {saving ? 'Recording...' : 'Save Metrics'}
                 </button>
               </div>
             </form>

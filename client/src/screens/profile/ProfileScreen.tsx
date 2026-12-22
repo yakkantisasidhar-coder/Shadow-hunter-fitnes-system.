@@ -1,14 +1,46 @@
-import React, { useState } from 'react';
-import { User, Mail, Calendar, Scale, Ruler, MapPin, Award, Shield, LogOut, Edit3, Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { User, Mail, Calendar, Scale, Ruler, MapPin, Award, Shield, LogOut, Edit3, Check, Copy, Building2, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
 
 interface ProfileScreenProps {
   onNavigate: (screen: string, param?: string) => void;
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
-  const { user, logout, updateProfile } = useAuth();
+  const { user, logout, updateProfile, refreshUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const [copiedShId, setCopiedShId] = useState(false);
+  const [invitations, setInvitations] = useState<any[]>([]);
+  const [inviteBusyId, setInviteBusyId] = useState<string | null>(null);
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getMyGymInvitations()
+      .then((res) => setInvitations(res.invitations || []))
+      .catch(() => {});
+  }, [user?.id]);
+
+  const handleRespondInvitation = async (invitationId: string, action: 'accept' | 'decline') => {
+    setInviteBusyId(invitationId);
+    setInviteMsg(null);
+    try {
+      await api.respondToGymInvitation(invitationId, action);
+      setInvitations((prev) =>
+        prev.map((inv) => (inv.id === invitationId ? { ...inv, status: action === 'accept' ? 'accepted' : 'declined' } : inv))
+      );
+      if (action === 'accept') {
+        await refreshUser();
+        setInviteMsg('Invitation accepted! Your gym membership is now active.');
+      } else {
+        setInviteMsg('Invitation declined.');
+      }
+    } catch (err: any) {
+      setInviteMsg(err?.message || 'Unable to process invitation.');
+    } finally {
+      setInviteBusyId(null);
+    }
+  };
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [age, setAge] = useState<number>(user?.age || 29);
   const [height, setHeight] = useState<number>(user?.height || 182);
@@ -57,6 +89,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
             <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
               {user?.email}
             </p>
+            {user?.shId && (
+              <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs font-bold text-violet-600 dark:text-violet-300">
+                <Shield size={13} />
+                <span>SH ID: {user.shId}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(user.shId!);
+                    setCopiedShId(true);
+                    setTimeout(() => setCopiedShId(false), 2000);
+                  }}
+                  className="p-1 rounded-md hover:bg-violet-500/20 transition-colors"
+                  title="Copy SH ID"
+                >
+                  {copiedShId ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                </button>
+              </div>
+            )}
             <div className="flex items-center justify-center md:justify-start space-x-3 mt-2 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark">
               <span>Goal: {(user?.fitnessGoal || 'General Fitness').replace('_', ' ').toUpperCase()}</span>
               <span>&bull;</span>
@@ -187,9 +237,65 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
           <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
             <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Affiliated Facility</span>
             <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block truncate">
-              {user?.gymName || 'Apex Performance'}
+              {user?.gymName || 'Individual Athlete'}
             </span>
-            <span className="text-[11px] text-emerald-500 font-bold mt-0.5 block">Verified Member</span>
+            <span className="text-[11px] text-emerald-500 font-bold mt-0.5 block">
+              {user?.gymId ? 'Verified Member' : 'No Gym Linked'}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Gym Membership Invitations */}
+      {invitations.length > 0 && (
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-violet-500/20 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
+              <Building2 size={16} className="text-violet-500" />
+              <span>Gym Membership Invitations</span>
+            </h3>
+          </div>
+          {inviteMsg && (
+            <p className="text-xs font-semibold text-emerald-500">{inviteMsg}</p>
+          )}
+          <div className="space-y-2.5">
+            {invitations.map((inv) => (
+              <div
+                key={inv.id}
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <p className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
+                    {inv.gymName || inv.gym_name || inv.gymId}
+                  </p>
+                  <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                    Invited by {inv.invitedByName || inv.invited_by_name || 'Gym Owner'} &bull; Status: <span className="uppercase font-bold">{inv.status}</span>
+                  </p>
+                </div>
+                {inv.status === 'pending' && (
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      disabled={inviteBusyId === inv.id}
+                      onClick={() => handleRespondInvitation(inv.id, 'accept')}
+                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center space-x-1 disabled:opacity-50"
+                    >
+                      <Check size={13} />
+                      <span>Accept</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={inviteBusyId === inv.id}
+                      onClick={() => handleRespondInvitation(inv.id, 'decline')}
+                      className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-bold flex items-center space-x-1 disabled:opacity-50"
+                    >
+                      <X size={13} />
+                      <span>Decline</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}

@@ -1,15 +1,22 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { UserProfile, UserRole } from '../types';
 import { api } from '../services/api';
+import {
+  isFirebaseClientConfigured,
+  initializeFirebaseClient,
+  firebaseSignInWithGoogle,
+  firebaseLogout
+} from '../config/firebase';
 
 interface AuthContextType {
   user: UserProfile | null;
   isLoading: boolean;
-  login: (email: string, pass: string) => Promise<void>;
-  register: (payload: any) => Promise<void>;
+  isFirebaseEnabled: boolean;
+  login: (email: string, pass: string) => Promise<UserProfile>;
+  register: (payload: { fullName: string; email: string; password: string }) => Promise<{ user: UserProfile; requiresOtpVerification?: boolean }>;
+  loginWithGoogle: () => Promise<UserProfile>;
   logout: () => void;
-  switchPersona: (role: UserRole) => Promise<void>;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<UserProfile | null>;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
 }
 
@@ -18,81 +25,102 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isFirebaseEnabled, setIsFirebaseEnabled] = useState<boolean>(false);
+  const firebaseUnsubRef = useRef<(() => void) | null>(null);
 
-  const initAuth = async () => {
-    try {
-      const token = api.getToken();
-      if (token) {
-        const res = await api.getMe();
-        setUser(res.user);
-      } else {
-        // Auto-login default athlete demo user for instant smooth testing
-        const res = await api.switchAccount('individual');
-        api.setToken(res.token, res.user.id);
-        setUser(res.user);
+  // Initialize Firebase client on mount (if configured)
+  useEffect(() => {
+    if (isFirebaseClientConfigured()) {
+      const result = initializeFirebaseClient();
+      if (result) {
+        setIsFirebaseEnabled(true);
       }
-    } catch (err) {
-      console.warn('Auth init failed, fallback to guest/athlete:', err);
-      try {
-        const res = await api.switchAccount('individual');
-        api.setToken(res.token, res.user.id);
-        setUser(res.user);
-      } catch (e) {
-        setUser(null);
-      }
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, []);
+  const initAuth = async () => {
+  try {
+    const token = api.getToken();
+
+    if (token) {
+      const res = await api.getMe();
+      setUser(res.user);
+    } else {
+      setUser(null);
+    }
+  } catch (err) {
+    console.warn('[AUTH] Session validation failed:', err);
+    api.setToken(null, null);
+    setUser(null);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   useEffect(() => {
     initAuth();
   }, []);
 
-  const login = async (email: string, pass: string) => {
+  const login = useCallback(async (email: string, pass: string): Promise<UserProfile> => {
     setIsLoading(true);
     try {
       const res = await api.login(email, pass);
       api.setToken(res.token, res.user.id);
       setUser(res.user);
+      return res.user;
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const register = async (payload: any) => {
+  const register = useCallback(async (payload: { fullName: string; email: string; password: string }) => {
     setIsLoading(true);
     try {
-      const res = await api.register(payload);
-      api.setToken(res.token, res.user.id);
-      setUser(res.user);
+      const res = await api.register({
+        fullName: payload.fullName,
+        email: payload.email,
+        password: payload.password
+      });
+      if (res.token && res.user && !res.requiresOtpVerification) {
+        api.setToken(res.token, res.user.id);
+        setUser(res.user);
+      } else if (res.token && res.user) {
+        api.setToken(res.token, res.user.id);
+      }
+      return { user: res.user, requiresOtpVerification: Boolean(res.requiresOtpVerification) };
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const logout = () => {
+  const loginWithGoogle = useCallback(async (): Promise<UserProfile> => {
+    setIsLoading(true);
+    try {
+      const { idToken } = await firebaseSignInWithGoogle();
+      const res = await api.firebaseLogin(idToken);
+      api.setToken(res.token, res.user.id);
+      setUser(res.user);
+      return res.user;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const logout = useCallback(() => {
+    if (isFirebaseEnabled) {
+      firebaseLogout().catch(err => console.warn('[AUTH] Firebase logout error:', err));
+    }
     api.setToken(null, null);
     setUser(null);
-  };
+  }, [isFirebaseEnabled]);
 
-  const switchPersona = async (role: UserRole) => {
-    setIsLoading(true);
-    try {
-      const res = await api.switchAccount(role);
-      api.setToken(res.token, res.user.id);
-      setUser(res.user);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const refreshUser = async () => {
+  const refreshUser = async (): Promise<UserProfile | null> => {
     try {
       const res = await api.getMe();
       setUser(res.user);
+      return res.user;
     } catch (err) {
       console.error('Failed to refresh user:', err);
+      return null;
     }
   };
 
@@ -101,15 +129,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(res.user);
   };
 
+  // Cleanup Firebase auth listener on unmount
+  useEffect(() => {
+    return () => {
+      if (firebaseUnsubRef.current) {
+        firebaseUnsubRef.current();
+      }
+    };
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
         user,
         isLoading,
+        isFirebaseEnabled,
         login,
         register,
+        loginWithGoogle,
         logout,
-        switchPersona,
         refreshUser,
         updateProfile
       }}

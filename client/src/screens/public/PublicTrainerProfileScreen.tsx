@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  User, 
-  Award, 
-  ShieldCheck, 
-  Star, 
-  MapPin, 
-  Building2, 
-  Phone, 
-  Mail, 
-  CheckCircle, 
-  ArrowLeft, 
-  Dumbbell, 
+import {
+  User,
+  Award,
+  ShieldCheck,
+  Star,
+  MapPin,
+  Building2,
+  Phone,
+  Mail,
+  CheckCircle,
+  ArrowLeft,
+  Dumbbell,
   ExternalLink,
   Calendar,
   Sparkles
@@ -83,11 +83,20 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
           <ArrowLeft size={16} />
           <span>Back to Rankings</span>
         </button>
+        {trainer.verificationStatus === 'verified' ? (
+          <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center space-x-1">
+            <ShieldCheck size={12} />
+            <span>Verified Trainer</span>
+          </span>
+        ) : (
+          <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
+            {trainer.verificationStatus === 'under_review'
+              ? 'Verification Under Review'
+              : 'Not Verified'}
+          </span>
+        )}
 
-        <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center space-x-1">
-          <ShieldCheck size={12} />
-          <span>Verified Master Coach</span>
-        </span>
+
       </div>
 
       {/* Trainer Profile Card Header */}
@@ -104,12 +113,14 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
                 <h1 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
                   {trainer.name}
                 </h1>
-                <CheckCircle className="text-primary fill-primary/20 w-6 h-6" />
+                {trainer.verificationStatus === 'verified' && (
+                  <CheckCircle className="text-primary fill-primary/20 w-6 h-6" />
+                )}
               </div>
               <span className="text-xs font-bold text-primary block">
                 {trainer.specialty} &bull; {trainer.experienceYears} Years Competitive Experience
               </span>
-              
+
               {/* Linked Associated Gyms */}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
                 {(trainer.associatedGyms || []).map((ag: any, idx: number) => (
@@ -155,22 +166,31 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
         <div className="pt-6 border-t border-surface-borderLight dark:border-surface-borderDark grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">District Trainer Rank</span>
-            <span className="text-xl font-black text-primary dark:text-primary-light">#{trainer.districtRank || 1}</span>
+            <span className="text-xl font-black text-primary dark:text-primary-light">
+              {trainer.districtRank ? `#${trainer.districtRank}` : 'N/A'}
+            </span>
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">State Standing</span>
-            <span className="text-xl font-black text-indigo-500">#{trainer.stateRank || 2}</span>
+            <span className="text-xl font-black text-indigo-500">
+              {trainer.stateRank ? `#${trainer.stateRank}` : 'N/A'}
+            </span>
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">National Standing</span>
-            <span className="text-xl font-black text-amber-500">#{trainer.nationalRank || 4}</span>
+            <span className="text-xl font-black text-amber-500">
+              {trainer.nationalRank ? `#${trainer.nationalRank}` : 'N/A'}
+            </span>
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Student Rating</span>
             <div className="flex items-center space-x-1 text-xl font-black text-emerald-500">
               <Star size={16} className="fill-emerald-500 text-emerald-500" />
-              <span>{trainer.averageRating || 4.95}</span>
-              <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">({trainer.reviewCount || 46})</span>
+              <span>{typeof trainer.averageRating === 'number'
+                      ? trainer.averageRating.toFixed(1)
+                      : 'N/A'}
+                </span>
+              <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">({typeof trainer.reviewCount === 'number' ? trainer.reviewCount : 0})</span>
             </div>
           </div>
         </div>
@@ -291,7 +311,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
 
             <div className="pt-3 border-t border-surface-borderLight dark:border-surface-borderDark">
               <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-2">
-                Formal Academic Background
+                Qualifications (Self-Reported)
               </span>
               <ul className="space-y-1 text-xs text-surface-mutedLight dark:text-surface-mutedDark">
                 {(trainer.qualifications || []).map((q: string, i: number) => (

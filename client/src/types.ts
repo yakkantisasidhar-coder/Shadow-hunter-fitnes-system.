@@ -17,6 +17,7 @@ export type ActivityLevel = 'sedentary' | 'lightly_active' | 'moderately_active'
 
 export interface UserProfile {
   id: string;
+  shId?: string;
   email: string;
   fullName: string;
   age?: number;
@@ -37,8 +38,15 @@ export interface UserProfile {
   gymStatus?: 'pending' | 'approved' | 'rejected' | 'none';
   gymAccess?: Record<string, GymAccessRecord>;
   subscriptionTier: 'free' | 'monthly' | 'quarterly' | 'annual' | 'gym_collab';
+  subscriptionStartedAt?: string;
+  subscriptionExpiresAt?: string;
+  subscriptionStatus?: 'active' | 'expired' | 'free';
   isSuspended?: boolean;
   avatarUrl?: string;
+  customAvatarUrl?: string;
+  phoneNumber?: string;
+  sessionsRevokedAt?: string;
+  tokenVersion?: number;
   // Public Profile & Privacy Preferences
   publicProfileEnabled?: boolean;
   publicDisplayName?: string;
@@ -284,6 +292,7 @@ export type GymPermission =
   | 'manage_gym_announcements'
   | 'edit_gym_info'
   | 'manage_personal_training'
+  | 'manage_group_classes'
   | 'manage_branding'
   | 'manage_whatsapp';
 
@@ -371,6 +380,25 @@ export interface GymMemberRecord {
   outstandingBalance?: number;
   appliedAt: string;
   approvedAt?: string;
+}
+
+export interface GymGroupClass {
+  id: string;
+  gymId: string;
+  name: string;
+  instructorName: string;
+  instructorId?: string;
+  dayOfWeek: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  bookedCount: number;
+  enrolledMemberIds: string[];
+  room?: string;
+  difficulty: 'All Levels' | 'Beginner' | 'Intermediate' | 'Advanced';
+  description?: string;
+  isActive: boolean;
+  createdAt: string;
 }
 
 export interface GymInvoice {
@@ -910,6 +938,9 @@ export interface WhatsAppMessageLog {
   mediaUrl?: string;
   status: 'queued' | 'submitted' | 'delivered' | 'read' | 'failed';
   failureReason?: string;
+  retryCount?: number;
+  lastRetryAt?: string;
+  isSimulation?: boolean;
   submittedAt: string;
   deliveredAt?: string;
   readAt?: string;

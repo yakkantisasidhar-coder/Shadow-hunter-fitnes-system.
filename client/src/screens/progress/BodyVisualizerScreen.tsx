@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   ArrowLeft, 
   RotateCw, 
@@ -13,9 +13,12 @@ import {
   Dumbbell, 
   History,
   TrendingUp,
-  Maximize2
+  Maximize2,
+  Ruler
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
+import { BodyMeasurementLog } from '../../types';
 
 interface BodyVisualizerScreenProps {
   onNavigate: (screen: string, param?: string) => void;
@@ -29,51 +32,78 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
   const [zoomLevel, setZoomLevel] = useState(1);
   const [selectedMuscleZone, setSelectedMuscleZone] = useState<string>('Pectorals');
   const [comparisonMode, setComparisonMode] = useState<'current' | 'target'>('current');
+  const [latestMeasurement, setLatestMeasurement] = useState<BodyMeasurementLog | null>(null);
+  const [loadingMetrics, setLoadingMetrics] = useState(false);
 
-  const muscleZones: Record<string, { desc: string; currentCm: string; targetCm: string; focusExercises: string[]; projectionNote: string }> = {
-    'Pectorals': {
-      desc: 'Clavicular & sternocostal pectoral mass',
-      currentCm: '108 cm',
-      targetCm: '111 cm (+3 cm)',
-      focusExercises: ['Barbell Bench Press', 'Incline Dumbbell Press', 'Weighted Dips'],
-      projectionNote: 'Expected +3% cross-sectional density over 12 weeks of structured progressive loading.'
-    },
-    'Abdominals / Core': {
-      desc: 'Rectus abdominis, obliques & transverse core wall',
-      currentCm: '83 cm',
-      targetCm: '78 cm (-5 cm)',
-      focusExercises: ['Hanging Leg Raises', 'Plank Holds', 'Cable Woodchoppers'],
-      projectionNote: 'Target waist reduction aligned with 350-500 kcal sustained caloric deficit.'
-    },
-    'Deltoids': {
-      desc: 'Anterior, lateral & posterior shoulder caps',
-      currentCm: '39.5 cm',
-      targetCm: '41.5 cm (+2 cm)',
-      focusExercises: ['Overhead Strict Press', 'Lateral Dumbbell Raises', 'Face Pulls'],
-      projectionNote: 'Lateral head hypertrophy amplifies V-taper aesthetic ratio.'
-    },
-    'Quadriceps & Glutes': {
-      desc: 'Vastus lateralis, rectus femoris & gluteal complex',
-      currentCm: '62 cm',
-      targetCm: '65 cm (+3 cm)',
-      focusExercises: ['Barbell Back Squats', 'Bulgarian Split Squats', 'Barbell Hip Thrusts'],
-      projectionNote: 'High mechanical tension compound squats support quad sweep development.'
-    },
-    'Latissimus Dorsi': {
-      desc: 'Upper back lat width, teres major & rhomboid thickness',
-      currentCm: '114 cm',
-      targetCm: '118 cm (+4 cm)',
-      focusExercises: ['Wide-Grip Lat Pulldowns', 'Bent-Over Barbell Rows', 'Weighted Pull-Ups'],
-      projectionNote: 'Vertical and horizontal rowing periodization drives back width.'
-    },
-    'Biceps & Triceps': {
-      desc: 'Brachii peak & lateral/medial/long tricep horseshoe heads',
-      currentCm: '38 cm',
-      targetCm: '40 cm (+2 cm)',
-      focusExercises: ['Incline Dumbbell Curls', 'Overhead Cable Tricep Extension', 'Close-Grip Bench'],
-      projectionNote: 'Triceps account for ~60% of total upper arm circumference.'
-    }
-  };
+  useEffect(() => {
+    setLoadingMetrics(true);
+    api.getMeasurements()
+      .then((res: any) => {
+        if (res?.measurements && res.measurements.length > 0) {
+          setLatestMeasurement(res.measurements[0]);
+        }
+      })
+      .catch((err) => {
+        console.warn('Could not load user measurements for 3D visualizer:', err);
+      })
+      .finally(() => {
+        setLoadingMetrics(false);
+      });
+  }, []);
+
+  const muscleZones: Record<string, { desc: string; currentCm: string; targetCm: string; focusExercises: string[]; projectionNote: string }> = useMemo(() => {
+    const chest = latestMeasurement?.chestCm || 108;
+    const waist = latestMeasurement?.waistCm || 83;
+    const arms = latestMeasurement?.armsCm || 39.5;
+    const thighs = latestMeasurement?.thighsCm || 62;
+
+    const isWeightLoss = user?.fitnessGoal === 'weight_loss';
+
+    return {
+      'Pectorals': {
+        desc: 'Clavicular & sternocostal pectoral mass',
+        currentCm: `${chest} cm`,
+        targetCm: isWeightLoss ? `${Math.round(chest - 2)} cm (Leaner)` : `${Math.round(chest + 3)} cm (+3 cm)`,
+        focusExercises: ['Barbell Bench Press', 'Incline Dumbbell Press', 'Weighted Dips'],
+        projectionNote: 'Expected +3% cross-sectional density over 12 weeks of structured progressive loading.'
+      },
+      'Abdominals / Core': {
+        desc: 'Rectus abdominis, obliques & transverse core wall',
+        currentCm: `${waist} cm`,
+        targetCm: `${Math.round(waist - 5)} cm (-5 cm)`,
+        focusExercises: ['Hanging Leg Raises', 'Plank Holds', 'Cable Woodchoppers'],
+        projectionNote: 'Target waist reduction aligned with 350-500 kcal sustained caloric deficit.'
+      },
+      'Deltoids': {
+        desc: 'Anterior, lateral & posterior shoulder caps',
+        currentCm: `${arms} cm`,
+        targetCm: `${+(arms + 2).toFixed(1)} cm (+2 cm)`,
+        focusExercises: ['Overhead Strict Press', 'Lateral Dumbbell Raises', 'Face Pulls'],
+        projectionNote: 'Lateral head hypertrophy amplifies V-taper aesthetic ratio.'
+      },
+      'Quadriceps & Glutes': {
+        desc: 'Vastus lateralis, rectus femoris & gluteal complex',
+        currentCm: `${thighs} cm`,
+        targetCm: `${Math.round(thighs + 3)} cm (+3 cm)`,
+        focusExercises: ['Barbell Back Squats', 'Bulgarian Split Squats', 'Barbell Hip Thrusts'],
+        projectionNote: 'High mechanical tension compound squats support quad sweep development.'
+      },
+      'Latissimus Dorsi': {
+        desc: 'Upper back lat width, teres major & rhomboid thickness',
+        currentCm: `${Math.round(chest * 1.05)} cm`,
+        targetCm: `${Math.round(chest * 1.05 + 4)} cm (+4 cm)`,
+        focusExercises: ['Wide-Grip Lat Pulldowns', 'Bent-Over Barbell Rows', 'Weighted Pull-Ups'],
+        projectionNote: 'Vertical and horizontal rowing periodization drives back width.'
+      },
+      'Biceps & Triceps': {
+        desc: 'Brachii peak & lateral/medial/long tricep horseshoe heads',
+        currentCm: `${arms} cm`,
+        targetCm: `${+(arms + 2).toFixed(1)} cm (+2 cm)`,
+        focusExercises: ['Incline Dumbbell Curls', 'Overhead Cable Tricep Extension', 'Close-Grip Bench'],
+        projectionNote: 'Triceps account for ~60% of total upper arm circumference.'
+      }
+    };
+  }, [latestMeasurement, user]);
 
   const activeZoneData = muscleZones[selectedMuscleZone] || muscleZones['Pectorals'];
 
@@ -395,6 +425,23 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
                   </div>
                 ))}
               </div>
+            </div>
+            {/* Quick Action Navigation */}
+            <div className="flex space-x-2 pt-2">
+              <button
+                onClick={() => onNavigate('body-measurements')}
+                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center space-x-1.5"
+              >
+                <Ruler size={14} className="text-primary" />
+                <span>Log Metrics</span>
+              </button>
+              <button
+                onClick={() => onNavigate('workouts')}
+                className="flex-1 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center justify-center space-x-1.5"
+              >
+                <Dumbbell size={14} />
+                <span>Target Drills</span>
+              </button>
             </div>
           </div>
 

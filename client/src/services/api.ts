@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || '/api';
 
 class ApiService {
   private token: string | null = null;
@@ -88,6 +88,31 @@ class ApiService {
     });
   }
 
+  public verifyEmail(token: string) {
+    return this.request(`/auth/verify-email?token=${encodeURIComponent(token)}`);
+  }
+
+  public verifyEmailOtp(email: string, otp: string) {
+    return this.request('/auth/verify-email-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp })
+    });
+  }
+
+  public resendEmailOtp(email: string) {
+    return this.request('/auth/resend-verification-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  }
+
+  public resetPassword(token: string, newPassword: string) {
+    return this.request('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, newPassword })
+    });
+  }
+
   public getMe() {
     return this.request('/auth/me');
   }
@@ -116,11 +141,16 @@ class ApiService {
     });
   }
 
-  public switchAccount(targetRole: string) {
-    return this.request('/auth/switch-account', {
+  // Firebase Authentication
+  public firebaseLogin(idToken: string, fullName?: string) {
+    return this.request('/auth/firebase-login', {
       method: 'POST',
-      body: JSON.stringify({ targetRole })
+      body: JSON.stringify({ idToken, fullName })
     });
+  }
+
+  public getFirebaseStatus() {
+    return this.request('/auth/firebase-status');
   }
 
   // Workouts
@@ -179,9 +209,23 @@ class ApiService {
     return this.request(`/nutrition/food-database${q}`);
   }
 
+  public deleteMeal(mealId: string) {
+    return this.request(`/nutrition/meals/${encodeURIComponent(mealId)}`, {
+      method: 'DELETE'
+    });
+  }
+
   // AI
+  public getAiStatus() {
+    return this.request('/ai/status');
+  }
+
   public getChatHistory() {
     return this.request('/ai/history');
+  }
+
+  public clearChatHistory() {
+    return this.request('/ai/history', { method: 'DELETE' });
   }
 
   public sendChatMessage(message: string) {
@@ -455,8 +499,19 @@ class ApiService {
     });
   }
 
+  public recordPaymentCancelled(payload: { orderId?: string; planId?: string; reason?: string }) {
+    return this.request('/subscriptions/payment-cancelled', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
   public getPaymentHistory() {
     return this.request('/subscriptions/payment-history');
+  }
+
+  public getMySubscription() {
+    return this.request('/subscriptions/my-subscription');
   }
 
   // Notifications
@@ -1011,6 +1066,76 @@ class ApiService {
     return this.request(`/gyms/${gymId}/financials/record-verified-payment`, {
       method: 'POST',
       body: JSON.stringify(payload)
+    });
+  }
+
+  // Group Classes Management
+  public getGymGroupClasses(gymId: string, params?: { dayOfWeek?: string; difficulty?: string; instructorId?: string; isActive?: boolean }) {
+    const q = new URLSearchParams();
+    if (params?.dayOfWeek) q.append('dayOfWeek', params.dayOfWeek);
+    if (params?.difficulty) q.append('difficulty', params.difficulty);
+    if (params?.instructorId) q.append('instructorId', params.instructorId);
+    if (params?.isActive !== undefined) q.append('isActive', String(params.isActive));
+    const qs = q.toString() ? `?${q.toString()}` : '';
+    return this.request(`/gyms/${gymId}/classes${qs}`);
+  }
+
+  public createGymGroupClass(gymId: string, payload: any) {
+    return this.request(`/gyms/${gymId}/classes`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public updateGymGroupClass(gymId: string, classId: string, payload: any) {
+    return this.request(`/gyms/${gymId}/classes/${classId}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public deleteGymGroupClass(gymId: string, classId: string) {
+    return this.request(`/gyms/${gymId}/classes/${classId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  public enrollInGroupClass(gymId: string, classId: string) {
+    return this.request(`/gyms/${gymId}/classes/${classId}/enroll`, {
+      method: 'POST'
+    });
+  }
+
+  public unenrollFromGroupClass(gymId: string, classId: string) {
+    return this.request(`/gyms/${gymId}/classes/${classId}/unenroll`, {
+      method: 'POST'
+    });
+  }
+
+  // Gym Invitations & SH ID Lookup
+  public lookupUserByShId(gymId: string, shId: string) {
+    return this.request(`/gyms/${gymId}/users/lookup?shId=${encodeURIComponent(shId)}`);
+  }
+
+  public getGymInvitations(gymId: string) {
+    return this.request(`/gyms/${gymId}/invitations`);
+  }
+
+  public sendGymInvitation(gymId: string, shId: string) {
+    return this.request(`/gyms/${gymId}/invitations`, {
+      method: 'POST',
+      body: JSON.stringify({ shId })
+    });
+  }
+
+  public getMyGymInvitations() {
+    return this.request('/gyms/invitations/mine');
+  }
+
+  public respondToGymInvitation(invitationId: string, action: 'accept' | 'decline') {
+    return this.request(`/gyms/invitations/${invitationId}/respond`, {
+      method: 'POST',
+      body: JSON.stringify({ action })
     });
   }
 }

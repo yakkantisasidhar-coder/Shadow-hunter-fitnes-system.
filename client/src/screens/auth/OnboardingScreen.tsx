@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, ArrowRight, ArrowLeft, Target, Heart, Scale, Clock, MapPin, Dumbbell } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Check, ArrowRight, ArrowLeft, Target, Heart, Scale, Clock, MapPin, Dumbbell, AlertCircle, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { FitnessGoal, FitnessExperience, WorkoutLocation, ActivityLevel } from '../../types';
 
@@ -11,6 +11,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
   const { user, updateProfile } = useAuth();
   const [step, setStep] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState(false);
 
   // Form State
   const [age, setAge] = useState<number>(user?.age || 28);
@@ -24,6 +26,56 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(user?.activityLevel || 'moderately_active');
   const [availableWorkoutTime, setAvailableWorkoutTime] = useState<number>(user?.availableWorkoutTime || 45);
   const [dietaryPrefs, setDietaryPrefs] = useState<string[]>(['High-Protein']);
+
+  // Dynamic Biometric Calculations
+  const biometrics = useMemo(() => {
+    const hM = height > 0 ? height / 100 : 1.78;
+    const bmi = currentWeight > 0 ? +(currentWeight / (hM * hM)).toFixed(1) : 25;
+    let bmiCategory = 'Normal weight';
+    if (bmi < 18.5) bmiCategory = 'Underweight';
+    else if (bmi >= 25 && bmi < 30) bmiCategory = 'Overweight';
+    else if (bmi >= 30) bmiCategory = 'Obese';
+
+    // Mifflin-St Jeor BMR equation
+    let bmr = 10 * currentWeight + 6.25 * height - 5 * age;
+    bmr += gender === 'male' ? 5 : gender === 'female' ? -161 : -78;
+
+    // Activity Multiplier for TDEE
+    const multipliers: Record<ActivityLevel, number> = {
+      sedentary: 1.2,
+      lightly_active: 1.375,
+      moderately_active: 1.55,
+      very_active: 1.725
+    };
+    const tdee = Math.round(bmr * (multipliers[activityLevel] || 1.55));
+
+    // Target Calorie adjustment based on goal
+    let targetCalories = tdee;
+    if (fitnessGoal === 'weight_loss') targetCalories = Math.max(1200, Math.round(tdee - 500));
+    else if (fitnessGoal === 'muscle_building') targetCalories = Math.round(tdee + 300);
+
+    return { bmi, bmiCategory, bmr: Math.round(bmr), tdee, targetCalories };
+  }, [age, gender, height, currentWeight, activityLevel, fitnessGoal]);
+
+  const validateStep1 = () => {
+    if (age < 12 || age > 110) return 'Age must be between 12 and 110 years.';
+    if (height < 90 || height > 260) return 'Height must be between 90 cm and 260 cm.';
+    if (currentWeight < 25 || currentWeight > 350) return 'Current weight must be between 25 kg and 350 kg.';
+    if (targetWeight < 25 || targetWeight > 350) return 'Target weight must be between 25 kg and 350 kg.';
+    return null;
+  };
+
+  const handleNext = () => {
+    setErrorMsg(null);
+    if (step === 1) {
+      const vErr = validateStep1();
+      if (vErr) {
+        setErrorMsg(vErr);
+        return;
+      }
+    }
+    setStep(step + 1);
+  };
 
   const goalsList: { id: FitnessGoal; label: string; desc: string }[] = [
     { id: 'muscle_building', label: 'Muscle Building', desc: 'Hypertrophy and lean mass development' },
@@ -44,6 +96,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
   };
 
   const handleFinish = async () => {
+    setErrorMsg(null);
+    const vErr = validateStep1();
+    if (vErr) {
+      setErrorMsg(vErr);
+      setStep(1);
+      return;
+    }
+
     setSaving(true);
     try {
       await updateProfile({
@@ -59,9 +119,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
         availableWorkoutTime,
         dietaryPreferences: dietaryPrefs
       });
-      onNavigate('home');
-    } catch (err) {
+      setSuccessMsg(true);
+      setTimeout(() => {
+        onNavigate('home');
+      }, 700);
+    } catch (err: any) {
       console.error('Error saving onboarding data:', err);
+      setErrorMsg(err?.message || 'Failed to persist calibration. Please check connection and try again.');
     } finally {
       setSaving(false);
     }
@@ -97,6 +161,21 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
       </div>
 
       <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-surface-borderDark">
+        {/* Error / Success Feedback */}
+        {errorMsg && (
+          <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 flex items-center space-x-3 text-xs font-semibold">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center space-x-3 text-xs font-semibold">
+            <Sparkles size={18} className="shrink-0" />
+            <span>Profile successfully calibrated! Launching your personalized dashboard...</span>
+          </div>
+        )}
+
         {/* STEP 1: Biometrics */}
         {step === 1 && (
           <div className="space-y-6">
@@ -122,18 +201,22 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold mb-1">Age (Years)</label>
+                <label className="block text-xs font-bold mb-1">Age (Years: 12-110)</label>
                 <input
                   type="number"
+                  min="12"
+                  max="110"
                   value={age}
                   onChange={e => setAge(Number(e.target.value))}
                   className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Height (cm)</label>
+                <label className="block text-xs font-bold mb-1">Height (cm: 90-260)</label>
                 <input
                   type="number"
+                  min="90"
+                  max="260"
                   value={height}
                   onChange={e => setHeight(Number(e.target.value))}
                   className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
@@ -143,9 +226,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold mb-1">Current Weight (kg)</label>
+                <label className="block text-xs font-bold mb-1">Current Weight (kg: 25-350)</label>
                 <input
                   type="number"
+                  min="25"
+                  max="350"
                   step="0.5"
                   value={currentWeight}
                   onChange={e => setCurrentWeight(Number(e.target.value))}
@@ -153,14 +238,43 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Target Weight (kg)</label>
+                <label className="block text-xs font-bold mb-1">Target Weight (kg: 25-350)</label>
                 <input
                   type="number"
+                  min="25"
+                  max="350"
                   step="0.5"
                   value={targetWeight}
                   onChange={e => setTargetWeight(Number(e.target.value))}
                   className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
                 />
+              </div>
+            </div>
+
+            {/* Live Biometric Indicator */}
+            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark flex items-center space-x-1.5">
+                  <Sparkles size={14} className="text-primary" />
+                  <span>Real-time Biometric Analysis</span>
+                </span>
+                <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                  {biometrics.bmiCategory}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#252330]">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">Body Mass Index</span>
+                  <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{biometrics.bmi}</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#252330]">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">Basal Metabolic</span>
+                  <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{biometrics.bmr} <span className="text-[10px] font-normal">kcal</span></span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#252330]">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">Daily Burn (TDEE)</span>
+                  <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{biometrics.tdee} <span className="text-[10px] font-normal">kcal</span></span>
+                </div>
               </div>
             </div>
           </div>
@@ -325,6 +439,22 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                 })}
               </div>
             </div>
+
+            {/* Nutrition & Target Calorie Summary */}
+            <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-1.5">
+                  <Sparkles size={14} className="text-primary" />
+                  <span>Target Daily Nutrition Calibrated</span>
+                </span>
+                <span className="text-xs font-black text-primary">
+                  {biometrics.targetCalories} kcal / day
+                </span>
+              </div>
+              <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                Based on your {goalsList.find(g => g.id === fitnessGoal)?.label || 'goal'} and {availableWorkoutTime} min workout sessions, your daily plan will automatically track toward {biometrics.targetCalories} kcal.
+              </p>
+            </div>
           </div>
         )}
 
@@ -333,7 +463,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep(step - 1)}
+              onClick={() => { setErrorMsg(null); setStep(step - 1); }}
               className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
               <ArrowLeft size={16} />
@@ -346,7 +476,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
           {step < 4 ? (
             <button
               type="button"
-              onClick={() => setStep(step + 1)}
+              onClick={handleNext}
               className="px-6 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center space-x-1.5 transition-transform active:scale-95"
             >
               <span>Continue</span>

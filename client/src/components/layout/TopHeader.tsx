@@ -1,8 +1,7 @@
 import React from 'react';
-import { Sun, Moon, Bell, Menu, Shield, Crown, Building2, User } from 'lucide-react';
+import { Sun, Moon, Bell, Menu, Shield } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { UserRole } from '../../types';
 
 interface TopHeaderProps {
   currentScreen: string;
@@ -20,7 +19,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   unreadCount = 2
 }) => {
   const { theme, toggleTheme } = useTheme();
-  const { user, switchPersona } = useAuth();
+  const { user } = useAuth();
 
   const getScreenTitle = (screen: string) => {
     const titles: Record<string, string> = {
@@ -68,13 +67,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     return titles[screen] || 'Shadow Hunter Fitness';
   };
 
-  const personas: { role: UserRole; label: string; icon: any }[] = [
-    { role: 'individual', label: 'Athlete', icon: User },
-    { role: 'gym_member', label: 'Gym Member', icon: Crown },
-    { role: 'gym_owner', label: 'Gym Owner', icon: Building2 },
-    { role: 'super_admin', label: 'Super Admin', icon: Shield }
-  ];
-
   return (
     <header className="h-16 bg-white/95 dark:bg-[#1a1824]/95 backdrop-blur-md border-b border-surface-borderLight dark:border-surface-borderDark px-4 flex items-center justify-between sticky top-0 z-30">
       <div className="flex items-center space-x-3">
@@ -95,32 +87,19 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         </div>
       </div>
 
-      {/* Center/Right persona switcher & quick controls */}
+      {/* Verified Identity & Quick Controls */}
       <div className="flex items-center space-x-2 md:space-x-3">
-        {/* Role Persona Switcher Pill Dock */}
-        <div className="hidden lg:flex items-center bg-surface-light dark:bg-[#15131e] p-1 rounded-xl border border-surface-borderLight dark:border-surface-borderDark">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark px-2">
-            Persona:
+        {user?.shId && (
+          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs font-bold text-violet-500 dark:text-violet-300">
+            <Shield size={13} />
+            <span>SH ID: {user.shId}</span>
+          </div>
+        )}
+        {user?.role && (
+          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-surface-light dark:bg-[#15131e] border border-surface-borderLight dark:border-surface-borderDark text-[11px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark">
+            {user.role.replace('_', ' ')}
           </span>
-          {personas.map((p) => {
-            const Icon = p.icon;
-            const isCurrent = user?.role === p.role;
-            return (
-              <button
-                key={p.role}
-                onClick={() => switchPersona(p.role)}
-                className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  isCurrent
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
-                }`}
-              >
-                <Icon size={13} />
-                <span>{p.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        )}
 
         {/* Theme Toggle Button */}
         <button

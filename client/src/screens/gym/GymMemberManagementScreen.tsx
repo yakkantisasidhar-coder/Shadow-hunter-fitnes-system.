@@ -64,19 +64,28 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
   // Edit Member Modal State
   const [editingMember, setEditingMember] = useState<GymMemberRecord | null>(null);
 
+  // Invite by 10-digit SH ID State
+  const [inviteShId, setInviteShId] = useState('');
+  const [lookupResult, setLookupResult] = useState<any>(null);
+  const [invitations, setInvitations] = useState<any[]>([]);
+  const [inviteStatusMsg, setInviteStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [inviteLoading, setInviteLoading] = useState(false);
+
   const gymId = user?.gymId || 'gym-apex-1';
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [memRes, gymRes, plansRes] = await Promise.all([
+      const [memRes, gymRes, plansRes, invRes] = await Promise.all([
         api.getGymMembers(gymId),
         api.getGymDetails(gymId),
-        api.getGymPlans(gymId)
+        api.getGymPlans(gymId),
+        api.getGymInvitations(gymId).catch(() => ({ invitations: [] }))
       ]);
       setMembers(memRes.members || []);
       setTrainers(gymRes.trainers || []);
       setPlans(plansRes.plans || []);
+      setInvitations(invRes.invitations || []);
       if (plansRes.plans?.length > 0 && !addForm.planId) {
         setAddForm(prev => ({
           ...prev,
@@ -183,6 +192,44 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
     }
   };
 
+  const handleLookupByShId = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = inviteShId.replace(/\D/g, '');
+    if (cleaned.length !== 10) {
+      setInviteStatusMsg({ type: 'error', text: 'Please enter an exact 10-digit SH ID.' });
+      setLookupResult(null);
+      return;
+    }
+    setInviteLoading(true);
+    setInviteStatusMsg(null);
+    try {
+      const res = await api.lookupUserByShId(gymId, cleaned);
+      setLookupResult(res.user);
+    } catch (err: any) {
+      setLookupResult(null);
+      setInviteStatusMsg({ type: 'error', text: err?.message || 'No registered user found with this SH ID.' });
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
+  const handleSendShInvitation = async () => {
+    if (!lookupResult?.shId) return;
+    setInviteLoading(true);
+    setInviteStatusMsg(null);
+    try {
+      await api.sendGymInvitation(gymId, lookupResult.shId);
+      setInviteStatusMsg({ type: 'success', text: `Invitation sent to ${lookupResult.fullName} (SH ID: ${lookupResult.shId}).` });
+      setLookupResult(null);
+      setInviteShId('');
+      fetchData();
+    } catch (err: any) {
+      setInviteStatusMsg({ type: 'error', text: err?.message || 'Failed to send invitation.' });
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
   const filteredMembers = members.filter(m => {
     const matchesSearch = 
       m.userName.toLowerCase().includes(search.toLowerCase()) ||
@@ -216,6 +263,93 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
   return (
     <div className="space-y-6">
+      {/* Invite Registered User by 10-Digit SH ID */}
+      <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-violet-500/20 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
+              <ShieldCheck size={16} className="text-violet-500" />
+              <span>Invite Member by 10-Digit SH ID</span>
+            </h3>
+            <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+              Search a registered Shadow Hunter user by their permanent 10-digit SH ID and send a gym membership invitation.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleLookupByShId} className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={10}
+            value={inviteShId}
+            onChange={(e) => setInviteShId(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            placeholder="Enter 10-digit SH ID (e.g. 5829417360)"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <button
+            type="submit"
+            disabled={inviteLoading}
+            className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center justify-center space-x-1.5 disabled:opacity-50"
+          >
+            <Search size={14} />
+            <span>{inviteLoading ? 'Searching...' : 'Find User'}</span>
+          </button>
+        </form>
+
+        {inviteStatusMsg && (
+          <div className={`p-3 rounded-xl text-xs font-semibold ${
+            inviteStatusMsg.type === 'success' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
+          }`}>
+            {inviteStatusMsg.text}
+          </div>
+        )}
+
+        {lookupResult && (
+          <div className="p-4 rounded-2xl bg-violet-500/5 border border-violet-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">
+                {lookupResult.fullName} <span className="font-mono text-violet-400">({lookupResult.shId})</span>
+              </p>
+              <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                {lookupResult.email} &bull; Verified: {lookupResult.isVerified ? 'Yes' : 'Pending'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={inviteLoading}
+              onClick={handleSendShInvitation}
+              className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold disabled:opacity-50"
+            >
+              Send Gym Invitation
+            </button>
+          </div>
+        )}
+
+        {invitations.length > 0 && (
+          <div className="pt-2 border-t border-surface-borderLight dark:border-surface-borderDark space-y-2">
+            <p className="text-[11px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark">
+              Sent Invitations ({invitations.length})
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {invitations.slice(0, 6).map((inv) => (
+                <div key={inv.id} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold truncate">{inv.invitedUserName || inv.invited_user_name || 'User'}</p>
+                    <p className="text-[10px] font-mono text-surface-mutedLight dark:text-surface-mutedDark">
+                      SH ID: {inv.invitedShId || inv.invited_sh_id}
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-violet-500/10 text-violet-400">
+                    {inv.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>

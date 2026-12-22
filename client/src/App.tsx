@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { MainLayout } from './components/layout/MainLayout';
+import { UserProfile } from './types';
 
-// Auth Screens (1-4)
+// Auth Screens (1-4 + verification/reset)
+import { AuthScreen } from './screens/auth/AuthScreen';
 import { LoginScreen } from './screens/auth/LoginScreen';
 import { RegisterScreen } from './screens/auth/RegisterScreen';
 import { ForgotPasswordScreen } from './screens/auth/ForgotPasswordScreen';
+import { ResetPasswordScreen } from './screens/auth/ResetPasswordScreen';
+import { VerifyEmailScreen } from './screens/auth/VerifyEmailScreen';
 import { OnboardingScreen } from './screens/auth/OnboardingScreen';
 
 // Home & Workouts (5-11)
@@ -80,10 +84,46 @@ import { PublicGymProfileScreen } from './screens/public/PublicGymProfileScreen'
 import { PublicTrainerProfileScreen } from './screens/public/PublicTrainerProfileScreen';
 import { PublicMemberProfileScreen } from './screens/public/PublicMemberProfileScreen';
 
+function resolveDefaultDashboard(u: UserProfile): string {
+  if (u.role === 'super_admin') return 'admin';
+  const hasGymOwnerAccess =
+    u.role === 'gym_owner' ||
+    Object.values(u.gymAccess || {}).some((g) => g.status === 'active' && g.role === 'gym_owner');
+  if (hasGymOwnerAccess) return 'gym-manage';
+  if (u.subRoles?.includes('trainer')) return 'trainer-dashboard';
+  return 'home';
+}
+
 function AppContent() {
   const { user, isLoading } = useAuth();
   const [currentScreen, setCurrentScreen] = useState<string>('home');
   const [screenParam, setScreenParam] = useState<string | undefined>(undefined);
+  const prevUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (user && prevUserIdRef.current !== user.id) {
+      prevUserIdRef.current = user.id;
+      if (['login', 'register', 'verify-email', 'home'].includes(currentScreen)) {
+        setCurrentScreen(resolveDefaultDashboard(user));
+      }
+    } else if (!user) {
+      prevUserIdRef.current = null;
+    }
+  }, [user]);
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const path = window.location.pathname;
+
+    if (path.includes('verify-email') || params.get('screen') === 'verify-email') {
+      setCurrentScreen('verify-email');
+      if (token) setScreenParam(token);
+    } else if (path.includes('reset-password') || params.get('screen') === 'reset-password') {
+      setCurrentScreen('reset-password');
+      if (token) setScreenParam(token);
+    }
+  }, []);
 
   const navigate = (screen: string, param?: string) => {
     setCurrentScreen(screen);
@@ -104,7 +144,19 @@ function AppContent() {
     );
   }
 
-  // Standalone Fullscreen Auth Routes (Screens 1 to 4)
+  // Unauthenticated gate: users must authenticate via the unified AuthScreen
+  const publicScreens = new Set(['login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'public-gym', 'public-trainer', 'public-member']);
+  if (!user && !publicScreens.has(currentScreen)) {
+    return (
+      <AuthScreen
+        onNavigate={navigate}
+        initialMode="signin"
+        onAuthenticated={(authedUser) => navigate(resolveDefaultDashboard(authedUser))}
+      />
+    );
+  }
+
+  // Standalone Fullscreen Auth Routes (Screens 1 to 4 + verification/reset)
   if (currentScreen === 'login') {
     return <LoginScreen onNavigate={navigate} />;
   }
@@ -113,6 +165,12 @@ function AppContent() {
   }
   if (currentScreen === 'forgot-password') {
     return <ForgotPasswordScreen onNavigate={navigate} />;
+  }
+  if (currentScreen === 'reset-password') {
+    return <ResetPasswordScreen onNavigate={navigate} token={screenParam} />;
+  }
+  if (currentScreen === 'verify-email') {
+    return <VerifyEmailScreen onNavigate={navigate} token={screenParam} />;
   }
   if (currentScreen === 'onboarding') {
     return <OnboardingScreen onNavigate={navigate} />;
@@ -223,26 +281,29 @@ function AppContent() {
       case 'privacy-security':
         return <PrivacySecurityScreen onNavigate={navigate} />;
 
-      // Super Admin Control Panel
+      // Super Admin Control Panel (server-verified role guard)
       case 'admin':
-        return <SuperAdminDashboardScreen onNavigate={navigate} />;
       case 'admin-users':
-        return <UserAdministrationScreen onNavigate={navigate} />;
       case 'admin-gyms':
-        return <GymAdministrationScreen onNavigate={navigate} />;
       case 'admin-permissions':
-        return <PermissionManagementScreen onNavigate={navigate} />;
       case 'admin-gym-access':
-        return <GymAccessControlScreen onNavigate={navigate} />;
       case 'admin-analytics':
-        return <PlatformAnalyticsScreen onNavigate={navigate} />;
       case 'admin-audit-logs':
-        return <AuditLogsScreen onNavigate={navigate} />;
       case 'admin-gym-network':
-        return <AdminGymNetworkScreen onNavigate={navigate} />;
       case 'admin-team':
-        return <AdminMyTeamScreen onNavigate={navigate} />;
       case 'admin-subscription-centre':
+        if (user?.role !== 'super_admin') {
+          return <HomeScreen onNavigate={navigate} />;
+        }
+        if (currentScreen === 'admin') return <SuperAdminDashboardScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-users') return <UserAdministrationScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-gyms') return <GymAdministrationScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-permissions') return <PermissionManagementScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-gym-access') return <GymAccessControlScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-analytics') return <PlatformAnalyticsScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-audit-logs') return <AuditLogsScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-gym-network') return <AdminGymNetworkScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-team') return <AdminMyTeamScreen onNavigate={navigate} />;
         return <SuperHostSubscriptionCentreScreen onNavigate={navigate} />;
 
       default:

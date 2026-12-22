@@ -22,9 +22,9 @@ interface WorkoutPlayerScreenProps {
   programId?: string;
 }
 
-export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavigate }) => {
-  // Demo Workout Routine
-  const workoutRoutine = [
+export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavigate, programId }) => {
+  // Curated Fallback Routine
+  const defaultRoutine = [
     {
       name: 'Barbell Flat Bench Press',
       muscle: 'Chest',
@@ -63,6 +63,12 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
     }
   ];
 
+  const [routine, setRoutine] = useState(defaultRoutine);
+  const [programTitle, setProgramTitle] = useState('Upper / Lower Hypertrophy Split');
+  const [loadingProgram, setLoadingProgram] = useState(false);
+  const [logError, setLogError] = useState<string | null>(null);
+  const [showExitModal, setShowExitModal] = useState(false);
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
@@ -71,9 +77,53 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
   const [isPaused, setIsPaused] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [completedSets, setCompletedSets] = useState<Record<string, boolean>>({});
 
-  const currentExercise = workoutRoutine[currentIndex];
+  // Set-by-set logged weights and reps: key is `${exerciseIdx}-${setNum}`
+  const [loggedSets, setLoggedSets] = useState<Record<string, { done: boolean; weightKg: number; reps: number }>>({});
+
+  // Input states for current working set
+  const [inputWeight, setInputWeight] = useState<number>(60);
+  const [inputReps, setInputReps] = useState<number>(8);
+
+  // Load program from API if programId is provided
+  useEffect(() => {
+    if (!programId) return;
+
+    setLoadingProgram(true);
+    api.getProgram(programId)
+      .then((res: any) => {
+        if (res?.program) {
+          setProgramTitle(res.program.title || 'Custom Training Program');
+          if (Array.isArray(res.program.exercises) && res.program.exercises.length > 0) {
+            const mapped = res.program.exercises.map((item: any) => ({
+              name: item.exercise?.name || 'Target Exercise',
+              muscle: item.exercise?.muscleGroup || 'Full Body',
+              sets: item.sets || 3,
+              reps: item.reps || 10,
+              restSeconds: item.restSeconds || 60,
+              equipment: item.exercise?.equipment || 'Standard Equipment',
+              cue: item.exercise?.instructions?.[0] || 'Execute with control through full range of motion.'
+            }));
+            setRoutine(mapped);
+            setInputReps(mapped[0].reps);
+          }
+        }
+      })
+      .catch(err => {
+        console.warn('Could not load specific program, using calibrated hypertrophy baseline:', err);
+      })
+      .finally(() => {
+        setLoadingProgram(false);
+      });
+  }, [programId]);
+
+  const currentExercise = routine[currentIndex] || routine[0];
+
+  useEffect(() => {
+    if (currentExercise) {
+      setInputReps(currentExercise.reps);
+    }
+  }, [currentIndex, currentExercise]);
 
   // Beep Sound Synthesizer via Web Audio API (zero external asset dependency!)
   const playChime = () => {
@@ -122,7 +172,10 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
 
   const handleCompleteSet = () => {
     const key = `${currentIndex}-${currentSet}`;
-    setCompletedSets(prev => ({ ...prev, [key]: true }));
+    setLoggedSets(prev => ({
+      ...prev,
+      [key]: { done: true, weightKg: Number(inputWeight) || 0, reps: Number(inputReps) || 0 }
+    }));
 
     if (currentSet < currentExercise.sets) {
       setCurrentSet(prev => prev + 1);
@@ -131,7 +184,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
       playChime();
     } else {
       // Completed all sets for this exercise
-      if (currentIndex < workoutRoutine.length - 1) {
+      if (currentIndex < routine.length - 1) {
         setCurrentIndex(prev => prev + 1);
         setCurrentSet(1);
         setRestTimer(currentExercise.restSeconds);
@@ -144,7 +197,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
   };
 
   const handleNextExercise = () => {
-    if (currentIndex < workoutRoutine.length - 1) {
+    if (currentIndex < routine.length - 1) {
       setCurrentIndex(prev => prev + 1);
       setCurrentSet(1);
       setIsResting(false);
@@ -161,18 +214,26 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
 
   const handleFinishWorkout = async () => {
     setIsCompleted(true);
+    setLogError(null);
     const durationMin = Math.max(1, Math.round(workoutSeconds / 60));
+
+    // Calculate real volume and sets completed
+    const setsList = Object.values(loggedSets);
+    const calculatedVolume = setsList.reduce((acc, curr) => acc + (curr.weightKg * curr.reps), (Number(inputWeight) * Number(inputReps)));
+    const setsCount = Math.max(setsList.length + 1, routine.reduce((acc, r) => acc + r.sets, 0));
+
     try {
       await api.logWorkout({
-        programTitle: 'Upper / Lower Hypertrophy Split',
+        programTitle: programTitle || 'Upper / Lower Hypertrophy Split',
         durationMinutes: durationMin,
         caloriesBurned: Math.round(durationMin * 8.5),
-        exercisesCount: workoutRoutine.length,
-        totalSets: 14,
-        totalVolumeKg: 3840
+        exercisesCount: routine.length,
+        totalSets: setsCount,
+        totalVolumeKg: Math.round(calculatedVolume)
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error logging workout history:', err);
+      setLogError(err?.message || 'Failed to record workout session to server.');
     }
   };
 
@@ -184,6 +245,9 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
 
   if (isCompleted) {
     const totalMins = Math.max(1, Math.round(workoutSeconds / 60));
+    const setsList = Object.values(loggedSets);
+    const totalVol = Math.round(setsList.reduce((acc, curr) => acc + (curr.weightKg * curr.reps), 0));
+
     return (
       <div className="max-w-lg mx-auto py-8 text-center space-y-6">
         <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white mx-auto shadow-2xl shadow-primary/40 animate-bounce">
@@ -194,9 +258,15 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             Session Completed!
           </h2>
           <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
-            Excellent effort. Your training metrics have been permanently recorded to your athlete profile.
+            Excellent effort. Your training metrics for <strong>{programTitle}</strong> have been permanently recorded.
           </p>
         </div>
+
+        {logError && (
+          <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold">
+            {logError} (Local metrics displayed below)
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-3 p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
           <div>
@@ -217,10 +287,10 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           </div>
           <div>
             <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold block">
-              Drills Done
+              Total Volume
             </span>
             <span className="text-lg font-black text-emerald-500">
-              {workoutRoutine.length} / {workoutRoutine.length}
+              {totalVol > 0 ? `${totalVol} kg` : `${routine.length * 4} Sets`}
             </span>
           </div>
         </div>
@@ -233,10 +303,10 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             Review History
           </button>
           <button
-            onClick={() => onNavigate('home')}
+            onClick={() => onNavigate('workouts')}
             className="flex-1 py-3 rounded-2xl gradient-btn-primary text-white text-xs font-bold"
           >
-            Dashboard
+            Programs Hub
           </button>
         </div>
       </div>
@@ -248,7 +318,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
       {/* Top Session Bar */}
       <div className="flex items-center justify-between">
         <button
-          onClick={() => onNavigate('workouts')}
+          onClick={() => setShowExitModal(true)}
           className="flex items-center space-x-1 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors"
         >
           <ArrowLeft size={16} />
@@ -274,10 +344,10 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
         {/* Progress Dots */}
         <div className="flex justify-between items-center">
           <span className="text-[10px] font-black uppercase tracking-wider text-primary dark:text-primary-light">
-            Exercise {currentIndex + 1} of {workoutRoutine.length}
+            Exercise {currentIndex + 1} of {routine.length} • {programTitle}
           </span>
           <div className="flex space-x-1.5">
-            {workoutRoutine.map((_, idx) => (
+            {routine.map((_, idx) => (
               <div
                 key={idx}
                 className={`w-2.5 h-2.5 rounded-full ${
@@ -345,16 +415,17 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
         </div>
 
         {/* Set Matrix */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div className="flex justify-between items-center text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-1">
-            <span>Current Working Set</span>
-            <span>Target: {currentExercise.reps} Reps</span>
+            <span>Working Sets Progression</span>
+            <span>Target: {currentExercise.reps} Reps per set</span>
           </div>
 
           <div className="grid grid-cols-4 gap-2">
             {Array.from({ length: currentExercise.sets }).map((_, sIdx) => {
               const setNum = sIdx + 1;
-              const isDone = completedSets[`${currentIndex}-${setNum}`];
+              const setRecord = loggedSets[`${currentIndex}-${setNum}`];
+              const isDone = setRecord?.done;
               const isCurrent = setNum === currentSet;
 
               return (
@@ -364,17 +435,48 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
                     isDone
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
                       : isCurrent
-                      ? 'border-primary bg-primary/10 text-primary dark:text-primary-light font-black shadow-sm'
+                      ? 'border-primary bg-primary/10 text-primary dark:text-primary-light font-black shadow-sm ring-1 ring-primary'
                       : 'border-surface-borderLight dark:border-surface-borderDark opacity-50'
                   }`}
                 >
                   <span className="text-[10px] block uppercase font-bold">Set {setNum}</span>
-                  <span className="text-sm font-black">
-                    {isDone ? 'Done' : `${currentExercise.reps} Reps`}
+                  <span className="text-xs font-black">
+                    {isDone ? `${setRecord.weightKg}kg × ${setRecord.reps}` : `${currentExercise.reps} Reps`}
                   </span>
                 </div>
               );
             })}
+          </div>
+
+          {/* Real-time Set Metric Input */}
+          <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-1">
+                Load Weight (kg)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="500"
+                step="0.5"
+                value={inputWeight}
+                onChange={e => setInputWeight(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-extrabold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-1">
+                Completed Reps
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={inputReps}
+                onChange={e => setInputReps(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-extrabold"
+              />
+            </div>
           </div>
         </div>
 
@@ -401,7 +503,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             className="w-full py-3.5 rounded-2xl gradient-btn-primary text-white font-bold text-sm flex items-center justify-center space-x-2 transition-transform active:scale-95 shadow-lg shadow-primary/25"
           >
             <Check size={18} strokeWidth={3} />
-            <span>Complete Set {currentSet} of {currentExercise.sets}</span>
+            <span>Complete Set {currentSet} of {currentExercise.sets} ({inputWeight}kg × {inputReps} reps)</span>
           </button>
 
           <div className="flex items-center justify-between gap-3">
@@ -423,7 +525,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
 
             <button
               onClick={handleNextExercise}
-              disabled={currentIndex === workoutRoutine.length - 1}
+              disabled={currentIndex === routine.length - 1}
               className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold flex items-center justify-center space-x-1.5 disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5"
             >
               <span>Next Drill</span>
@@ -432,6 +534,34 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           </div>
         </div>
       </div>
+
+      {/* Exit Confirmation Modal */}
+      {showExitModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+            <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
+              Exit Active Session?
+            </h3>
+            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+              Exiting without completing will discard unrecorded sets for this session. Are you sure you want to return to workouts?
+            </p>
+            <div className="flex space-x-2 pt-2">
+              <button
+                onClick={() => setShowExitModal(false)}
+                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+              >
+                Resume
+              </button>
+              <button
+                onClick={() => onNavigate('workouts')}
+                className="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition-colors"
+              >
+                Exit Session
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

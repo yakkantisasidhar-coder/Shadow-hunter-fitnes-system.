@@ -276,7 +276,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, email, or user ID..."
+                placeholder="Search by 10-digit SH ID, name, or email..."
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs focus:outline-none focus:ring-2 focus:ring-primary font-medium"
               />
             </div>
@@ -317,8 +317,8 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                         <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark truncate">
                           {u.email}
                         </p>
-                        <p className="text-[10px] font-mono text-surface-mutedLight/70 truncate mt-0.5">
-                          ID: {u.id}
+                        <p className="text-[10px] font-mono text-violet-400 truncate mt-0.5">
+                          {u.shId ? `SH ID: ${u.shId}` : `ID: ${u.id}`}
                         </p>
                       </div>
                     </div>
