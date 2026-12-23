@@ -1,0 +1,37 @@
+name: Continuous Integration & Delivery
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Client & Server Dependencies
+        run: |
+          npm install --prefix client
+          npm install --prefix server
+
+      - name: Build Frontend & Backend
+        run: |
+          npm run build --prefix client
+          npm run build --prefix server
+
+      - name: Run Server Integration Tests
+        run: |
+          npm start &
+          sleep 5
+          npm test

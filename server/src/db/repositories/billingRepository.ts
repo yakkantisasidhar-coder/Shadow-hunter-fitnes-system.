@@ -39,14 +39,39 @@ export function resolveSubscriptionTierFromPlan(
   return null;
 }
 
+const PLAN_DISPLAY_META: Record<string, { originalPriceInr?: number; discountPercentage?: number; popular?: boolean }> = {
+  'plan-monthly': { originalPriceInr: 1299, discountPercentage: 23 },
+  'plan-quarterly': { originalPriceInr: 3897, discountPercentage: 35, popular: true },
+  'plan-annual': { originalPriceInr: 15588, discountPercentage: 48 },
+  'plan-gym-premium': { originalPriceInr: 59988 }
+};
+
 export const billingRepository = {
   async listSubscriptionPlans(ctx: VerifiedDbContext) {
     const userId = assertUserContext(ctx);
     return withDbContext({ userId, gymId: null }, async (db) => {
       const res = await db.query(
-        `SELECT * FROM public.subscription_plans WHERE is_active = TRUE ORDER BY price_inr ASC`
+        `SELECT id, name, price_inr, billing_cycle, features, is_active, created_at
+         FROM public.subscription_plans
+         WHERE is_active = TRUE
+         ORDER BY price_inr ASC`
       );
-      return res.rows;
+      return res.rows.map((p: any) => {
+        const id = String(p.id || '');
+        const meta = PLAN_DISPLAY_META[id] || {};
+        return {
+          id,
+          name: p.name,
+          type: id.includes('gym') || id.includes('collab') ? 'gym_collaboration' : 'individual',
+          billingCycle: p.billing_cycle || 'monthly',
+          priceInr: Number(p.price_inr),
+          ...(meta.originalPriceInr !== undefined ? { originalPriceInr: meta.originalPriceInr } : {}),
+          ...(meta.discountPercentage !== undefined ? { discountPercentage: meta.discountPercentage } : {}),
+          ...(meta.popular !== undefined ? { popular: meta.popular } : {}),
+          features: Array.isArray(p.features) ? p.features : [],
+          isActive: Boolean(p.is_active)
+        };
+      });
     });
   },
 
@@ -692,24 +717,26 @@ export const billingRepository = {
             );
          }
 
-          subscriptionActivated = true;
+          if (settled.activated) {
+            subscriptionActivated = true;
 
-          await outboxRepository.insertSystemOutboxEvent(db, {
-           idempotencyKey: `sub-activated-${settled.payment_id}`,
-           eventType: 'billing.subscription_activated',
-           aggregateType: 'subscription',
-           aggregateId: input.razorpayOrderId,
-           payload: {
-            eventId: input.eventId,
-            razorpayOrderId: input.razorpayOrderId,
-            paymentId: settled.payment_id,
-            subscriptionTier: activatedTier,
-            amount: input.amount,
-            currency: input.currency
-           },
-            gymId: resolvedOrderGymId,
-            userId: resolvedOwnerUserId
-          });
+            await outboxRepository.insertSystemOutboxEvent(db, {
+             idempotencyKey: `sub-activated-${settled.payment_id}`,
+             eventType: 'billing.subscription_activated',
+             aggregateType: 'subscription',
+             aggregateId: input.razorpayOrderId,
+             payload: {
+              eventId: input.eventId,
+              razorpayOrderId: input.razorpayOrderId,
+              paymentId: settled.payment_id,
+              subscriptionTier: activatedTier,
+              amount: input.amount,
+              currency: input.currency
+             },
+              gymId: resolvedOrderGymId,
+              userId: resolvedOwnerUserId
+            });
+          }
         }
 
         await db.query(
@@ -755,6 +782,7 @@ export const billingRepository = {
         planName: p.plan_name,
         status: p.status,
         discountApplied: Boolean(p.discount_applied),
+        date: p.created_at,
         createdAt: p.created_at,
         updatedAt: p.updated_at
       }));

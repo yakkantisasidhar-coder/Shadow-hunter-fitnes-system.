@@ -30,6 +30,8 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
   const [paymentHistory, setPaymentHistory] = useState<PaymentTransaction[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [razorpayMode, setRazorpayMode] = useState<'live' | 'test' | 'unconfigured'>('unconfigured');
+  const [lastOrderMode, setLastOrderMode] = useState<'live' | 'test' | 'unconfigured'>('unconfigured');
 
   useEffect(() => {
     loadScreenData();
@@ -45,12 +47,19 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
 
       if (plansRes.status === 'fulfilled') {
         setPlans(plansRes.value.plans || []);
+        const detectedMode = plansRes.value.razorpay?.mode;
+        if (detectedMode === 'live' || detectedMode === 'test' || detectedMode === 'unconfigured') {
+          setRazorpayMode(detectedMode);
+        }
+      } else {
+        setPaymentError(plansRes.reason?.message || 'Unable to load subscription plans from server.');
       }
       if (subRes.status === 'fulfilled') {
         setMySubscription(subRes.value);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load subscription data:', err);
+      setPaymentError(err?.message || 'Unable to load subscription data.');
     } finally {
       setLoading(false);
     }
@@ -61,8 +70,9 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
     try {
       const res = await api.getPaymentHistory();
       setPaymentHistory(res.payments || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to fetch payment history:', err);
+      setPaymentError(err?.message || 'Unable to load payment history.');
     } finally {
       setHistoryLoading(false);
     }
@@ -133,13 +143,15 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
         throw new Error('Server did not supply a valid Razorpay key ID.');
       }
 
-      // 3. Launch Razorpay Interactive Checkout Modal (strictly Test Mode)
+      // 3. Launch Razorpay Interactive Checkout Modal
+      const orderMode = order.mode === 'live' ? 'live' : order.mode === 'test' ? 'test' : razorpayMode;
+      setLastOrderMode(orderMode);
       const options = {
         key: order.keyId,
         amount: order.amountInr * 100, // Amount in paise
         currency: 'INR',
         name: 'SHADOW HUNTER FITNESS SYSTEM',
-        description: `${plan.name} (${plan.billingCycle} Billing) — TEST MODE`,
+        description: `${plan.name} (${plan.billingCycle} Billing)${orderMode === 'test' ? ' — TEST MODE' : ''}`,
         order_id: order.orderId,
         handler: async (response: any) => {
           try {
@@ -220,8 +232,18 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
             }`}>
               {mySubscription?.status === 'active' ? '● Active Tier' : mySubscription?.status === 'expired' ? 'Expired' : 'Free Starter Tier'}
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
-              Razorpay Test Mode
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+              razorpayMode === 'live'
+                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                : razorpayMode === 'test'
+                ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+            }`}>
+              {razorpayMode === 'live'
+                ? 'Razorpay Live Mode'
+                : razorpayMode === 'test'
+                ? 'Razorpay Test Mode'
+                : 'Razorpay Unconfigured'}
             </span>
           </div>
 
@@ -334,10 +356,12 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
-                  {paymentHistory.map((tx) => (
+                  {paymentHistory.map((tx) => {
+                    const txDate = tx.date || (tx as any).createdAt;
+                    return (
                     <tr key={tx.id} className="hover:bg-surface-light dark:hover:bg-[#1b1926]/50">
                       <td className="py-3 px-3 text-surface-mutedLight dark:text-surface-mutedDark whitespace-nowrap">
-                        {new Date(tx.date).toLocaleDateString()} {new Date(tx.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {txDate ? `${new Date(txDate).toLocaleDateString()} ${new Date(txDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '—'}
                       </td>
                       <td className="py-3 px-3 font-bold text-textPrimary-light dark:text-textPrimary-dark">
                         {tx.planName}
@@ -348,7 +372,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                         )}
                       </td>
                       <td className="py-3 px-3 font-mono text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
-                        <div>{tx.razorpayPaymentId}</div>
+                        <div>{tx.razorpayPaymentId || 'Pending'}</div>
                         <div className="text-[10px] opacity-75">{tx.razorpayOrderId}</div>
                       </td>
                       <td className="py-3 px-3 font-black text-textPrimary-light dark:text-textPrimary-dark whitespace-nowrap">
@@ -364,7 +388,8 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                         </span>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -591,7 +616,11 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
               </div>
               <div className="flex justify-between">
                 <span className="text-surface-mutedLight dark:text-surface-mutedDark">Mode:</span>
-                <span className="font-bold text-amber-500 uppercase text-[10px]">Test Mode</span>
+                <span className={`font-bold uppercase text-[10px] ${
+                  lastOrderMode === 'live' ? 'text-emerald-500' : 'text-amber-500'
+                }`}>
+                  {lastOrderMode === 'live' ? 'Live Mode' : 'Test Mode'}
+                </span>
               </div>
             </div>
 

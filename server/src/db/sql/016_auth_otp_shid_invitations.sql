@@ -147,7 +147,7 @@ CREATE INDEX IF NOT EXISTS idx_email_otps_user_created
     ON public.email_otps (user_id, created_at DESC);
 
 ALTER TABLE public.email_otps ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON TABLE public.email_otps FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON TABLE public.email_otps FROM PUBLIC, anon, authenticated, service_role, shadow_app_user;
 
 CREATE OR REPLACE FUNCTION app.auth_issue_email_otp(
     p_user_id          VARCHAR(64),
@@ -223,6 +223,7 @@ DECLARE
     v_otp        RECORD;
     v_sh_id      VARCHAR(10);
     v_next_att   INTEGER;
+    v_prev_uid   TEXT;
 BEGIN
     SELECT eo.*
     INTO v_otp
@@ -271,17 +272,27 @@ BEGIN
         v_sh_id := app.generate_unique_sh_id();
     END IF;
 
-    UPDATE public.users
-    SET is_verified = TRUE,
-        verification_token = NULL,
-        sh_id = COALESCE(sh_id, v_sh_id),
-        updated_at = v_now
-    WHERE id = v_otp.user_id;
+    v_prev_uid := pg_catalog.current_setting('app.current_user_id', TRUE);
+    PERFORM pg_catalog.set_config('app.current_user_id', '', TRUE);
 
-    UPDATE public.user_profiles
-    SET sh_id = COALESCE(sh_id, v_sh_id),
-        updated_at = v_now
-    WHERE user_id = v_otp.user_id;
+    BEGIN
+        UPDATE public.users
+        SET is_verified = TRUE,
+            verification_token = NULL,
+            sh_id = COALESCE(public.users.sh_id, v_sh_id),
+            updated_at = v_now
+        WHERE public.users.id = v_otp.user_id;
+
+        UPDATE public.user_profiles
+        SET sh_id = COALESCE(public.user_profiles.sh_id, v_sh_id),
+            updated_at = v_now
+        WHERE public.user_profiles.user_id = v_otp.user_id;
+    EXCEPTION WHEN OTHERS THEN
+        PERFORM pg_catalog.set_config('app.current_user_id', COALESCE(v_prev_uid, ''), TRUE);
+        RAISE;
+    END;
+
+    PERFORM pg_catalog.set_config('app.current_user_id', COALESCE(v_prev_uid, ''), TRUE);
 
     RETURN QUERY SELECT 'verified'::VARCHAR(32), v_otp.user_id, v_sh_id, v_otp.max_attempts - v_otp.attempts;
 END;
@@ -315,6 +326,8 @@ CREATE INDEX IF NOT EXISTS idx_gym_invitations_user_status
     ON public.gym_invitations (invited_user_id, status);
 
 ALTER TABLE public.gym_invitations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.gym_invitations FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.gym_invitations TO shadow_app_user;
 
 DROP POLICY IF EXISTS policy_gym_invitations_select ON public.gym_invitations;
 CREATE POLICY policy_gym_invitations_select ON public.gym_invitations

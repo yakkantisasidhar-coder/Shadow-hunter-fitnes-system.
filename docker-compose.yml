@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shadow-hunter-fitness
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - JWT_SECRET=shadow_hunter_prod_jwt_secret_token_2026_xyz
+      - FRONTEND_URL=http://localhost:5000
+    volumes:
+      - shadow_data:/app/server/data
+
+volumes:
+  shadow_data:
+    driver: local

@@ -53,7 +53,7 @@ export const adminRepository = {
       const clauses: string[] = [];
       if (filters?.search) {
         params.push(`%${filters.search.toLowerCase()}%`);
-        clauses.push(`(LOWER(full_name) LIKE $${params.length} OR LOWER(email) LIKE $${params.length})`);
+        clauses.push(`(LOWER(full_name) LIKE $${params.length} OR LOWER(email) LIKE $${params.length} OR COALESCE(sh_id, '') LIKE $${params.length})`);
       }
       if (filters?.role && filters.role !== 'All') {
         params.push(filters.role);
@@ -134,19 +134,29 @@ export const adminRepository = {
       let where = '';
       if (search) {
         params.push(`%${search.toLowerCase()}%`);
-        where = `WHERE LOWER(p.full_name) LIKE $1 OR LOWER(p.email) LIKE $1`;
+        where = `WHERE LOWER(p.full_name) LIKE $1 OR LOWER(p.email) LIKE $1 OR COALESCE(p.sh_id, '') LIKE $1`;
       }
       const res = await db.query(
-        `SELECT p.user_id, p.full_name, p.email, p.role, p.is_suspended,
+        `SELECT p.user_id, p.sh_id, p.full_name, p.email, p.role, p.is_suspended,
                 COALESCE(json_agg(uga.*) FILTER (WHERE uga.gym_id IS NOT NULL), '[]') AS gym_access
          FROM public.user_profiles p
          LEFT JOIN public.user_gym_access uga ON uga.user_id = p.user_id
          ${where}
-         GROUP BY p.user_id, p.full_name, p.email, p.role, p.is_suspended
+         GROUP BY p.user_id, p.sh_id, p.full_name, p.email, p.role, p.is_suspended
          ORDER BY p.full_name ASC`,
         params
       );
-      return res.rows;
+      return res.rows.map((r: any) => ({
+        id: r.user_id,
+        shId: r.sh_id ?? undefined,
+        fullName: r.full_name,
+        email: r.email,
+        role: r.role,
+        isSuspended: Boolean(r.is_suspended),
+        gymAccess: Array.isArray(r.gym_access)
+          ? Object.fromEntries(r.gym_access.map((ga: any) => [ga.gym_id, ga]))
+          : {}
+      }));
     });
   },
 

@@ -5,6 +5,7 @@ import { triggerWhatsAppAttendanceNotification, triggerWhatsAppClassBookingNotif
 import { getActiveBackend } from '../db/pg.js';
 import {
   gymRepository,
+  authRepository,
   trainerRepository,
   communicationRepository,
   authorizationRepository,
@@ -38,6 +39,244 @@ import {
 } from '../types.js';
 
 export const gymsRouter = Router();
+
+// List My Gym Invitations (Authenticated User)
+gymsRouter.get('/invitations/mine', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const userId = req.user!.id;
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const invitations = await gymRepository.listOwnInvitations({ userId });
+      return res.json({ invitations });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const invitations = (data.gymInvitations || []).filter(i => i.invitedUserId === userId);
+  return res.json({ invitations });
+});
+
+// Respond to Gym Invitation (Accept / Decline)
+gymsRouter.post('/invitations/:invitationId/respond', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const userId = req.user!.id;
+  const invitationId = req.params.invitationId as string;
+  const action = req.body?.action as 'accept' | 'decline';
+
+  if (action !== 'accept' && action !== 'decline') {
+    return res.status(400).json({ error: 'Action must be "accept" or "decline".' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const result = await gymRepository.respondToGymInvitation({ userId }, invitationId, action, req.user!.email);
+      return res.json({ success: true, ...result });
+    } catch (err: any) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryConflictError) return res.status(409).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  if (!data.gymInvitations) data.gymInvitations = [];
+  const inv = data.gymInvitations.find(i => i.id === invitationId && i.invitedUserId === userId);
+  if (!inv) {
+    return res.status(404).json({ error: 'Gym invitation not found.' });
+  }
+  if (inv.status !== 'pending') {
+    return res.status(409).json({ error: `Invitation has already been ${inv.status}.` });
+  }
+  if (new Date(inv.expiresAt).getTime() <= Date.now()) {
+    inv.status = 'expired';
+    dbStore.save();
+    return res.status(409).json({ error: 'This gym invitation has expired.' });
+  }
+
+  const nowIso = new Date().toISOString();
+  inv.status = action === 'accept' ? 'accepted' : 'declined';
+  inv.respondedAt = nowIso;
+
+  if (action === 'accept') {
+    const profile = dbStore.getUserProfile(userId);
+    const existingMember = (data.gymMembers || []).find(m => m.gymId === inv.gymId && m.userId === userId);
+    if (!existingMember) {
+      data.gymMembers.push({
+        id: `gm-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        gymId: inv.gymId,
+        userId,
+        userName: profile?.fullName || 'Member',
+        userEmail: profile?.email || req.user!.email,
+        status: 'active',
+        appliedAt: nowIso,
+        approvedAt: nowIso
+      });
+      const gym = data.gyms.find(g => g.id === inv.gymId);
+      if (gym) gym.memberCount = (gym.memberCount || 0) + 1;
+    } else {
+      existingMember.status = 'active';
+      existingMember.approvedAt = existingMember.approvedAt || nowIso;
+    }
+
+    if (profile) {
+      dbStore.setUserProfile(userId, {
+        ...profile,
+        gymId: profile.gymId || inv.gymId,
+        gymName: profile.gymName || inv.gymName,
+        gymStatus: 'approved',
+        updatedAt: nowIso
+      });
+    }
+  }
+
+  dbStore.addAuditLog({
+    actorId: userId,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: action === 'accept' ? 'GYM_INVITATION_ACCEPTED' : 'GYM_INVITATION_DECLINED',
+    targetType: 'gym',
+    targetId: invitationId,
+    details: `User ${action}ed invitation to gym ${inv.gymId}`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+
+  dbStore.save();
+  return res.json({ success: true, invitationId, status: inv.status, gymId: inv.gymId });
+});
+
+// Lookup Registered User by 10-digit SH ID (Gym Owner / Authorized Staff)
+gymsRouter.get('/:id/users/lookup', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const shId = String(req.query.shId || '').trim();
+  if (!/^\d{10}$/.test(shId)) {
+    return res.status(400).json({ error: 'A valid 10-digit SH ID is required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const found = await authRepository.lookupByShId({ userId: req.user!.id }, shId);
+      if (!found) return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+      return res.json({ user: found });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const user = dbStore.findUserByShId(shId);
+  const profile = user ? dbStore.getUserProfile(user.id) : undefined;
+  if (!user || !profile || profile.isSuspended) {
+    return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+  }
+  return res.json({
+    user: {
+      id: user.id,
+      shId: profile.shId || user.shId,
+      fullName: profile.fullName,
+      email: profile.email,
+      role: profile.role,
+      isVerified: Boolean(user.isVerified)
+    }
+  });
+});
+
+// List Gym Invitations (Gym Owner / Authorized Staff)
+gymsRouter.get('/:id/invitations', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const invitations = await gymRepository.listGymInvitations({ userId: req.user!.id }, gymId);
+      return res.json({ invitations });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const invitations = (data.gymInvitations || []).filter(i => i.gymId === gymId);
+  return res.json({ invitations });
+});
+
+// Send Gym Membership Invitation by 10-digit SH ID
+gymsRouter.post('/:id/invitations', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  const shId = String(req.body?.shId || '').trim();
+  if (!/^\d{10}$/.test(shId)) {
+    return res.status(400).json({ error: 'A valid 10-digit SH ID is required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const targetUser = await authRepository.lookupByShId({ userId: req.user!.id }, shId);
+      if (!targetUser) {
+        return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+      }
+      const invitation = await gymRepository.createGymInvitation({ userId: req.user!.id }, gymId, {
+        invitedUserId: targetUser.id,
+        invitedShId: targetUser.shId,
+        actorEmail: req.user!.email
+      });
+      return res.status(201).json({ invitation });
+    } catch (err: any) {
+      if (err instanceof RepositoryConflictError) return res.status(409).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const gym = data.gyms.find(g => g.id === gymId);
+  if (!gym) return res.status(404).json({ error: 'Gym not found.' });
+
+  const targetUser = dbStore.findUserByShId(shId);
+  const targetProfile = targetUser ? dbStore.getUserProfile(targetUser.id) : undefined;
+  if (!targetUser || !targetProfile || targetProfile.isSuspended) {
+    return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+  }
+
+  const existingMember = (data.gymMembers || []).find(
+    m => m.gymId === gymId && m.userId === targetUser.id && (m.status === 'active' || m.status === 'pending')
+  );
+  if (existingMember) {
+    return res.status(409).json({ error: 'User already has an active or pending membership at this gym.' });
+  }
+
+  if (!data.gymInvitations) data.gymInvitations = [];
+  const existingInvite = data.gymInvitations.find(
+    i => i.gymId === gymId && i.invitedUserId === targetUser.id && i.status === 'pending' && new Date(i.expiresAt).getTime() > Date.now()
+  );
+  if (existingInvite) {
+    return res.status(409).json({ error: 'A pending invitation already exists for this user.' });
+  }
+
+  const inviterProfile = dbStore.getUserProfile(req.user!.id);
+  const invitation = {
+    id: `ginv-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    gymId,
+    gymName: gym.name,
+    invitedUserId: targetUser.id,
+    invitedShId: targetProfile.shId || targetUser.shId || shId,
+    invitedUserName: targetProfile.fullName,
+    invitedUserEmail: targetProfile.email,
+    invitedByUserId: req.user!.id,
+    invitedByName: inviterProfile?.fullName || req.user!.email,
+    status: 'pending' as const,
+    expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+    createdAt: new Date().toISOString()
+  };
+
+  data.gymInvitations.unshift(invitation);
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: 'GYM_INVITATION_SENT',
+    targetType: 'gym',
+    targetId: invitation.id,
+    details: `Invited SH ID ${shId} to gym ${gymId}`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+
+  return res.status(201).json({ invitation });
+});
 
 // List Gyms
 gymsRouter.get('/', async (req, res, next) => {

@@ -1,0 +1,1009 @@
+SHADOW HUNTER FITNESS SYSTEM - LIVE MIGRATION REVIEW
+
+==================================================
+FILE: .\src\db\sql\009_trainer_public_profile.sql
+==================================================
+-- SHADOW HUNTER FITNESS SYSTEM
+-- Migration 009: Trainer Public Profile Schema
+-- Forward-only, additive and idempotent.
+-- Requires migrations 001-008.
+
+BEGIN;
+
+ALTER TABLE public.gym_trainers
+    ADD COLUMN IF NOT EXISTS qualifications JSONB
+        NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS certifications JSONB
+        NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS specializations JSONB
+        NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS associated_gyms JSONB
+        NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS rating_breakdown JSONB
+        NOT NULL DEFAULT '{}'::jsonb,
+    ADD COLUMN IF NOT EXISTS achievements JSONB
+        NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS public_contact JSONB
+        NOT NULL DEFAULT '{"showContact": false}'::jsonb;
+
+COMMENT ON COLUMN public.gym_trainers.public_contact IS
+    'Public contact details. Contact visibility requires explicit trainer consent.';
+
+COMMENT ON COLUMN public.gym_trainers.certifications IS
+    'Trainer certification records. Verification claims require supporting evidence.';
+
+COMMIT;
+
+==================================================
+FILE: .\src\db\sql\010_phase6_security_hardening.sql
+==================================================
+-- server/src/db/sql/010_phase6_security_hardening.sql
+-- SHADOW HUNTER FITNESS SYSTEM
+-- Phase 6: Forward-Only Security Hardening Migration (NOT EXECUTED AUTOMATICALLY)
+-- Addresses: P6-04, P6-05, P6-06, P6-07, P6-08, P6-09, P6-11, P6-15, P6-17
+-- Requires migrations 001..009.
+
+BEGIN;
+
+-- ============================================================
+-- 1. P6-15: SCHEMA MIGRATION TRACKING TABLE
+-- ============================================================
+CREATE TABLE IF NOT EXISTS app.schema_migrations (
+    filename    VARCHAR(255)    PRIMARY KEY,
+    sha256      CHAR(64)        NOT NULL,
+    applied_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    applied_by  VARCHAR(128)    NOT NULL DEFAULT current_user
+);
+
+REVOKE ALL ON TABLE app.schema_migrations FROM PUBLIC;
+GRANT SELECT ON TABLE app.schema_migrations TO shadow_app_user;
+
+-- ============================================================
+-- 2. P6-08: SESSION REVOCATION COLUMNS ON public.users
+-- ============================================================
+ALTER TABLE public.users
+    ADD COLUMN IF NOT EXISTS token_version       INTEGER     NOT NULL DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS sessions_revoked_at TIMESTAMPTZ NULL;
+
+-- ============================================================
+-- 3. P6-08 & P6-09: HARDENED AUTH RESOLVERS (is_suspended + revocation)
+-- ============================================================
+DROP FUNCTION IF EXISTS app.resolve_auth_by_firebase_uid(VARCHAR, VARCHAR);
+CREATE FUNCTION app.resolve_auth_by_firebase_uid(
+    p_firebase_uid   VARCHAR(128),
+    p_verified_email VARCHAR(255) DEFAULT NULL
+)
+RETURNS TABLE (
+    id            VARCHAR(64),
+    email         VARCHAR(255),
+    db_role       VARCHAR(32),
+    profile_role  VARCHAR(32),
+    firebase_uid  VARCHAR(128),
+    is_active     BOOLEAN,
+    is_verified   BOOLEAN,
+    is_suspended  BOOLEAN
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_firebase_uid IS NULL OR pg_catalog.btrim(p_firebase_uid) = '' THEN
+        RAISE EXCEPTION 'Verified Firebase UID is required' USING ERRCODE = 'SH030';
+    END IF;
+
+    RETURN QUERY
+    SELECT u.id, u.email, u.role AS db_role, p.role AS profile_role,
+           u.firebase_uid, u.is_active, u.is_verified,
+           COALESCE(p.is_suspended, FALSE) AS is_suspended
+    FROM public.users u
+    LEFT JOIN public.user_profiles p ON p.user_id = u.id
+    WHERE u.firebase_uid = pg_catalog.btrim(p_firebase_uid)
+    LIMIT 1;
+
+    IF FOUND THEN
+        RETURN;
+    END IF;
+
+    IF p_verified_email IS NOT NULL AND pg_catalog.btrim(p_verified_email) <> '' THEN
+        RETURN QUERY
+        SELECT u.id, u.email, u.role AS db_role, p.role AS profile_role,
+               u.firebase_uid, u.is_active, u.is_verified,
+               COALESCE(p.is_suspended, FALSE) AS is_suspended
+        FROM public.users u
+        LEFT JOIN public.user_profiles p ON p.user_id = u.id
+        WHERE pg_catalog.lower(u.email) = pg_catalog.lower(pg_catalog.btrim(p_verified_email))
+          AND u.firebase_uid IS NULL
+        LIMIT 1;
+    END IF;
+END;
+$$;
+
+ALTER FUNCTION app.resolve_auth_by_firebase_uid(VARCHAR, VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.resolve_auth_by_firebase_uid(VARCHAR, VARCHAR) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.resolve_auth_by_firebase_uid(VARCHAR, VARCHAR) TO shadow_app_user;
+
+DROP FUNCTION IF EXISTS app.resolve_auth_by_jwt_user(VARCHAR);
+CREATE FUNCTION app.resolve_auth_by_jwt_user(
+    p_user_id VARCHAR(64)
+)
+RETURNS TABLE (
+    id                  VARCHAR(64),
+    email               VARCHAR(255),
+    db_role             VARCHAR(32),
+    profile_role        VARCHAR(32),
+    firebase_uid        VARCHAR(128),
+    is_active           BOOLEAN,
+    is_verified         BOOLEAN,
+    is_suspended        BOOLEAN,
+    token_version       INTEGER,
+    sessions_revoked_at TIMESTAMPTZ
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_user_id IS NULL OR pg_catalog.btrim(p_user_id) = '' THEN
+        RAISE EXCEPTION 'Verified JWT user ID is required' USING ERRCODE = 'SH031';
+    END IF;
+
+    RETURN QUERY
+    SELECT u.id, u.email, u.role AS db_role, p.role AS profile_role,
+           u.firebase_uid, u.is_active, u.is_verified,
+           COALESCE(p.is_suspended, FALSE) AS is_suspended,
+           u.token_version,
+           u.sessions_revoked_at
+    FROM public.users u
+    LEFT JOIN public.user_profiles p ON p.user_id = u.id
+    WHERE u.id = pg_catalog.btrim(p_user_id)
+    LIMIT 1;
+END;
+$$;
+
+ALTER FUNCTION app.resolve_auth_by_jwt_user(VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.resolve_auth_by_jwt_user(VARCHAR) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.resolve_auth_by_jwt_user(VARCHAR) TO shadow_app_user;
+
+-- ============================================================
+-- 4. P6-06: PREVENT SELF-ESCALATION ON public.users & user_profiles
+-- ============================================================
+CREATE OR REPLACE FUNCTION app.guard_users_privileged_columns()
+RETURNS TRIGGER
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF app.current_user_id() IS NOT NULL AND NOT app.is_super_admin() THEN
+        IF NEW.role IS DISTINCT FROM OLD.role
+           OR NEW.is_active IS DISTINCT FROM OLD.is_active
+           OR NEW.is_verified IS DISTINCT FROM OLD.is_verified
+           OR NEW.token_version IS DISTINCT FROM OLD.token_version
+           OR NEW.sessions_revoked_at IS DISTINCT FROM OLD.sessions_revoked_at THEN
+            RAISE EXCEPTION 'Forbidden: Only Super Administrators may modify privileged user columns'
+                USING ERRCODE = '42501';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_guard_users_privileged_columns ON public.users;
+CREATE TRIGGER trg_guard_users_privileged_columns
+    BEFORE UPDATE ON public.users
+    FOR EACH ROW
+    EXECUTE FUNCTION app.guard_users_privileged_columns();
+
+CREATE OR REPLACE FUNCTION app.guard_user_profiles_privileged_columns()
+RETURNS TRIGGER
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF app.current_user_id() IS NOT NULL AND NOT app.is_super_admin() THEN
+        IF NEW.role IS DISTINCT FROM OLD.role
+           OR NEW.is_suspended IS DISTINCT FROM OLD.is_suspended
+           OR NEW.subscription_tier IS DISTINCT FROM OLD.subscription_tier THEN
+            RAISE EXCEPTION 'Forbidden: Only Super Administrators may modify privileged profile columns'
+                USING ERRCODE = '42501';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_guard_user_profiles_privileged_columns ON public.user_profiles;
+CREATE TRIGGER trg_guard_user_profiles_privileged_columns
+    BEFORE UPDATE ON public.user_profiles
+    FOR EACH ROW
+    EXECUTE FUNCTION app.guard_user_profiles_privileged_columns();
+
+-- ============================================================
+-- 5. P6-07: AUDIT LOG INSERT ANTI-SPOOFING POLICY
+-- ============================================================
+DROP POLICY IF EXISTS policy_audit_logs_insert ON public.audit_logs;
+DROP POLICY IF EXISTS policy_audit_logs_insert_hardened ON public.audit_logs;
+CREATE POLICY policy_audit_logs_insert_hardened ON public.audit_logs
+    FOR INSERT WITH CHECK (
+        app.is_super_admin()
+        OR (
+            app.current_user_id() IS NOT NULL
+            AND actor_id = app.current_user_id()
+            AND (gym_id IS NULL OR gym_id = app.current_gym_id())
+        )
+    );
+
+-- ============================================================
+-- 6. P6-04: HARDEN app.book_group_class() AUTHORIZATION
+-- ============================================================
+CREATE OR REPLACE FUNCTION app.book_group_class(
+    p_gym_id        VARCHAR(64),
+    p_class_id      VARCHAR(64),
+    p_user_id       VARCHAR(64),
+    p_member_id     VARCHAR(64),
+    p_guest_name    VARCHAR(255),
+    p_guest_phone   VARCHAR(32),
+    p_guest_email   VARCHAR(255),
+    p_booking_type  VARCHAR(32)
+)
+RETURNS JSONB
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_caller_id     VARCHAR(64);
+    v_is_staff      BOOLEAN;
+    v_class         RECORD;
+    v_enrollment_id VARCHAR(64);
+    v_new_count     INTEGER;
+BEGIN
+    v_caller_id := app.current_user_id();
+    IF v_caller_id IS NULL THEN
+        RAISE EXCEPTION 'Authentication required to book group class' USING ERRCODE = 'SH010';
+    END IF;
+
+    v_is_staff := app.is_super_admin()
+        OR app.has_gym_role(p_gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'trainer', 'receptionist']::text[]);
+
+    IF p_booking_type = 'registered' THEN
+        IF p_user_id IS NULL THEN
+            RAISE EXCEPTION 'User ID is required for registered booking' USING ERRCODE = 'SH011';
+        END IF;
+        IF NOT v_is_staff AND p_user_id <> v_caller_id THEN
+            RAISE EXCEPTION 'Forbidden: Cannot book a class on behalf of another user' USING ERRCODE = '42501';
+        END IF;
+    ELSIF p_booking_type = 'guest' THEN
+        IF NOT v_is_staff THEN
+            RAISE EXCEPTION 'Forbidden: Only authorized gym staff may book guest enrollments' USING ERRCODE = '42501';
+        END IF;
+    ELSE
+        RAISE EXCEPTION 'Invalid booking type' USING ERRCODE = 'SH012';
+    END IF;
+
+    SELECT id, gym_id, capacity, booked_count, is_active
+    INTO v_class
+    FROM public.gym_group_classes
+    WHERE id = p_class_id AND gym_id = p_gym_id
+    FOR UPDATE;
+
+    IF NOT FOUND OR NOT v_class.is_active THEN
+        RAISE EXCEPTION 'Group class not found or inactive' USING ERRCODE = 'SH004';
+    END IF;
+
+    IF v_class.booked_count >= v_class.capacity THEN
+        RAISE EXCEPTION 'Group class capacity is full' USING ERRCODE = 'SH001';
+    END IF;
+
+    IF p_booking_type = 'registered' AND p_user_id IS NOT NULL THEN
+        IF EXISTS (
+            SELECT 1 FROM public.class_enrollments
+            WHERE class_id = p_class_id AND user_id = p_user_id AND status = 'confirmed'
+        ) THEN
+            RAISE EXCEPTION 'User is already enrolled in this class' USING ERRCODE = 'SH002';
+        END IF;
+    ELSIF p_booking_type = 'guest' AND p_guest_phone IS NOT NULL THEN
+        IF EXISTS (
+            SELECT 1 FROM public.class_enrollments
+            WHERE class_id = p_class_id AND guest_phone = p_guest_phone AND status = 'confirmed'
+        ) THEN
+            RAISE EXCEPTION 'Guest is already enrolled in this class' USING ERRCODE = 'SH003';
+        END IF;
+    END IF;
+
+    v_enrollment_id := 'enr-' || pg_catalog.substr(pg_catalog.md5(pg_catalog.random()::text || pg_catalog.clock_timestamp()::text), 1, 16);
+
+    INSERT INTO public.class_enrollments (
+        id, gym_id, class_id, user_id, member_id,
+        guest_name, guest_phone, guest_email, booking_type, status
+    ) VALUES (
+        v_enrollment_id, p_gym_id, p_class_id, p_user_id, p_member_id,
+        p_guest_name, p_guest_phone, p_guest_email, p_booking_type, 'confirmed'
+    );
+
+    UPDATE public.gym_group_classes
+    SET booked_count = booked_count + 1
+    WHERE id = p_class_id AND gym_id = p_gym_id
+    RETURNING booked_count INTO v_new_count;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'success', TRUE,
+        'enrollmentId', v_enrollment_id,
+        'newBookedCount', v_new_count
+    );
+END;
+$$;
+
+ALTER FUNCTION app.book_group_class(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.book_group_class(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.book_group_class(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO shadow_app_user;
+
+-- ============================================================
+-- 7. P6-05: HARDEN app.claim_trainer_profile() OWNERSHIP CHECK
+-- ============================================================
+CREATE OR REPLACE FUNCTION app.claim_trainer_profile(
+    p_profile_id VARCHAR(64)
+)
+RETURNS JSONB
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_user_id      VARCHAR(64);
+    v_user_email   VARCHAR(255);
+    v_is_verified  BOOLEAN;
+    v_trainer      RECORD;
+    v_is_gym_admin BOOLEAN;
+BEGIN
+    v_user_id := app.current_user_id();
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'Authentication required to claim trainer profile' USING ERRCODE = 'SH010';
+    END IF;
+
+    SELECT email, is_verified
+    INTO v_user_email, v_is_verified
+    FROM public.users
+    WHERE id = v_user_id AND is_active = TRUE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Authenticated user not found or inactive' USING ERRCODE = 'SH010';
+    END IF;
+
+    SELECT id, gym_id, user_id, email, name
+    INTO v_trainer
+    FROM public.gym_trainers
+    WHERE id = p_profile_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Trainer profile not found' USING ERRCODE = 'SH004';
+    END IF;
+
+    IF v_trainer.user_id IS NOT NULL AND v_trainer.user_id <> v_user_id THEN
+        RAISE EXCEPTION 'Trainer profile is already claimed by another user' USING ERRCODE = 'SH014';
+    END IF;
+
+    v_is_gym_admin := app.is_super_admin()
+        OR app.has_gym_role(v_trainer.gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[]);
+
+    IF NOT v_is_gym_admin THEN
+        IF v_trainer.email IS NULL
+           OR NOT COALESCE(v_is_verified, FALSE)
+           OR pg_catalog.lower(pg_catalog.btrim(v_trainer.email)) <> pg_catalog.lower(pg_catalog.btrim(v_user_email)) THEN
+            RAISE EXCEPTION 'Forbidden: Verified email match or gym administrator approval required to claim trainer profile'
+                USING ERRCODE = '42501';
+        END IF;
+    END IF;
+
+    UPDATE public.gym_trainers
+    SET user_id = v_user_id, updated_at = NOW()
+    WHERE id = p_profile_id;
+
+    RETURN pg_catalog.jsonb_build_object(
+        'success', TRUE,
+        'trainerId', v_trainer.id,
+        'gymId', v_trainer.gym_id,
+        'userId', v_user_id
+    );
+END;
+$$;
+
+ALTER FUNCTION app.claim_trainer_profile(VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.claim_trainer_profile(VARCHAR) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.claim_trainer_profile(VARCHAR) TO shadow_app_user;
+
+-- ============================================================
+-- 8. P6-11: ROLE-SCOPED TENANT RLS POLICIES (USING + WITH CHECK)
+-- ============================================================
+DROP POLICY IF EXISTS policy_team_members_iso ON public.team_members;
+CREATE POLICY policy_team_members_select ON public.team_members
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_team_members_write ON public.team_members
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])));
+
+DROP POLICY IF EXISTS policy_team_invites_iso ON public.team_invites;
+CREATE POLICY policy_team_invites_select ON public.team_invites
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_team_invites_write ON public.team_invites
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])));
+
+DROP POLICY IF EXISTS policy_gym_entitlements_iso ON public.gym_entitlements;
+CREATE POLICY policy_gym_entitlements_select ON public.gym_entitlements
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_gym_entitlements_write ON public.gym_entitlements
+    FOR ALL
+    USING (app.is_super_admin())
+    WITH CHECK (app.is_super_admin());
+
+DROP POLICY IF EXISTS policy_gym_invoices_iso ON public.gym_invoices;
+CREATE POLICY policy_gym_invoices_select ON public.gym_invoices
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_gym_invoices_write ON public.gym_invoices
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'receptionist']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'receptionist']::text[])));
+
+DROP POLICY IF EXISTS policy_gym_payments_iso ON public.gym_payments;
+CREATE POLICY policy_gym_payments_select ON public.gym_payments
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_gym_payments_write ON public.gym_payments
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'receptionist']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'receptionist']::text[])));
+
+DROP POLICY IF EXISTS policy_gym_trainers_write ON public.gym_trainers;
+DROP POLICY IF EXISTS policy_gym_trainers_write_hardened ON public.gym_trainers;
+CREATE POLICY policy_gym_trainers_write_hardened ON public.gym_trainers
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])));
+
+DROP POLICY IF EXISTS policy_gym_brandings_iso ON public.gym_brandings;
+CREATE POLICY policy_gym_brandings_select ON public.gym_brandings
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_gym_brandings_write ON public.gym_brandings
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])));
+
+DROP POLICY IF EXISTS policy_gym_gallery_iso ON public.gym_gallery_items;
+CREATE POLICY policy_gym_gallery_select ON public.gym_gallery_items
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_gym_gallery_write ON public.gym_gallery_items
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager']::text[])));
+
+DROP POLICY IF EXISTS policy_pt_packages_iso ON public.pt_packages;
+CREATE POLICY policy_pt_packages_select ON public.pt_packages
+    FOR SELECT USING (gym_id = app.current_gym_id() OR app.is_super_admin());
+CREATE POLICY policy_pt_packages_write ON public.pt_packages
+    FOR ALL
+    USING (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'trainer']::text[])))
+    WITH CHECK (app.is_super_admin() OR (gym_id = app.current_gym_id() AND app.has_gym_role(gym_id, VARIADIC ARRAY['gym_owner', 'manager', 'trainer']::text[])));
+
+-- ============================================================
+-- 9. P6-17: SANITIZED PUBLIC TRAINER PROFILE VIEW
+-- ============================================================
+CREATE OR REPLACE VIEW public.trainer_public_profiles AS
+SELECT
+    t.id,
+    t.gym_id,
+    t.name,
+    t.specialty,
+    t.experience_years,
+    t.bio,
+    t.profile_photo_url,
+    t.verification_status,
+    t.average_rating,
+    t.review_count,
+    t.district_rank,
+    t.state_rank,
+    t.national_rank,
+    t.qualifications,
+    t.certifications,
+    t.specializations,
+    t.associated_gyms,
+    t.rating_breakdown,
+    t.achievements,
+    t.approved_reviews,
+    CASE
+        WHEN COALESCE((t.public_contact ->> 'showContact')::boolean, FALSE) = TRUE
+            THEN t.public_contact
+        ELSE '{"showContact": false}'::jsonb
+    END AS public_contact
+FROM public.gym_trainers t
+WHERE t.is_active = TRUE;
+
+GRANT SELECT ON TABLE public.trainer_public_profiles TO shadow_app_user;
+
+COMMIT;
+
+==================================================
+FILE: .\src\db\sql\011_whatsapp_webhook_tenant_isolation.sql
+==================================================
+BEGIN;
+
+-- 1. Prevent multiple gyms from claiming the same active Meta phone ID.
+CREATE UNIQUE INDEX IF NOT EXISTS
+    uq_whatsapp_integrations_connected_phone_id
+ON public.whatsapp_integrations (phone_number_id)
+WHERE status = 'connected'
+  AND phone_number_id IS NOT NULL
+  AND BTRIM(phone_number_id) <> '';
+
+-- 2. Resolve a Meta phone ID to its registered gym only.
+-- This function returns the gym ID, never credentials or tokens.
+CREATE OR REPLACE FUNCTION app.resolve_whatsapp_webhook_gym(
+    p_phone_number_id TEXT
+)
+RETURNS TEXT
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+AS $$
+    SELECT wi.gym_id::TEXT
+    FROM public.whatsapp_integrations AS wi
+    WHERE p_phone_number_id IS NOT NULL
+      AND BTRIM(p_phone_number_id) <> ''
+      AND wi.phone_number_id = BTRIM(p_phone_number_id)
+      AND wi.status = 'connected'
+    LIMIT 1;
+$$;
+
+-- 3. Restrict function ownership and execution.
+ALTER FUNCTION app.resolve_whatsapp_webhook_gym(TEXT)
+OWNER TO postgres;
+
+REVOKE ALL ON FUNCTION
+    app.resolve_whatsapp_webhook_gym(TEXT)
+FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION
+    app.resolve_whatsapp_webhook_gym(TEXT)
+TO shadow_app_user;
+
+COMMIT;
+
+==================================================
+FILE: .\src\db\sql\012_trainer_select_rls.sql
+==================================================
+-- server/src/db/sql/012_trainer_select_rls.sql
+-- SHADOW HUNTER FITNESS SYSTEM
+-- TDE-03: Tighten public.gym_trainers SELECT RLS after public reads migrate to public.trainer_public_profiles.
+-- Forward-only, idempotent. Requires migrations 001..010 (specifically public.trainer_public_profiles from 010).
+-- DO NOT EXECUTE AUTOMATICALLY.
+
+BEGIN;
+
+-- 1. Ensure sanitized public view is owned by postgres and readable only by shadow_app_user
+ALTER VIEW public.trainer_public_profiles OWNER TO postgres;
+REVOKE ALL ON TABLE public.trainer_public_profiles FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON TABLE public.trainer_public_profiles TO shadow_app_user;
+
+-- 2. Restrict raw public.gym_trainers SELECT to the active gym context, the owning trainer, or Super Admin
+DROP POLICY IF EXISTS policy_gym_trainers_select ON public.gym_trainers;
+DROP POLICY IF EXISTS policy_gym_trainers_select_hardened ON public.gym_trainers;
+CREATE POLICY policy_gym_trainers_select_hardened ON public.gym_trainers
+    FOR SELECT USING (
+        gym_id = app.current_gym_id()
+        OR user_id = app.current_user_id()
+        OR app.is_super_admin()
+    );
+
+COMMIT;
+
+==================================================
+FILE: .\src\db\sql\013_auth_lifecycle_functions.sql
+==================================================
+-- server/src/db/sql/013_auth_lifecycle_functions.sql
+-- SHADOW HUNTER FITNESS SYSTEM
+-- Essential Commercial Launch: Narrowly Scoped SECURITY DEFINER Authentication & Tier Activation Helpers
+-- Forward-only, idempotent. Requires migrations 001..010.
+-- DO NOT EXECUTE AUTOMATICALLY.
+
+BEGIN;
+
+-- ============================================================
+-- 1. EMAIL/PASSWORD LOGIN LOOKUP (PRE-AUTH)
+-- ============================================================
+DROP FUNCTION IF EXISTS app.auth_login_lookup(VARCHAR);
+CREATE FUNCTION app.auth_login_lookup(
+    p_email VARCHAR(255)
+)
+RETURNS TABLE (
+    id                  VARCHAR(64),
+    email               VARCHAR(255),
+    password_hash       TEXT,
+    db_role             VARCHAR(32),
+    profile_role        VARCHAR(32),
+    full_name           VARCHAR(255),
+    subscription_tier   VARCHAR(32),
+    is_active           BOOLEAN,
+    is_verified         BOOLEAN,
+    is_suspended        BOOLEAN,
+    token_version       INTEGER
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_email IS NULL OR pg_catalog.btrim(p_email) = '' THEN
+        RAISE EXCEPTION 'Email is required for login lookup' USING ERRCODE = 'SH030';
+    END IF;
+
+    RETURN QUERY
+    SELECT u.id,
+           u.email,
+           u.password_hash,
+           u.role AS db_role,
+           p.role AS profile_role,
+           p.full_name,
+           COALESCE(p.subscription_tier, 'free')::VARCHAR(32) AS subscription_tier,
+           u.is_active,
+           u.is_verified,
+           COALESCE(p.is_suspended, FALSE) AS is_suspended,
+           COALESCE(u.token_version, 1) AS token_version
+    FROM public.users u
+    LEFT JOIN public.user_profiles p ON p.user_id = u.id
+    WHERE pg_catalog.lower(u.email) = pg_catalog.lower(pg_catalog.btrim(p_email))
+    LIMIT 1;
+END;
+$$;
+
+ALTER FUNCTION app.auth_login_lookup(VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.auth_login_lookup(VARCHAR) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION app.auth_login_lookup(VARCHAR) TO shadow_app_user;
+
+-- ============================================================
+-- 2. INDIVIDUAL REGISTRATION (HARDCODES 'user' / 'individual')
+-- ============================================================
+DROP FUNCTION IF EXISTS app.auth_register_individual(VARCHAR, VARCHAR, TEXT, VARCHAR, VARCHAR, VARCHAR, BOOLEAN);
+CREATE FUNCTION app.auth_register_individual(
+    p_id                 VARCHAR(64),
+    p_email              VARCHAR(255),
+    p_password_hash      TEXT,
+    p_full_name          VARCHAR(255),
+    p_verification_token VARCHAR(255) DEFAULT NULL,
+    p_firebase_uid       VARCHAR(128) DEFAULT NULL,
+    p_is_verified        BOOLEAN DEFAULT FALSE
+)
+RETURNS TABLE (
+    id                VARCHAR(64),
+    email             VARCHAR(255),
+    full_name         VARCHAR(255),
+    role              VARCHAR(32),
+    subscription_tier VARCHAR(32),
+    is_verified       BOOLEAN,
+    created_at        TIMESTAMPTZ
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_email      VARCHAR(255);
+    v_profile_id VARCHAR(64);
+    v_now        TIMESTAMPTZ := pg_catalog.clock_timestamp();
+BEGIN
+    IF p_id IS NULL OR pg_catalog.btrim(p_id) = '' THEN
+        RAISE EXCEPTION 'User ID is required' USING ERRCODE = 'SH030';
+    END IF;
+    IF p_email IS NULL OR pg_catalog.btrim(p_email) = '' THEN
+        RAISE EXCEPTION 'Email is required' USING ERRCODE = 'SH030';
+    END IF;
+    IF p_password_hash IS NULL OR pg_catalog.btrim(p_password_hash) = '' THEN
+        RAISE EXCEPTION 'Password hash is required' USING ERRCODE = 'SH030';
+    END IF;
+
+    v_email := pg_catalog.lower(pg_catalog.btrim(p_email));
+    v_profile_id := 'prof-' || pg_catalog.btrim(p_id);
+
+    -- Hardcode non-privileged roles ('user' / 'individual') regardless of caller
+    INSERT INTO public.users (
+        id, email, password_hash, role, is_verified, verification_token, firebase_uid, is_active, token_version, created_at, updated_at
+    ) VALUES (
+        pg_catalog.btrim(p_id),
+        v_email,
+        p_password_hash,
+        'user',
+        COALESCE(p_is_verified, FALSE),
+        p_verification_token,
+        NULLIF(pg_catalog.btrim(COALESCE(p_firebase_uid, '')), ''),
+        TRUE,
+        1,
+        v_now,
+        v_now
+    );
+
+    INSERT INTO public.user_profiles (
+        id, user_id, email, full_name, role, subscription_tier, created_at, updated_at
+    ) VALUES (
+        v_profile_id,
+        pg_catalog.btrim(p_id),
+        v_email,
+        COALESCE(NULLIF(pg_catalog.btrim(p_full_name), ''), 'Fitness User'),
+        'individual',
+        'free',
+        v_now,
+        v_now
+    );
+
+    RETURN QUERY
+    SELECT pg_catalog.btrim(p_id)::VARCHAR(64),
+           v_email::VARCHAR(255),
+           COALESCE(NULLIF(pg_catalog.btrim(p_full_name), ''), 'Fitness User')::VARCHAR(255),
+           'individual'::VARCHAR(32),
+           'free'::VARCHAR(32),
+           COALESCE(p_is_verified, FALSE),
+           v_now;
+END;
+$$;
+
+ALTER FUNCTION app.auth_register_individual(VARCHAR, VARCHAR, TEXT, VARCHAR, VARCHAR, VARCHAR, BOOLEAN) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.auth_register_individual(VARCHAR, VARCHAR, TEXT, VARCHAR, VARCHAR, VARCHAR, BOOLEAN) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION app.auth_register_individual(VARCHAR, VARCHAR, TEXT, VARCHAR, VARCHAR, VARCHAR, BOOLEAN) TO shadow_app_user;
+
+-- ============================================================
+-- 3. VERIFIED FIREBASE ACCOUNT LINKING (ANTI-HIJACKING)
+-- ============================================================
+DROP FUNCTION IF EXISTS app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR);
+CREATE FUNCTION app.auth_link_firebase_uid(
+    p_user_id        VARCHAR(64),
+    p_firebase_uid   VARCHAR(128),
+    p_verified_email VARCHAR(255)
+)
+RETURNS TABLE (
+    id          VARCHAR(64),
+    firebase_uid VARCHAR(128),
+    is_verified BOOLEAN
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_user     RECORD;
+    v_prev_uid TEXT;
+BEGIN
+    IF p_user_id IS NULL OR pg_catalog.btrim(p_user_id) = ''
+       OR p_firebase_uid IS NULL OR pg_catalog.btrim(p_firebase_uid) = ''
+       OR p_verified_email IS NULL OR pg_catalog.btrim(p_verified_email) = '' THEN
+        RAISE EXCEPTION 'Verified user ID, Firebase UID, and verified email are required' USING ERRCODE = 'SH030';
+    END IF;
+
+    SELECT u.id, u.email, u.firebase_uid, u.is_active
+    INTO v_user
+    FROM public.users u
+    WHERE u.id = pg_catalog.btrim(p_user_id)
+    FOR UPDATE;
+
+    IF NOT FOUND OR NOT v_user.is_active THEN
+        RAISE EXCEPTION 'Target user account not found or inactive' USING ERRCODE = 'SH004';
+    END IF;
+
+    IF pg_catalog.lower(pg_catalog.btrim(v_user.email)) <> pg_catalog.lower(pg_catalog.btrim(p_verified_email)) THEN
+        RAISE EXCEPTION 'Verified Firebase email does not match target account' USING ERRCODE = '42501';
+    END IF;
+
+    IF v_user.firebase_uid IS NOT NULL AND v_user.firebase_uid <> pg_catalog.btrim(p_firebase_uid) THEN
+        RAISE EXCEPTION 'This account is already linked to another Firebase identity' USING ERRCODE = '23505';
+    END IF;
+
+    v_prev_uid := pg_catalog.current_setting('app.current_user_id', TRUE);
+    PERFORM pg_catalog.set_config('app.current_user_id', '', TRUE);
+    BEGIN
+        UPDATE public.users
+        SET firebase_uid = pg_catalog.btrim(p_firebase_uid),
+            is_verified  = TRUE,
+            updated_at   = pg_catalog.clock_timestamp()
+        WHERE public.users.id = v_user.id;
+    EXCEPTION WHEN OTHERS THEN
+        PERFORM pg_catalog.set_config('app.current_user_id', COALESCE(v_prev_uid, ''), TRUE);
+        RAISE;
+    END;
+    PERFORM pg_catalog.set_config('app.current_user_id', COALESCE(v_prev_uid, ''), TRUE);
+
+    RETURN QUERY
+    SELECT v_user.id::VARCHAR(64),
+           pg_catalog.btrim(p_firebase_uid)::VARCHAR(128),
+           TRUE;
+END;
+$$;
+
+ALTER FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION app.auth_link_firebase_uid(VARCHAR, VARCHAR, VARCHAR) TO shadow_app_user;
+
+-- ============================================================
+-- 4. OWN-SESSION REVOCATION (BOUND TO app.current_user_id())
+-- ============================================================
+DROP FUNCTION IF EXISTS app.auth_revoke_own_sessions();
+CREATE FUNCTION app.auth_revoke_own_sessions()
+RETURNS TABLE (
+    user_id             VARCHAR(64),
+    token_version       INTEGER,
+    sessions_revoked_at TIMESTAMPTZ
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_user_id VARCHAR(64);
+    v_now     TIMESTAMPTZ := pg_catalog.clock_timestamp();
+    v_ver     INTEGER;
+BEGIN
+    v_user_id := app.current_user_id();
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'Authentication required to revoke sessions' USING ERRCODE = 'SH010';
+    END IF;
+
+    -- Temporarily clear app.current_user_id so Migration 010 trg_guard_users_privileged_columns
+    -- allows this narrowly scoped SECURITY DEFINER function to increment token_version.
+    PERFORM pg_catalog.set_config('app.current_user_id', '', TRUE);
+    BEGIN
+        UPDATE public.users u
+        SET token_version       = COALESCE(u.token_version, 1) + 1,
+            sessions_revoked_at = v_now,
+            updated_at          = v_now
+        WHERE u.id = v_user_id
+          AND u.is_active = TRUE
+        RETURNING u.token_version INTO v_ver;
+    EXCEPTION WHEN OTHERS THEN
+        PERFORM pg_catalog.set_config('app.current_user_id', v_user_id, TRUE);
+        RAISE;
+    END;
+    PERFORM pg_catalog.set_config('app.current_user_id', v_user_id, TRUE);
+
+    IF v_ver IS NULL THEN
+        RAISE EXCEPTION 'Authenticated user not found or inactive' USING ERRCODE = 'SH004';
+    END IF;
+
+    RETURN QUERY SELECT v_user_id, v_ver, v_now;
+END;
+$$;
+
+ALTER FUNCTION app.auth_revoke_own_sessions() OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.auth_revoke_own_sessions() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION app.auth_revoke_own_sessions() TO shadow_app_user;
+
+-- ============================================================
+-- 5. OWN-PASSWORD CHANGE (BOUND TO app.current_user_id())
+-- ============================================================
+DROP FUNCTION IF EXISTS app.auth_change_own_password(TEXT);
+CREATE FUNCTION app.auth_change_own_password(
+    p_new_password_hash TEXT
+)
+RETURNS TABLE (
+    user_id             VARCHAR(64),
+    token_version       INTEGER,
+    sessions_revoked_at TIMESTAMPTZ
+)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_user_id VARCHAR(64);
+    v_now     TIMESTAMPTZ := pg_catalog.clock_timestamp();
+    v_ver     INTEGER;
+BEGIN
+    v_user_id := app.current_user_id();
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'Authentication required to change password' USING ERRCODE = 'SH010';
+    END IF;
+    IF p_new_password_hash IS NULL OR pg_catalog.btrim(p_new_password_hash) = '' THEN
+        RAISE EXCEPTION 'New password hash is required' USING ERRCODE = 'SH030';
+    END IF;
+
+    PERFORM pg_catalog.set_config('app.current_user_id', '', TRUE);
+    BEGIN
+        UPDATE public.users u
+        SET password_hash       = p_new_password_hash,
+            token_version       = COALESCE(u.token_version, 1) + 1,
+            sessions_revoked_at = v_now,
+            updated_at          = v_now
+        WHERE u.id = v_user_id
+          AND u.is_active = TRUE
+        RETURNING u.token_version INTO v_ver;
+    EXCEPTION WHEN OTHERS THEN
+        PERFORM pg_catalog.set_config('app.current_user_id', v_user_id, TRUE);
+        RAISE;
+    END;
+    PERFORM pg_catalog.set_config('app.current_user_id', v_user_id, TRUE);
+
+    IF v_ver IS NULL THEN
+        RAISE EXCEPTION 'Authenticated user not found or inactive' USING ERRCODE = 'SH004';
+    END IF;
+
+    RETURN QUERY SELECT v_user_id, v_ver, v_now;
+END;
+$$;
+
+ALTER FUNCTION app.auth_change_own_password(TEXT) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.auth_change_own_password(TEXT) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION app.auth_change_own_password(TEXT) TO shadow_app_user;
+
+-- ============================================================
+-- 6. VERIFIED PAYMENT SUBSCRIPTION TIER ACTIVATION HELPER
+-- ============================================================
+DROP FUNCTION IF EXISTS app.billing_activate_own_subscription_tier(VARCHAR, VARCHAR);
+CREATE FUNCTION app.billing_activate_own_subscription_tier(
+    p_payment_id VARCHAR(64),
+    p_new_tier   VARCHAR(32)
+)
+RETURNS VARCHAR(32)
+SECURITY DEFINER
+SET search_path = pg_catalog, app, public, pg_temp
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_user_id       VARCHAR(64);
+    v_plan_name     TEXT;
+    v_plan_id       TEXT;
+    v_billing_cycle TEXT;
+    v_resolved_tier VARCHAR(32);
+BEGIN
+    v_user_id := app.current_user_id();
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'Authentication required to activate subscription tier' USING ERRCODE = 'SH010';
+    END IF;
+
+    IF p_new_tier NOT IN ('monthly', 'quarterly', 'annual', 'gym_collab') THEN
+        RAISE EXCEPTION 'Invalid subscription tier' USING ERRCODE = 'SH030';
+    END IF;
+
+    SELECT pg_catalog.lower(pg_catalog.btrim(pay.plan_name)),
+           pg_catalog.lower(COALESCE(sp.id, '')),
+           pg_catalog.lower(COALESCE(sp.billing_cycle, ''))
+    INTO v_plan_name, v_plan_id, v_billing_cycle
+    FROM public.payments pay
+    LEFT JOIN public.subscription_plans sp
+           ON pg_catalog.lower(pg_catalog.btrim(sp.name)) = pg_catalog.lower(pg_catalog.btrim(pay.plan_name))
+          AND sp.is_active = TRUE
+    WHERE pay.id = p_payment_id
+      AND pay.user_id = v_user_id
+      AND pay.status = 'success'
+    LIMIT 1;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Verified successful payment required for subscription tier activation' USING ERRCODE = '42501';
+    END IF;
+
+    IF v_plan_id LIKE '%collab%' OR v_plan_id LIKE '%gym%' OR v_plan_name LIKE '%collab%' OR v_plan_name LIKE '%partnership%' THEN
+        v_resolved_tier := 'gym_collab';
+    ELSIF v_plan_id LIKE '%annual%' OR v_billing_cycle = 'annual' OR v_plan_name LIKE '%annual%' THEN
+        v_resolved_tier := 'annual';
+    ELSIF v_plan_id LIKE '%quarterly%' OR v_billing_cycle = 'quarterly' OR v_plan_name LIKE '%quarterly%' THEN
+        v_resolved_tier := 'quarterly';
+    ELSIF v_plan_id LIKE '%monthly%' OR v_billing_cycle = 'monthly' OR v_plan_name LIKE '%monthly%' THEN
+        v_resolved_tier := 'monthly';
+    ELSE
+        v_resolved_tier := NULL;
+    END IF;
+
+    IF v_resolved_tier IS NULL OR v_resolved_tier <> p_new_tier THEN
+        RAISE EXCEPTION 'Payment plan does not match requested subscription tier' USING ERRCODE = '42501';
+    END IF;
+
+    PERFORM pg_catalog.set_config('app.current_user_id', '', TRUE);
+    BEGIN
+        UPDATE public.user_profiles up
+        SET subscription_tier = p_new_tier,
+            updated_at        = pg_catalog.clock_timestamp()
+        WHERE up.user_id = v_user_id;
+    EXCEPTION WHEN OTHERS THEN
+        PERFORM pg_catalog.set_config('app.current_user_id', v_user_id, TRUE);
+        RAISE;
+    END;
+    PERFORM pg_catalog.set_config('app.current_user_id', v_user_id, TRUE);
+
+    RETURN p_new_tier;
+END;
+$$;
+
+ALTER FUNCTION app.billing_activate_own_subscription_tier(VARCHAR, VARCHAR) OWNER TO postgres;
+REVOKE ALL ON FUNCTION app.billing_activate_own_subscription_tier(VARCHAR, VARCHAR) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION app.billing_activate_own_subscription_tier(VARCHAR, VARCHAR) TO shadow_app_user;
+
+COMMIT;

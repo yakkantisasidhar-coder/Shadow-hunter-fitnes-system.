@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: shadow-hunter-fitness
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DB_BACKEND
+        sync: false
+      - key: RUNTIME_DATABASE_URL
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: WHATSAPP_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: META_WA_VERIFY_TOKEN
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-lite-latest
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: META_WA_APP_SECRET
+        sync: false
+    disk:
+      name: shadow-hunter-data
+      mountPath: /app/server/data
+      sizeGB: 10

@@ -196,11 +196,12 @@ adminRouter.get('/gym-access/users', async (req: AuthenticatedRequest, res: Resp
   let profiles = Object.values(dbStore.getData().userProfiles);
 
   if (search) {
-    const s = (search as string).toLowerCase();
+    const s = (search as string).toLowerCase().trim();
     profiles = profiles.filter(p =>
       p.fullName.toLowerCase().includes(s) ||
       p.email.toLowerCase().includes(s) ||
-      p.id.toLowerCase().includes(s)
+      p.id.toLowerCase().includes(s) ||
+      (p.shId || '').includes(s)
     );
   }
 
@@ -209,6 +210,7 @@ adminRouter.get('/gym-access/users', async (req: AuthenticatedRequest, res: Resp
   res.json({
     users: profiles.map(p => ({
       id: p.id,
+      shId: p.shId,
       email: p.email,
       fullName: p.fullName,
       role: p.role,

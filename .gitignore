@@ -5,3 +5,7 @@ dist
 *.log
 server/data/backups/
 qa-test-results-*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
+*.key

@@ -25,6 +25,7 @@ export interface UpdateUserProfileInput {
 function mapProfileRow(row: any): UserProfile {
   return {
     id: row.user_id || row.id,
+    shId: row.sh_id ?? undefined,
     email: row.email || '',
     fullName: row.full_name,
     role: (row.role || 'individual') as UserRole,
@@ -76,7 +77,7 @@ export const userProfileRepository = {
 
     return withDbContext(ctx, async (db) => {
       const res = await db.query(
-        `SELECT id, user_id, email, full_name, role, sub_roles, subscription_tier,
+        `SELECT id, user_id, sh_id, email, full_name, role, sub_roles, subscription_tier,
                 custom_avatar_url, public_profile_enabled, public_display_name, public_bio,
                 privacy_settings, district_rank, state_rank, national_rank, created_at, updated_at
          FROM public.user_profiles

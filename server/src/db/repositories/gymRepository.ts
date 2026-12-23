@@ -9,6 +9,7 @@ import {
   PaginationParams,
   RepositoryNotFoundError,
   RepositoryAuthorizationError,
+  RepositoryConflictError,
   toIsoString
 } from './repoUtils.js';
 
@@ -622,6 +623,180 @@ export const gymRepository = {
         );
 
         return updateRes.rows[0];
+      });
+    } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async listGymInvitations(ctx: VerifiedDbContext, gymId: string) {
+    const { userId } = assertGymContext(ctx, gymId);
+    return withDbContext({ userId, gymId }, async (db) => {
+      const res = await db.query(
+        `SELECT gi.id, gi.gym_id, g.name AS gym_name, gi.invited_user_id, gi.invited_sh_id,
+                up.full_name AS invited_user_name, up.email AS invited_user_email,
+                gi.invited_by_user_id, inviter.full_name AS invited_by_name,
+                gi.status, gi.expires_at, gi.responded_at, gi.created_at
+         FROM public.gym_invitations gi
+         INNER JOIN public.gyms g ON g.id = gi.gym_id
+         LEFT JOIN public.user_profiles up ON up.user_id = gi.invited_user_id
+         LEFT JOIN public.user_profiles inviter ON inviter.user_id = gi.invited_by_user_id
+         WHERE gi.gym_id = $1
+         ORDER BY gi.created_at DESC`,
+        [gymId]
+      );
+      return res.rows;
+    });
+  },
+
+  async createGymInvitation(
+    ctx: VerifiedDbContext,
+    gymId: string,
+    input: { invitedUserId: string; invitedShId: string; actorEmail: string }
+  ) {
+    const { userId } = assertGymContext(ctx, gymId);
+    try {
+      return await withDbContext({ userId, gymId }, async (db) => {
+        const existingMember = await db.query(
+          `SELECT id, status FROM public.gym_members
+           WHERE gym_id = $1 AND user_id = $2 AND status IN ('active', 'pending')
+           LIMIT 1`,
+          [gymId, input.invitedUserId]
+        );
+        if (existingMember.rows[0]) {
+          throw new RepositoryConflictError('User already has an active or pending membership at this gym.');
+        }
+
+        const existingInvite = await db.query(
+          `SELECT id FROM public.gym_invitations
+           WHERE gym_id = $1 AND invited_user_id = $2 AND status = 'pending' AND expires_at > NOW()
+           LIMIT 1`,
+          [gymId, input.invitedUserId]
+        );
+        if (existingInvite.rows[0]) {
+          throw new RepositoryConflictError('A pending invitation already exists for this user.');
+        }
+
+        const invId = `ginv-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+        const res = await db.query(
+          `INSERT INTO public.gym_invitations (
+             id, gym_id, invited_user_id, invited_sh_id, invited_by_user_id, status
+           ) VALUES ($1, $2, $3, $4, $5, 'pending')
+           RETURNING *`,
+          [invId, gymId, input.invitedUserId, input.invitedShId, userId]
+        );
+
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
+           VALUES ($1, $2, $3, 'gym_owner', 'GYM_INVITATION_SENT', 'gym_invitation', $4, $5, $6)`,
+          [
+            `audit-${Date.now()}`,
+            userId,
+            input.actorEmail,
+            invId,
+            gymId,
+            `Invited SH ID ${input.invitedShId} to gym ${gymId}`
+          ]
+        );
+
+        return res.rows[0];
+      });
+    } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async listOwnInvitations(ctx: VerifiedDbContext) {
+    const userId = assertUserContext(ctx);
+    return withDbContext({ userId, gymId: null }, async (db) => {
+      const res = await db.query(
+        `SELECT gi.id, gi.gym_id, g.name AS gym_name, gi.invited_user_id, gi.invited_sh_id,
+                gi.invited_by_user_id, inviter.full_name AS invited_by_name,
+                gi.status, gi.expires_at, gi.responded_at, gi.created_at
+         FROM public.gym_invitations gi
+         INNER JOIN public.gyms g ON g.id = gi.gym_id
+         LEFT JOIN public.user_profiles inviter ON inviter.user_id = gi.invited_by_user_id
+         WHERE gi.invited_user_id = $1
+         ORDER BY gi.created_at DESC`,
+        [userId]
+      );
+      return res.rows;
+    });
+  },
+
+  async respondToGymInvitation(
+    ctx: VerifiedDbContext,
+    invitationId: string,
+    action: 'accept' | 'decline',
+    actorEmail: string
+  ) {
+    const userId = assertUserContext(ctx);
+    try {
+      return await withDbContext({ userId, gymId: null }, async (db) => {
+        const invRes = await db.query(
+          `SELECT * FROM public.gym_invitations
+           WHERE id = $1 AND invited_user_id = $2
+           FOR UPDATE`,
+          [invitationId, userId]
+        );
+        const inv = invRes.rows[0];
+        if (!inv) {
+          throw new RepositoryNotFoundError('Gym invitation not found.');
+        }
+        if (inv.status !== 'pending') {
+          throw new RepositoryConflictError(`Invitation has already been ${inv.status}.`);
+        }
+        if (new Date(inv.expires_at).getTime() <= Date.now()) {
+          await db.query(`UPDATE public.gym_invitations SET status = 'expired' WHERE id = $1`, [invitationId]);
+          throw new RepositoryConflictError('This gym invitation has expired.');
+        }
+
+        const nextStatus = action === 'accept' ? 'accepted' : 'declined';
+        await db.query(
+          `UPDATE public.gym_invitations
+           SET status = $2, responded_at = NOW()
+           WHERE id = $1`,
+          [invitationId, nextStatus]
+        );
+
+        if (action === 'accept') {
+          const profRes = await db.query<{ full_name: string; email: string }>(
+            `SELECT full_name, email FROM public.user_profiles WHERE user_id = $1 LIMIT 1`,
+            [userId]
+          );
+          const prof = profRes.rows[0];
+          const memberId = `gm-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+          await db.query(
+            `INSERT INTO public.gym_members (
+               id, gym_id, user_id, user_name, user_email, status, approved_at
+             ) VALUES ($1, $2, $3, $4, $5, 'active', NOW())
+             ON CONFLICT (gym_id, user_id) DO UPDATE SET
+               status = 'active',
+               approved_at = COALESCE(gym_members.approved_at, NOW()),
+               updated_at = NOW()`,
+            [memberId, inv.gym_id, userId, prof?.full_name || 'Member', prof?.email || actorEmail]
+          );
+          await db.query(
+            `UPDATE public.gyms SET member_count = member_count + 1, updated_at = NOW() WHERE id = $1`,
+            [inv.gym_id]
+          );
+        }
+
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
+           VALUES ($1, $2, $3, 'individual', $4, 'gym_invitation', $5, $6, $7)`,
+          [
+            `audit-${Date.now()}`,
+            userId,
+            actorEmail,
+            action === 'accept' ? 'GYM_INVITATION_ACCEPTED' : 'GYM_INVITATION_DECLINED',
+            invitationId,
+            inv.gym_id,
+            `User ${action}ed gym invitation ${invitationId}`
+          ]
+        );
+
+        return { invitationId, status: nextStatus, gymId: inv.gym_id };
       });
     } catch (err) {
       throw mapPgError(err);

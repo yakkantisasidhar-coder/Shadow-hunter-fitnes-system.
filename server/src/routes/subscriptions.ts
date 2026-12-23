@@ -27,31 +27,91 @@ setInterval(() => {
   }
 }, 30 * 60 * 1000).unref();
 
-// Test-Mode Security Guard
-function ensureTestModeOnly(res: Response): boolean {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  if (keyId && keyId.startsWith('rzp_live_')) {
-    res.status(403).json({
-      error: 'Live payment processing is disabled. System is operating strictly in Razorpay Test Mode.'
-    });
-    return false;
+export type RazorpayMode = 'live' | 'test' | 'unconfigured';
+
+export function getRazorpayRuntimeStatus(): {
+  mode: RazorpayMode;
+  configured: boolean;
+  webhookConfigured: boolean;
+} {
+  const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
+
+  let mode: RazorpayMode = 'unconfigured';
+  if (keyId && keySecret) {
+    if (keyId.startsWith('rzp_live_')) {
+      mode = 'live';
+    } else if (keyId.startsWith('rzp_test_')) {
+      mode = 'test';
+    }
   }
-  return true;
+
+  return {
+    mode,
+    configured: mode !== 'unconfigured',
+    webhookConfigured: Boolean(webhookSecret)
+  };
 }
+
+async function createRazorpayOrderOnGateway(input: {
+  amountInr: number;
+  receipt: string;
+  notes?: Record<string, string>;
+}): Promise<{ orderId: string; keyId: string; mode: RazorpayMode }> {
+  const status = getRazorpayRuntimeStatus();
+  const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+
+  if (status.mode === 'live' || (status.mode === 'test' && keyId !== 'rzp_test_shadow_hunter_demo' && process.env.NODE_ENV !== 'test')) {
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const resp = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Basic ${authHeader}`
+      },
+      body: JSON.stringify({
+        amount: Math.round(input.amountInr * 100),
+        currency: 'INR',
+        receipt: input.receipt.slice(0, 40),
+        notes: input.notes || {}
+      })
+    });
+    const data: any = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data?.id) {
+      const msg = data?.error?.description || data?.error?.reason || `Razorpay order creation failed (HTTP ${resp.status})`;
+      throw new Error(msg);
+    }
+    return { orderId: String(data.id), keyId, mode: status.mode };
+  }
+
+  return {
+    orderId: `order_test_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`,
+    keyId: keyId || 'rzp_test_shadow_hunter_demo',
+    mode: status.mode === 'unconfigured' ? 'test' : status.mode
+  };
+}
+
+// Get Razorpay Runtime Configuration (Public, non-secret metadata only)
+subscriptionsRouter.get('/config', (_req, res) => {
+  res.json(getRazorpayRuntimeStatus());
+});
 
 // Get Available Subscription Plans
 subscriptionsRouter.get('/plans', async (req, res, next) => {
+  const razorpay = getRazorpayRuntimeStatus();
   if (getActiveBackend() === 'postgres') {
     try {
       const plans = await billingRepository.listSubscriptionPlans({ userId: (req as any).user?.id || 'anon' });
-      return res.json({ plans });
+      return res.json({ plans, razorpay });
     } catch (err) {
       return next(err);
     }
   }
 
   const plans = dbStore.getData().subscriptionPlans;
-  res.json({ plans });
+  res.json({ plans, razorpay });
 });
 
 // Verify Gym Collaboration Discount Code
@@ -92,27 +152,45 @@ subscriptionsRouter.post('/verify-discount-code', requireAuth, async (req: Authe
   });
 });
 
-// Create Payment Order (Test Mode)
+// Create Payment Order (Live or Test Mode based on verified server credentials)
 subscriptionsRouter.post('/create-order', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-  if (!ensureTestModeOnly(res)) return;
 
-  const { planId, gymDiscountCode, razorpayOrderId } = req.body;
+  const { planId, gymDiscountCode } = req.body;
 
   if (getActiveBackend() === 'postgres') {
     if (!planId) {
       return res.status(400).json({ error: 'planId is required.' });
     }
     try {
-      // P6-19: Always generate SaaS order ID server-side; never trust client-supplied razorpayOrderId
-      const orderId = `order_test_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
-      const keyId = process.env.RAZORPAY_KEY_ID || 'rzp_test_shadow_hunter_demo';
+      const plans = await billingRepository.listSubscriptionPlans({ userId: req.user.id });
+      const selectedPlan = plans.find((p: any) => p.id === planId);
+      if (!selectedPlan) {
+        return res.status(404).json({ error: 'Plan not found' });
+      }
+      let expectedAmountInr = Number(selectedPlan.priceInr);
+      if (gymDiscountCode) {
+        const gym = await billingRepository.verifyGymDiscountCode({ userId: req.user.id }, String(gymDiscountCode));
+        if (gym) {
+          expectedAmountInr = Math.round(expectedAmountInr * 0.5);
+        }
+      }
+
+      const gatewayOrder = await createRazorpayOrderOnGateway({
+        amountInr: expectedAmountInr,
+        receipt: `sh_${req.user.id}_${Date.now()}`,
+        notes: {
+          userId: req.user.id,
+          planId: String(planId)
+        }
+      });
+
       const result = await billingRepository.createSaasOrderForPlan(
         { userId: req.user.id, gymId: null },
         {
           planId,
           userEmail: req.user.email,
-          razorpayOrderId: orderId,
+          razorpayOrderId: gatewayOrder.orderId,
           gymDiscountCode,
           gymId: null
         }
@@ -123,8 +201,8 @@ subscriptionsRouter.post('/create-order', requireAuth, async (req: Authenticated
         currency: result.payment.currency || 'INR',
         planName: result.payment.plan_name,
         discountApplied: Boolean(result.payment.discount_applied),
-        keyId,
-        mode: 'test',
+        keyId: gatewayOrder.keyId,
+        mode: gatewayOrder.mode,
         payment: result.payment,
         created: result.created
       });
@@ -147,8 +225,22 @@ subscriptionsRouter.post('/create-order', requireAuth, async (req: Authenticated
     }
   }
 
-  const orderId = `order_test_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const keyId = process.env.RAZORPAY_KEY_ID || 'rzp_test_shadow_hunter_demo';
+  let gatewayOrder: { orderId: string; keyId: string; mode: RazorpayMode };
+  try {
+    gatewayOrder = await createRazorpayOrderOnGateway({
+      amountInr: finalAmount,
+      receipt: `sh_${req.user.id}_${Date.now()}`,
+      notes: {
+        userId: req.user.id,
+        planId: plan.id
+      }
+    });
+  } catch (err) {
+    return next(err);
+  }
+
+  const orderId = gatewayOrder.orderId;
+  const keyId = gatewayOrder.keyId;
 
   pendingOrders.set(orderId, {
     orderId,
@@ -167,14 +259,13 @@ subscriptionsRouter.post('/create-order', requireAuth, async (req: Authenticated
     planName: plan.name,
     discountApplied,
     keyId,
-    mode: 'test'
+    mode: gatewayOrder.mode
   });
 });
 
 // Server-side Payment Verification
 subscriptionsRouter.post('/verify-payment', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-  if (!ensureTestModeOnly(res)) return;
 
   const {
     razorpay_order_id,

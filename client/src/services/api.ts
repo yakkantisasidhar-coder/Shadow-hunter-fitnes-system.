@@ -1,4 +1,12 @@
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || '/api';
+const rawApiBase = (
+  (import.meta as any).env?.VITE_API_BASE_URL ||
+  (import.meta as any).env?.VITE_API_URL ||
+  ''
+).trim();
+
+const API_BASE = rawApiBase
+  ? `${rawApiBase.replace(/\/+$/, '')}${rawApiBase.replace(/\/+$/, '').endsWith('/api') ? '' : '/api'}`
+  : '/api';
 
 class ApiService {
   private token: string | null = null;
