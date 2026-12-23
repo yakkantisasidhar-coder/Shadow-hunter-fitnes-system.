@@ -155,25 +155,26 @@ test('GYM-PAY-MGMT-1 (JSON): Gym Owner can create/edit/toggle plans with price a
       const ord = await ordRes.json();
       assert.equal(ord.amountInr, 1800);
 
+      const testRzpPayId = `pay_gym_${Date.now()}`;
       const badVer = await fetch(`${baseUrl}/api/gyms/gym-apex-1/plans/${plan.id}/verify-payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${memberToken}` },
-        body: JSON.stringify({ razorpay_order_id: ord.orderId, razorpay_payment_id: 'pay_gym_1', razorpay_signature: 'bad_sig' })
+        body: JSON.stringify({ razorpay_order_id: ord.orderId, razorpay_payment_id: testRzpPayId, razorpay_signature: 'bad_sig' })
       });
       assert.equal(badVer.status, 400);
 
-      const validSig = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update(`${ord.orderId}|pay_gym_1`).digest('hex');
+      const validSig = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update(`${ord.orderId}|${testRzpPayId}`).digest('hex');
       const okVer = await fetch(`${baseUrl}/api/gyms/gym-apex-1/plans/${plan.id}/verify-payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${memberToken}` },
-        body: JSON.stringify({ razorpay_order_id: ord.orderId, razorpay_payment_id: 'pay_gym_1', razorpay_signature: validSig })
+        body: JSON.stringify({ razorpay_order_id: ord.orderId, razorpay_payment_id: testRzpPayId, razorpay_signature: validSig })
       });
       assert.equal(okVer.status, 200);
 
       const dupVer = await fetch(`${baseUrl}/api/gyms/gym-apex-1/plans/${plan.id}/verify-payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${memberToken}` },
-        body: JSON.stringify({ razorpay_order_id: ord.orderId, razorpay_payment_id: 'pay_gym_1', razorpay_signature: validSig })
+        body: JSON.stringify({ razorpay_order_id: ord.orderId, razorpay_payment_id: testRzpPayId, razorpay_signature: validSig })
       });
       assert.equal(dupVer.status, 409);
     });

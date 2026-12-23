@@ -58,6 +58,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const finishAuth = (authedUser: UserProfile) => {
     if (onAuthenticated) {
       onAuthenticated(authedUser);
+    } else if (authedUser.role === 'super_admin') {
+      onNavigate('admin');
+    } else if (authedUser.role === 'gym_owner') {
+      onNavigate('gym-manage');
+    } else if (authedUser.subRoles?.includes('trainer')) {
+      onNavigate('trainer-dashboard');
     } else {
       onNavigate('home');
     }

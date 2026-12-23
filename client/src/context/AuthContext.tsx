@@ -4,8 +4,11 @@ import { api } from '../services/api';
 import {
   isFirebaseClientConfigured,
   initializeFirebaseClient,
+  firebaseSignIn,
+  getFirebaseIdToken,
   firebaseSignInWithGoogle,
-  firebaseLogout
+  firebaseLogout,
+  onFirebaseAuthStateChanged
 } from '../config/firebase';
 
 interface AuthContextType {
@@ -37,72 +40,134 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
   }, []);
-  const initAuth = async () => {
-  try {
-    const token = api.getToken();
+  const initAuth = useCallback(async () => {
+    try {
+      const token = api.getToken();
 
-    if (token) {
-      const res = await api.getMe();
-      setUser(res.user);
-    } else {
+      if (token) {
+        try {
+          const res = await api.getMe();
+          setUser(res.user);
+          return;
+        } catch (err) {
+          console.warn('[AUTH] Stored session token rejected; checking Firebase session:', err);
+          api.setToken(null, null);
+        }
+      }
+
+      // Restore session via active Firebase user if configured (handles expired JWT & browser restart)
+      if (isFirebaseClientConfigured()) {
+        initializeFirebaseClient();
+        const fbToken = await getFirebaseIdToken(true);
+        if (fbToken) {
+          const res = await api.firebaseLogin(fbToken);
+          api.setToken(res.token, res.user.id);
+          setUser(res.user);
+          return;
+        }
+      }
+
       setUser(null);
+    } catch (err) {
+      console.warn('[AUTH] Session validation failed:', err);
+      api.setToken(null, null);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
     }
-  } catch (err) {
-    console.warn('[AUTH] Session validation failed:', err);
-    api.setToken(null, null);
-    setUser(null);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  }, []);
 
   useEffect(() => {
     initAuth();
+  }, [initAuth]);
+
+  // Keep session synchronized with Firebase auth state changes (e.g. token refresh or external sign-out)
+  useEffect(() => {
+    if (!isFirebaseClientConfigured()) return;
+    initializeFirebaseClient();
+    const unsub = onFirebaseAuthStateChanged((fbUser) => {
+      if (!fbUser && !api.getToken()) {
+        setUser(null);
+      }
+    });
+    firebaseUnsubRef.current = unsub;
+    return () => {
+      if (firebaseUnsubRef.current) {
+        firebaseUnsubRef.current();
+        firebaseUnsubRef.current = null;
+      }
+    };
   }, []);
 
   const login = useCallback(async (email: string, pass: string): Promise<UserProfile> => {
-    setIsLoading(true);
-    try {
-      const res = await api.login(email, pass);
-      api.setToken(res.token, res.user.id);
-      setUser(res.user);
-      return res.user;
-    } finally {
-      setIsLoading(false);
+    const cleanEmail = email.trim();
+    if (isFirebaseClientConfigured()) {
+      let idToken: string | null = null;
+      let fbAuthFailed = false;
+      let fbAuthError: any = null;
+
+      try {
+        await firebaseSignIn(cleanEmail, pass);
+        idToken = await getFirebaseIdToken(true);
+      } catch (err: any) {
+        fbAuthFailed = true;
+        fbAuthError = err;
+      }
+
+      if (idToken) {
+        const res = await api.firebaseLogin(idToken);
+        api.setToken(res.token, res.user.id);
+        setUser(res.user);
+        return res.user;
+      }
+
+      if (!fbAuthFailed && !idToken) {
+        throw new Error('Unable to retrieve Firebase ID token. Please try again.');
+      }
+
+      // Only fall back to backend password login for legacy non-Firebase accounts
+      const code = fbAuthError?.code;
+      if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
+        try {
+          const res = await api.login(cleanEmail, pass);
+          api.setToken(res.token, res.user.id);
+          setUser(res.user);
+          return res.user;
+        } catch {
+          throw fbAuthError;
+        }
+      }
+
+      throw fbAuthError || new Error('Firebase authentication failed.');
     }
+
+    const res = await api.login(cleanEmail, pass);
+    api.setToken(res.token, res.user.id);
+    setUser(res.user);
+    return res.user;
   }, []);
 
   const register = useCallback(async (payload: { fullName: string; email: string; password: string }) => {
-    setIsLoading(true);
-    try {
-      const res = await api.register({
-        fullName: payload.fullName,
-        email: payload.email,
-        password: payload.password
-      });
-      if (res.token && res.user && !res.requiresOtpVerification) {
-        api.setToken(res.token, res.user.id);
-        setUser(res.user);
-      } else if (res.token && res.user) {
-        api.setToken(res.token, res.user.id);
-      }
-      return { user: res.user, requiresOtpVerification: Boolean(res.requiresOtpVerification) };
-    } finally {
-      setIsLoading(false);
+    const res = await api.register({
+      fullName: payload.fullName,
+      email: payload.email,
+      password: payload.password
+    });
+    if (res.token && res.user && !res.requiresOtpVerification) {
+      api.setToken(res.token, res.user.id);
+      setUser(res.user);
+    } else if (res.token && res.user) {
+      api.setToken(res.token, res.user.id);
     }
+    return { user: res.user, requiresOtpVerification: Boolean(res.requiresOtpVerification) };
   }, []);
 
   const loginWithGoogle = useCallback(async (): Promise<UserProfile> => {
-    setIsLoading(true);
-    try {
-      const { idToken } = await firebaseSignInWithGoogle();
-      const res = await api.firebaseLogin(idToken);
-      api.setToken(res.token, res.user.id);
-      setUser(res.user);
-      return res.user;
-    } finally {
-      setIsLoading(false);
-    }
+    const { idToken } = await firebaseSignInWithGoogle();
+    const res = await api.firebaseLogin(idToken);
+    api.setToken(res.token, res.user.id);
+    setUser(res.user);
+    return res.user;
   }, []);
 
   const logout = useCallback(() => {

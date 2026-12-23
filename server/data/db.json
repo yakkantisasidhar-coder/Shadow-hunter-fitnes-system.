@@ -1726,6 +1726,60 @@
       "role": "gym_member",
       "isVerified": true,
       "createdAt": "2026-12-23T08:31:04.686Z"
+    },
+    {
+      "id": "owner-a-1798015459398",
+      "shId": "1111222233",
+      "email": "owner-a-1798015459398@test.local",
+      "passwordHash": "x",
+      "role": "gym_owner",
+      "isVerified": true,
+      "createdAt": "2026-12-23T08:44:19.399Z"
+    },
+    {
+      "id": "member-a-1798015459398",
+      "shId": "4444555566",
+      "email": "member-a-1798015459398@test.local",
+      "passwordHash": "x",
+      "role": "gym_member",
+      "isVerified": true,
+      "createdAt": "2026-12-23T08:44:19.399Z"
+    },
+    {
+      "id": "owner-a-1798015512069",
+      "shId": "1111222233",
+      "email": "owner-a-1798015512069@test.local",
+      "passwordHash": "x",
+      "role": "gym_owner",
+      "isVerified": true,
+      "createdAt": "2026-12-23T08:45:12.069Z"
+    },
+    {
+      "id": "member-a-1798015512069",
+      "shId": "4444555566",
+      "email": "member-a-1798015512069@test.local",
+      "passwordHash": "x",
+      "role": "gym_member",
+      "isVerified": true,
+      "createdAt": "2026-12-23T08:45:12.069Z"
+    },
+    {
+      "id": "owner-a-1798016246200",
+      "shId": "1111222233",
+      "email": "owner-a-1798016246200@test.local",
+      "passwordHash": "x",
+      "role": "gym_owner",
+      "isVerified": true,
+      "createdAt": "2026-12-23T08:57:26.200Z"
+    },
+    {
+      "id": "member-a-1798016246200",
+      "shId": "4444555566",
+      "email": "member-a-1798016246200@test.local",
+      "passwordHash": "x",
+      "role": "gym_member",
+      "isVerified": true,
+      "createdAt": "2026-12-23T08:57:26.200Z"
     }
   ],
   "userProfiles": {
@@ -7286,7 +7340,20 @@
         }
       },
       "createdAt": "2026-12-23T08:31:04.686Z",
-      "updatedAt": "2026-12-23T08:31:04.686Z"
+      "updatedAt": "2026-12-23T08:31:04.686Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Owner A",
+      "publicBio": "Fitness enthusiast & facility leader.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 187,
+      "stateRank": 189,
+      "nationalRank": 194
     },
     "member-a-1798014664686": {
       "id": "member-a-1798014664686",
@@ -7298,7 +7365,183 @@
       "gymStatus": "approved",
       "subscriptionTier": "free",
       "createdAt": "2026-12-23T08:31:04.708Z",
-      "updatedAt": "2026-12-23T08:31:04.708Z"
+      "updatedAt": "2026-12-23T08:31:04.708Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Member A",
+      "publicBio": "Competitive strength athlete focusing on powerlifting and hypertrophy. Training with consistency on the Shadow Hunter system.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 188,
+      "stateRank": 190,
+      "nationalRank": 195
+    },
+    "owner-a-1798015459398": {
+      "id": "owner-a-1798015459398",
+      "shId": "1111222233",
+      "email": "owner-a-1798015459398@test.local",
+      "fullName": "Owner A",
+      "role": "gym_owner",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "gymAccess": {
+        "gym-apex-1": {
+          "gymId": "gym-apex-1",
+          "role": "gym_owner",
+          "status": "active",
+          "permissions": [
+            "manage_memberships",
+            "record_payments",
+            "view_financial_reports"
+          ],
+          "grantedAt": "2026-12-23T08:44:19.399Z"
+        }
+      },
+      "createdAt": "2026-12-23T08:44:19.399Z",
+      "updatedAt": "2026-12-23T08:44:19.399Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Owner A",
+      "publicBio": "Fitness enthusiast & facility leader.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 189,
+      "stateRank": 191,
+      "nationalRank": 196
+    },
+    "member-a-1798015459398": {
+      "id": "member-a-1798015459398",
+      "shId": "4444555566",
+      "email": "member-a-1798015459398@test.local",
+      "fullName": "Member A",
+      "role": "gym_member",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "createdAt": "2026-12-23T08:44:19.461Z",
+      "updatedAt": "2026-12-23T08:44:19.461Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Member A",
+      "publicBio": "Competitive strength athlete focusing on powerlifting and hypertrophy. Training with consistency on the Shadow Hunter system.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 190,
+      "stateRank": 192,
+      "nationalRank": 197
+    },
+    "owner-a-1798015512069": {
+      "id": "owner-a-1798015512069",
+      "shId": "1111222233",
+      "email": "owner-a-1798015512069@test.local",
+      "fullName": "Owner A",
+      "role": "gym_owner",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "gymAccess": {
+        "gym-apex-1": {
+          "gymId": "gym-apex-1",
+          "role": "gym_owner",
+          "status": "active",
+          "permissions": [
+            "manage_memberships",
+            "record_payments",
+            "view_financial_reports"
+          ],
+          "grantedAt": "2026-12-23T08:45:12.069Z"
+        }
+      },
+      "createdAt": "2026-12-23T08:45:12.069Z",
+      "updatedAt": "2026-12-23T08:45:12.069Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Owner A",
+      "publicBio": "Fitness enthusiast & facility leader.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 191,
+      "stateRank": 193,
+      "nationalRank": 198
+    },
+    "member-a-1798015512069": {
+      "id": "member-a-1798015512069",
+      "shId": "4444555566",
+      "email": "member-a-1798015512069@test.local",
+      "fullName": "Member A",
+      "role": "gym_member",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "createdAt": "2026-12-23T08:45:12.124Z",
+      "updatedAt": "2026-12-23T08:45:12.124Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Member A",
+      "publicBio": "Competitive strength athlete focusing on powerlifting and hypertrophy. Training with consistency on the Shadow Hunter system.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 192,
+      "stateRank": 194,
+      "nationalRank": 199
+    },
+    "owner-a-1798016246200": {
+      "id": "owner-a-1798016246200",
+      "shId": "1111222233",
+      "email": "owner-a-1798016246200@test.local",
+      "fullName": "Owner A",
+      "role": "gym_owner",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "gymAccess": {
+        "gym-apex-1": {
+          "gymId": "gym-apex-1",
+          "role": "gym_owner",
+          "status": "active",
+          "permissions": [
+            "manage_memberships",
+            "record_payments",
+            "view_financial_reports"
+          ],
+          "grantedAt": "2026-12-23T08:57:26.200Z"
+        }
+      },
+      "createdAt": "2026-12-23T08:57:26.200Z",
+      "updatedAt": "2026-12-23T08:57:26.200Z"
+    },
+    "member-a-1798016246200": {
+      "id": "member-a-1798016246200",
+      "shId": "4444555566",
+      "email": "member-a-1798016246200@test.local",
+      "fullName": "Member A",
+      "role": "gym_member",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "createdAt": "2026-12-23T08:57:26.257Z",
+      "updatedAt": "2026-12-23T08:57:26.257Z"
     }
   },
   "exercises": [
@@ -9736,8 +9979,8 @@
         "autoRenewalReminderDays": 7,
         "allowOnlineRazorpay": true,
         "gracePeriodDays": 4,
-        "updatedAt": "2026-12-23T08:31:04.911Z",
-        "updatedBy": "owner-a-1798014664686"
+        "updatedAt": "2026-12-23T08:57:26.796Z",
+        "updatedBy": "owner-a-1798016246200"
       }
     },
     {
@@ -11868,6 +12111,114 @@
     }
   ],
   "auditLogs": [
+    {
+      "actorId": "owner-a-1798016246200",
+      "actorEmail": "owner-a-1798016246200@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PAYMENT_SETTINGS_UPDATED",
+      "targetType": "gym",
+      "targetId": "gym-apex-1",
+      "details": "Updated gym payment/renewal settings (reminder=7d, grace=4d, online=true).",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798016246796-my13q",
+      "timestamp": "2026-12-23T08:57:26.796Z"
+    },
+    {
+      "actorId": "owner-a-1798016246200",
+      "actorEmail": "owner-a-1798016246200@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PLAN_PRICE_CHANGED",
+      "targetType": "payment",
+      "targetId": "plan-gym-apex-1-1798016246493",
+      "details": "Price changed by owner-a-1798016246200 at 2026-12-23T08:57:26.647Z: oldPrice=₹1500, newPrice=₹1800, plan='Test Pro Plan', gym='gym-apex-1'.",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798016246647-nsxhi",
+      "timestamp": "2026-12-23T08:57:26.647Z"
+    },
+    {
+      "actorId": "owner-a-1798016246200",
+      "actorEmail": "owner-a-1798016246200@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PLAN_CREATED",
+      "targetType": "payment",
+      "targetId": "plan-gym-apex-1-1798016246493",
+      "details": "Created gym plan 'Test Pro Plan' for gym 'gym-apex-1' at ₹1500 (quarterly, 3m).",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798016246494-2skff",
+      "timestamp": "2026-12-23T08:57:26.494Z"
+    },
+    {
+      "actorId": "owner-a-1798015512069",
+      "actorEmail": "owner-a-1798015512069@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PAYMENT_SETTINGS_UPDATED",
+      "targetType": "gym",
+      "targetId": "gym-apex-1",
+      "details": "Updated gym payment/renewal settings (reminder=7d, grace=4d, online=true).",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798015512334-edglv",
+      "timestamp": "2026-12-23T08:45:12.334Z"
+    },
+    {
+      "actorId": "owner-a-1798015512069",
+      "actorEmail": "owner-a-1798015512069@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PLAN_PRICE_CHANGED",
+      "targetType": "payment",
+      "targetId": "plan-gym-apex-1-1798015512219",
+      "details": "Price changed by owner-a-1798015512069 at 2026-12-23T08:45:12.283Z: oldPrice=₹1500, newPrice=₹1800, plan='Test Pro Plan', gym='gym-apex-1'.",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798015512283-idwba",
+      "timestamp": "2026-12-23T08:45:12.283Z"
+    },
+    {
+      "actorId": "owner-a-1798015512069",
+      "actorEmail": "owner-a-1798015512069@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PLAN_CREATED",
+      "targetType": "payment",
+      "targetId": "plan-gym-apex-1-1798015512219",
+      "details": "Created gym plan 'Test Pro Plan' for gym 'gym-apex-1' at ₹1500 (quarterly, 3m).",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798015512219-18940",
+      "timestamp": "2026-12-23T08:45:12.219Z"
+    },
+    {
+      "actorId": "owner-a-1798015459398",
+      "actorEmail": "owner-a-1798015459398@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PAYMENT_SETTINGS_UPDATED",
+      "targetType": "gym",
+      "targetId": "gym-apex-1",
+      "details": "Updated gym payment/renewal settings (reminder=7d, grace=4d, online=true).",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798015459942-xxdfi",
+      "timestamp": "2026-12-23T08:44:19.942Z"
+    },
+    {
+      "actorId": "owner-a-1798015459398",
+      "actorEmail": "owner-a-1798015459398@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PLAN_PRICE_CHANGED",
+      "targetType": "payment",
+      "targetId": "plan-gym-apex-1-1798015459689",
+      "details": "Price changed by owner-a-1798015459398 at 2026-12-23T08:44:19.811Z: oldPrice=₹1500, newPrice=₹1800, plan='Test Pro Plan', gym='gym-apex-1'.",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798015459811-9ie12",
+      "timestamp": "2026-12-23T08:44:19.811Z"
+    },
+    {
+      "actorId": "owner-a-1798015459398",
+      "actorEmail": "owner-a-1798015459398@test.local",
+      "actorRole": "gym_owner",
+      "action": "GYM_PLAN_CREATED",
+      "targetType": "payment",
+      "targetId": "plan-gym-apex-1-1798015459689",
+      "details": "Created gym plan 'Test Pro Plan' for gym 'gym-apex-1' at ₹1500 (quarterly, 3m).",
+      "ipAddress": "127.0.0.1",
+      "id": "audit-1798015459690-bzdw7",
+      "timestamp": "2026-12-23T08:44:19.690Z"
+    },
     {
       "actorId": "owner-a-1798014664686",
       "actorEmail": "owner-a-1798014664686@test.local",
@@ -21333,6 +21684,32 @@
   ],
   "gymPayments": [
     {
+      "id": "gpay-1798016246933",
+      "gymId": "gym-apex-1",
+      "memberId": "member-a-1798016246200",
+      "memberName": "member-a-1798016246200@test.local",
+      "amount": 1800,
+      "paymentMethod": "online",
+      "transactionRef": "pay_gym_1798016246907",
+      "notes": "Online membership: Test Pro Plan (Order: order_test_1798016246889_4eae958d15de)",
+      "recordedBy": "member-a-1798016246200",
+      "recordedAt": "2026-12-23T08:57:26.933Z",
+      "receiptNumber": "RZP-8016246907"
+    },
+    {
+      "id": "gpay-1798015512387",
+      "gymId": "gym-apex-1",
+      "memberId": "member-a-1798015512069",
+      "memberName": "member-a-1798015512069@test.local",
+      "amount": 1800,
+      "paymentMethod": "online",
+      "transactionRef": "pay_gym_1798015512382",
+      "notes": "Online membership: Test Pro Plan (Order: order_test_1798015512378_090e714123bb)",
+      "recordedBy": "member-a-1798015512069",
+      "recordedAt": "2026-12-23T08:45:12.387Z",
+      "receiptNumber": "RZP-8015512382"
+    },
+    {
       "id": "gpay-1798014664962",
       "gymId": "gym-apex-1",
       "memberId": "member-a-1798014664686",
@@ -21702,6 +22079,42 @@
     },
     {
       "id": "plan-gym-apex-1-1798014664793",
+      "gymId": "gym-apex-1",
+      "name": "Test Pro Plan",
+      "monthlyFee": 1800,
+      "billingCycle": "quarterly",
+      "durationMonths": 3,
+      "features": [
+        "Full Gym Access"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "plan-gym-apex-1-1798015459689",
+      "gymId": "gym-apex-1",
+      "name": "Test Pro Plan",
+      "monthlyFee": 1800,
+      "billingCycle": "quarterly",
+      "durationMonths": 3,
+      "features": [
+        "Full Gym Access"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "plan-gym-apex-1-1798015512219",
+      "gymId": "gym-apex-1",
+      "name": "Test Pro Plan",
+      "monthlyFee": 1800,
+      "billingCycle": "quarterly",
+      "durationMonths": 3,
+      "features": [
+        "Full Gym Access"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "plan-gym-apex-1-1798016246493",
       "gymId": "gym-apex-1",
       "name": "Test Pro Plan",
       "monthlyFee": 1800,
