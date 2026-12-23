@@ -790,6 +790,24 @@ class ApiService {
     });
   }
 
+  public getGymPaymentManagement(gymId: string) {
+    return this.request(`/gyms/${gymId}/payment-management`);
+  }
+
+  public updateGymPlan(gymId: string, planId: string, payload: any) {
+    return this.request(`/gyms/${gymId}/plans/${planId}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public updateGymPaymentSettings(gymId: string, payload: any) {
+    return this.request(`/gyms/${gymId}/payment-settings`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  }
+
   public getGymGallery(gymId: string) {
     return this.request(`/gyms/${gymId}/gallery`);
   }

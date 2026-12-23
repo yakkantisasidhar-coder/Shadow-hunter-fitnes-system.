@@ -73,6 +73,12 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div className="flex items-center space-x-2">
           <button
+            onClick={() => onNavigate('gym-payment-management')}
+            className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:border-primary"
+          >
+            Payment Management
+          </button>
+          <button
             onClick={() => onNavigate('gym-members')}
             className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold"
           >

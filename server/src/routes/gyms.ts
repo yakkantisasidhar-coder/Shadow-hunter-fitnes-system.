@@ -1,7 +1,9 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
 import { dbStore } from '../db/store.js';
 import { requireAuth, requireRole, requireGymPermission, AuthenticatedRequest } from '../middleware/auth.js';
 import { triggerWhatsAppAttendanceNotification, triggerWhatsAppClassBookingNotification } from './whatsapp.js';
+import { getRazorpayRuntimeStatus, createRazorpayOrderOnGateway } from './subscriptions.js';
 import { getActiveBackend } from '../db/pg.js';
 import {
   gymRepository,
@@ -13,7 +15,8 @@ import {
   billingRepository,
   RepositoryNotFoundError,
   RepositoryAuthorizationError,
-  RepositoryConflictError
+  RepositoryConflictError,
+  RepositoryValidationError
 } from '../db/repositories/index.js';
 import {
   Gym,
@@ -1148,9 +1151,30 @@ gymsRouter.post('/:id/invoices/:invoiceId/remind', requireAuth, requireGymPermis
 });
 
 // Get Payment History Records
-gymsRouter.get('/:id/payments', requireAuth, requireGymPermission('record_payments'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/payments', requireAuth, requireGymPermission('record_payments'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { method, search } = req.query;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      let payments = await billingRepository.listGymPayments({ userId: req.user!.id }, gymId);
+      if (method && method !== 'all') {
+        payments = payments.filter((p: any) => p.paymentMethod === method);
+      }
+      if (search) {
+        const s = String(search).toLowerCase();
+        payments = payments.filter((p: any) =>
+          (p.memberName || '').toLowerCase().includes(s) ||
+          (p.shId || '').toLowerCase().includes(s) ||
+          (p.receiptNumber || '').toLowerCase().includes(s) ||
+          (p.razorpayPaymentId || '').toLowerCase().includes(s)
+        );
+      }
+      return res.json({ payments });
+    } catch (err) {
+      return next(err);
+    }
+  }
 
   let payments = (dbStore.getData().gymPayments || []).filter(p => p.gymId === gymId);
 
@@ -1309,36 +1333,409 @@ gymsRouter.post('/:id/expenses', requireAuth, requireGymPermission('view_financi
 // ==========================================
 
 // Get Membership Plans
-gymsRouter.get('/:id/plans', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.get('/:id/plans', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const plans = await billingRepository.listGymPlans({ userId: req.user!.id }, gymId);
+      return res.json({ plans });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const plans = (dbStore.getData().gymPlans || []).filter(p => p.gymId === gymId);
   res.json({ plans });
 });
 
 // Create Membership Plan
-gymsRouter.post('/:id/plans', requireAuth, requireGymPermission('manage_memberships'), (req: AuthenticatedRequest, res: Response) => {
+gymsRouter.post('/:id/plans', requireAuth, requireGymPermission('manage_memberships'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
   const { name, monthlyFee, billingCycle, durationMonths, features } = req.body;
 
-  if (!name || !monthlyFee) {
-    return res.status(400).json({ error: 'Plan name and monthly fee are required' });
+  if (!name || !monthlyFee || Number(monthlyFee) <= 0) {
+    return res.status(400).json({ error: 'Plan name and positive fee are required' });
+  }
+
+  const allowedCycles = ['monthly', 'quarterly', 'half_yearly', 'annual'];
+  const safeCycle = allowedCycles.includes(billingCycle) ? billingCycle : 'monthly';
+  const safeDuration = Math.max(1, Number(durationMonths) || 1);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const plan = await billingRepository.createGymPlan(
+        { userId: req.user!.id },
+        gymId,
+        {
+          id: `plan-${gymId}-${Date.now()}`,
+          name: String(name).trim(),
+          monthlyFee: Number(monthlyFee),
+          billingCycle: safeCycle,
+          durationMonths: safeDuration,
+          features: Array.isArray(features) ? features : ['Full Gym Access'],
+          actorEmail: req.user!.email,
+          actorRole: req.user!.role,
+          ipAddress: req.ip || '127.0.0.1'
+        }
+      );
+      return res.status(201).json({ plan });
+    } catch (err) {
+      if (err instanceof RepositoryValidationError) return res.status(400).json({ error: err.message });
+      return next(err);
+    }
   }
 
   const newPlan: GymCustomPlan = {
     id: `plan-${gymId}-${Date.now()}`,
     gymId,
-    name,
+    name: String(name).trim(),
     monthlyFee: Number(monthlyFee),
-    billingCycle: billingCycle || 'monthly',
-    durationMonths: Number(durationMonths) || 1,
+    billingCycle: safeCycle as GymCustomPlan['billingCycle'],
+    durationMonths: safeDuration,
     features: Array.isArray(features) ? features : ['Full Gym Access'],
     isActive: true
   };
 
   dbStore.getData().gymPlans.push(newPlan);
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: 'GYM_PLAN_CREATED',
+    targetType: 'payment',
+    targetId: newPlan.id,
+    details: `Created gym plan '${newPlan.name}' for gym '${gymId}' at ₹${newPlan.monthlyFee} (${newPlan.billingCycle}, ${newPlan.durationMonths}m).`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
   dbStore.save();
 
   res.status(201).json({ plan: newPlan });
+});
+
+// Update Membership Plan (Name, Price, Billing Cycle, Duration, Active Status) with Audit Trail
+const handleUpdateGymPlan = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  const planId = req.params.planId as string;
+  const { name, monthlyFee, billingCycle, durationMonths, features, isActive } = req.body;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const plan = await billingRepository.updateGymPlan(
+        { userId: req.user!.id },
+        gymId,
+        planId,
+        {
+          name: name !== undefined ? String(name) : undefined,
+          monthlyFee: monthlyFee !== undefined ? Number(monthlyFee) : undefined,
+          billingCycle: billingCycle !== undefined ? String(billingCycle) : undefined,
+          durationMonths: durationMonths !== undefined ? Number(durationMonths) : undefined,
+          features: Array.isArray(features) ? features : undefined,
+          isActive: isActive !== undefined ? Boolean(isActive) : undefined,
+          actorEmail: req.user!.email,
+          actorRole: req.user!.role,
+          ipAddress: req.ip || '127.0.0.1'
+        }
+      );
+      return res.json({ plan });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryValidationError) return res.status(400).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const plans = dbStore.getData().gymPlans || [];
+  const plan = plans.find((p) => p.id === planId && p.gymId === gymId);
+  if (!plan) return res.status(404).json({ error: `Gym plan '${planId}' not found for gym '${gymId}'.` });
+
+  if (monthlyFee !== undefined && (!Number.isFinite(Number(monthlyFee)) || Number(monthlyFee) <= 0)) {
+    return res.status(400).json({ error: 'Plan fee must be greater than zero.' });
+  }
+  const allowedCycles = ['monthly', 'quarterly', 'half_yearly', 'annual'];
+  if (billingCycle !== undefined && !allowedCycles.includes(billingCycle)) {
+    return res.status(400).json({ error: 'Invalid billingCycle.' });
+  }
+
+  const oldPrice = plan.monthlyFee;
+  if (name !== undefined) plan.name = String(name).trim();
+  if (monthlyFee !== undefined) plan.monthlyFee = Number(monthlyFee);
+  if (billingCycle !== undefined) plan.billingCycle = billingCycle;
+  if (durationMonths !== undefined) plan.durationMonths = Math.max(1, Number(durationMonths));
+  if (Array.isArray(features)) plan.features = features;
+  if (isActive !== undefined) plan.isActive = Boolean(isActive);
+
+  const changedAt = new Date().toISOString();
+  const priceChanged = oldPrice !== plan.monthlyFee;
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: priceChanged ? 'GYM_PLAN_PRICE_CHANGED' : 'GYM_PLAN_UPDATED',
+    targetType: 'payment',
+    targetId: plan.id,
+    details: priceChanged
+      ? `Price changed by ${req.user!.id} at ${changedAt}: oldPrice=₹${oldPrice}, newPrice=₹${plan.monthlyFee}, plan='${plan.name}', gym='${gymId}'.`
+      : `Updated gym plan '${plan.name}' (active=${plan.isActive}) for gym '${gymId}' at ${changedAt}.`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+
+  res.json({ plan });
+};
+
+gymsRouter.put('/:id/plans/:planId', requireAuth, requireGymPermission('manage_memberships'), handleUpdateGymPlan);
+gymsRouter.patch('/:id/plans/:planId', requireAuth, requireGymPermission('manage_memberships'), handleUpdateGymPlan);
+
+// Gym Owner Payment Management Overview (KPIs, Plans, Transactions, Settings & Razorpay Status)
+gymsRouter.get('/:id/payment-management', requireAuth, requireGymPermission('view_financial_reports'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  const razorpay = getRazorpayRuntimeStatus();
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const [mgmt, gym] = await Promise.all([
+        billingRepository.getGymPaymentManagementOverview({ userId: req.user!.id }, gymId),
+        gymRepository.getGymById({ userId: req.user!.id }, gymId)
+      ]);
+      const gymBranding = (gym as any)?.branding_json || (gym as any)?.branding || {};
+      const settings = gymBranding?.paymentSettings || {
+        autoRenewalReminderDays: 5,
+        allowOnlineRazorpay: true,
+        gracePeriodDays: 3
+      };
+      return res.json({ ...mgmt, settings, razorpay });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const gym = (data.gyms || []).find((g) => g.id === gymId);
+  const plans = (data.gymPlans || []).filter((p) => p.gymId === gymId);
+  const membersById = new Map((data.gymMembers || []).filter((m) => m.gymId === gymId).map((m) => [m.id, m]));
+  const usersById = new Map((data.users || []).map((u) => [u.id, u]));
+
+  const transactions = (data.gymPayments || [])
+    .filter((p) => p.gymId === gymId)
+    .map((p) => {
+      const m = membersById.get(p.memberId);
+      const u = m ? usersById.get(m.userId) : undefined;
+      return {
+        id: p.id,
+        gymId: p.gymId,
+        memberId: p.memberId,
+        memberName: p.memberName,
+        shId: u?.shId || null,
+        amount: Number(p.amount),
+        paymentMethod: p.paymentMethod,
+        receiptNumber: p.receiptNumber,
+        razorpayPaymentId: p.transactionRef || null,
+        invoiceId: p.invoiceId || null,
+        notes: p.notes || null,
+        status: 'success' as const,
+        paidAt: p.recordedAt
+      };
+    });
+
+  const invoices = (data.gymInvoices || []).filter((inv) => inv.gymId === gymId);
+  const pendingInvoices = invoices.filter((i) => ['unpaid', 'pending', 'partial', 'overdue'].includes(i.status));
+  const pendingAmount = pendingInvoices.reduce((s, i) => s + Math.max(0, i.amount - (i.paidAmount || 0)), 0);
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const totalRevenue = transactions.reduce((s, t) => s + t.amount, 0);
+  const monthlyRevenue = transactions.filter((t) => new Date(t.paidAt) >= monthStart).reduce((s, t) => s + t.amount, 0);
+
+  const settings = (gym as any)?.paymentSettings || {
+    autoRenewalReminderDays: 5,
+    allowOnlineRazorpay: true,
+    gracePeriodDays: 3
+  };
+
+  res.json({
+    overview: {
+      totalRevenue,
+      monthlyRevenue,
+      successfulPayments: transactions.length,
+      failedPayments: 0,
+      pendingPayments: pendingInvoices.length,
+      pendingAmount
+    },
+    plans,
+    transactions,
+    settings,
+    razorpay
+  });
+});
+
+// Update Gym Payment & Renewal Settings (Gym Owner / Authorized Manager only; never platform secrets)
+gymsRouter.put('/:id/payment-settings', requireAuth, requireGymPermission('manage_memberships'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+  const { autoRenewalReminderDays, allowOnlineRazorpay, gracePeriodDays } = req.body;
+
+  const nextSettings = {
+    autoRenewalReminderDays: Math.max(1, Math.min(30, Number(autoRenewalReminderDays) || 5)),
+    allowOnlineRazorpay: allowOnlineRazorpay !== undefined ? Boolean(allowOnlineRazorpay) : true,
+    gracePeriodDays: Math.max(0, Math.min(30, Number(gracePeriodDays) || 3)),
+    updatedAt: new Date().toISOString(),
+    updatedBy: req.user!.id
+  };
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      await billingRepository.updateGymPaymentSettings(
+        { userId: req.user!.id },
+        gymId,
+        nextSettings,
+        { email: req.user!.email, role: req.user!.role, ipAddress: req.ip || '127.0.0.1' }
+      );
+      return res.json({ settings: nextSettings });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const gym = (dbStore.getData().gyms || []).find((g) => g.id === gymId);
+  if (!gym) return res.status(404).json({ error: 'Gym not found' });
+  (gym as any).paymentSettings = nextSettings;
+  dbStore.addAuditLog({
+    actorId: req.user!.id,
+    actorEmail: req.user!.email,
+    actorRole: req.user!.role,
+    action: 'GYM_PAYMENT_SETTINGS_UPDATED',
+    targetType: 'gym',
+    targetId: gymId,
+    details: `Updated gym payment/renewal settings (reminder=${nextSettings.autoRenewalReminderDays}d, grace=${nextSettings.gracePeriodDays}d, online=${nextSettings.allowOnlineRazorpay}).`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+  res.json({ settings: nextSettings });
+});
+
+// Member Gym Plan Checkout: Create Live/Test Razorpay Order
+gymsRouter.post('/:id/plans/:planId/create-order', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const gymId = req.params.id as string;
+  const planId = req.params.planId as string;
+
+  try {
+    let plan: any = null;
+    if (getActiveBackend() === 'postgres') {
+      const plans = await billingRepository.listGymPlans({ userId: req.user.id }, gymId);
+      plan = plans.find((p: any) => p.id === planId && p.isActive);
+    } else {
+      plan = (dbStore.getData().gymPlans || []).find((p) => p.id === planId && p.gymId === gymId && p.isActive !== false);
+    }
+    if (!plan) return res.status(404).json({ error: 'Active gym membership plan not found.' });
+
+    const amountInr = Number(plan.monthlyFee);
+    if (!Number.isFinite(amountInr) || amountInr <= 0) {
+      return res.status(400).json({ error: 'Invalid gym plan fee.' });
+    }
+
+    const gatewayOrder = await createRazorpayOrderOnGateway({
+      amountInr,
+      receipt: `gym_${gymId}_${Date.now()}`,
+      notes: { userId: req.user.id, gymId, planId }
+    });
+
+    return res.json({
+      orderId: gatewayOrder.orderId,
+      amountInr,
+      currency: 'INR',
+      keyId: gatewayOrder.keyId,
+      mode: gatewayOrder.mode,
+      plan
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Member Gym Plan Checkout: Verify Signature, Record Payment & Activate/Renew Membership
+gymsRouter.post('/:id/plans/:planId/verify-payment', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const gymId = req.params.id as string;
+  const planId = req.params.planId as string;
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    return res.status(400).json({ error: 'Missing required Razorpay verification fields.' });
+  }
+
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  if (!secret) {
+    return res.status(500).json({ error: 'Server payment configuration error: RAZORPAY_KEY_SECRET not configured.' });
+  }
+
+  const expectedSig = crypto.createHmac('sha256', secret).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
+  const sigBuf = Buffer.from(String(razorpay_signature));
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return res.status(400).json({ error: 'Payment signature verification failed.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const plans = await billingRepository.listGymPlans({ userId: req.user.id }, gymId);
+      const plan = plans.find((p: any) => p.id === planId && p.isActive);
+      if (!plan) return res.status(404).json({ error: 'Active gym plan not found.' });
+
+      const payment = await billingRepository.recordGymPayment(
+        { userId: req.user.id },
+        gymId,
+        {
+          id: `gpay-${Date.now()}`,
+          memberId: req.user.id,
+          memberName: req.user.email,
+          amount: Number(plan.monthlyFee),
+          paymentMethod: 'online',
+          receiptNumber: `RZP-${String(razorpay_payment_id).slice(-10)}`,
+          notes: `Online membership: ${plan.name} (Razorpay: ${razorpay_payment_id}, Order: ${razorpay_order_id})`
+        }
+      );
+      return res.json({ success: true, payment, plan });
+    } catch (err) {
+      if (err instanceof RepositoryConflictError) return res.status(409).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const plan = (data.gymPlans || []).find((p) => p.id === planId && p.gymId === gymId && p.isActive !== false);
+  if (!plan) return res.status(404).json({ error: 'Active gym plan not found.' });
+
+  const duplicate = (data.gymPayments || []).some((p) => p.gymId === gymId && p.transactionRef === razorpay_payment_id);
+  if (duplicate) return res.status(409).json({ error: 'Duplicate payment detected.' });
+
+  const member = (data.gymMembers || []).find((m) => m.gymId === gymId && m.userId === req.user!.id);
+  const newPayment: GymPaymentRecord = {
+    id: `gpay-${Date.now()}`,
+    gymId,
+    memberId: member?.id || req.user.id,
+    memberName: member?.userName || req.user.email,
+    amount: Number(plan.monthlyFee),
+    paymentMethod: 'online',
+    transactionRef: String(razorpay_payment_id),
+    notes: `Online membership: ${plan.name} (Order: ${razorpay_order_id})`,
+    recordedBy: req.user.id,
+    recordedAt: new Date().toISOString(),
+    receiptNumber: `RZP-${String(razorpay_payment_id).slice(-10)}`
+  };
+  if (!data.gymPayments) data.gymPayments = [];
+  data.gymPayments.unshift(newPayment);
+
+  if (member) {
+    member.status = 'active';
+    member.paymentStatus = 'paid';
+    member.planName = plan.name;
+    member.monthlyFee = plan.monthlyFee;
+    const exp = new Date();
+    exp.setMonth(exp.getMonth() + Math.max(1, Number(plan.durationMonths) || 1));
+    member.expiryDate = exp.toISOString();
+  }
+  dbStore.save();
+  res.json({ success: true, payment: newPayment, plan });
 });
 
 // Attendance Records

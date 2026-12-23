@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { api } from '../../services/api';
+import { firebaseResetPassword, isFirebaseClientConfigured } from '../../config/firebase';
 
 interface ForgotPasswordScreenProps {
   onNavigate: (screen: string) => void;
@@ -19,7 +20,18 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ onNa
     setLoading(true);
     setError('');
     try {
-      await api.forgotPassword(email);
+      const cleanEmail = email.trim().toLowerCase();
+      if (isFirebaseClientConfigured()) {
+        try {
+          await firebaseResetPassword(cleanEmail);
+        } catch (fbErr: any) {
+          // Do not enumerate whether an email exists; only surface real config/network errors
+          if (fbErr?.code && fbErr.code !== 'auth/user-not-found') {
+            throw fbErr;
+          }
+        }
+      }
+      await api.forgotPassword(cleanEmail).catch(() => undefined);
       setSubmitted(true);
     } catch (err: any) {
       setError(err.message || 'Failed to dispatch reset request.');

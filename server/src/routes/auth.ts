@@ -858,8 +858,30 @@ authRouter.post('/forgot-password', async (req, res) => {
   if (!email) {
     return res.status(400).json({ error: 'Email is required' });
   }
+  const cleanEmail = String(email).trim().toLowerCase();
 
-  const user = dbStore.findUserByEmail(email);
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const pgUser = await authRepository.loginLookupByEmail(cleanEmail);
+      if (pgUser && pgUser.isActive && !pgUser.isSuspended) {
+        await authRepository.recordLoginAudit(
+          { userId: pgUser.id },
+          {
+            email: pgUser.email,
+            role: pgUser.role || 'individual',
+            action: 'PASSWORD_RESET_REQUESTED',
+            details: 'Password reset requested.',
+            ipAddress: req.ip || '127.0.0.1'
+          }
+        );
+      }
+    } catch {
+      // Never leak account existence or internal errors on forgot-password
+    }
+    return res.json({ message: 'If an account exists, a secure reset email has been dispatched.' });
+  }
+
+  const user = dbStore.findUserByEmail(cleanEmail);
   if (!user) {
     // For security reasons, don't leak whether the email exists
     return res.json({ message: 'If an account exists, a secure reset email has been dispatched.' });

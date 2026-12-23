@@ -79,28 +79,352 @@ export const billingRepository = {
     const { userId } = assertGymContext(ctx, gymId);
     return withDbContext({ userId, gymId }, async (db) => {
       const res = await db.query(
-        `SELECT * FROM public.gym_plans WHERE gym_id = $1 ORDER BY monthly_fee ASC`,
+        `SELECT id, gym_id, name, monthly_fee, billing_cycle, duration_months, features, is_active, created_at
+         FROM public.gym_plans
+         WHERE gym_id = $1
+         ORDER BY monthly_fee ASC`,
         [gymId]
       );
-      return res.rows;
+      return res.rows.map((r: any) => ({
+        id: r.id,
+        gymId: r.gym_id,
+        name: r.name,
+        monthlyFee: Number(r.monthly_fee),
+        billingCycle: r.billing_cycle,
+        durationMonths: Number(r.duration_months),
+        features: Array.isArray(r.features) ? r.features : [],
+        isActive: r.is_active !== false,
+        createdAt: r.created_at
+      }));
     });
   },
 
   async createGymPlan(
     ctx: VerifiedDbContext,
     gymId: string,
-    input: { id: string; name: string; monthlyFee: number; billingCycle: string; durationMonths: number; features?: string[] }
+    input: { id: string; name: string; monthlyFee: number; billingCycle: string; durationMonths: number; features?: string[]; actorEmail?: string; actorRole?: string; ipAddress?: string }
+  ) {
+    const { userId } = assertGymContext(ctx, gymId);
+    const fee = Number(input.monthlyFee);
+    if (!Number.isFinite(fee) || fee <= 0) {
+      throw new RepositoryValidationError('Plan fee must be greater than zero.');
+    }
+    const allowedCycles = new Set(['monthly', 'quarterly', 'half_yearly', 'annual']);
+    const cycle = allowedCycles.has(input.billingCycle) ? input.billingCycle : 'monthly';
+    const duration = Math.max(1, Math.round(Number(input.durationMonths) || 1));
+    try {
+      return await withDbContext({ userId, gymId }, async (db) => {
+        const res = await db.query(
+          `INSERT INTO public.gym_plans (id, gym_id, name, monthly_fee, billing_cycle, duration_months, features, is_active)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, TRUE)
+           RETURNING id, gym_id, name, monthly_fee, billing_cycle, duration_months, features, is_active, created_at`,
+          [input.id, gymId, input.name.trim(), fee, cycle, duration, JSON.stringify(input.features ?? [])]
+        );
+        const r = res.rows[0];
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, details, ip_address)
+           VALUES ($1, $2, $3, $4, 'GYM_PLAN_CREATED', 'gym_plan', $5, $6, $7)`,
+          [
+            `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            userId,
+            input.actorEmail || null,
+            input.actorRole || 'gym_owner',
+            r.id,
+            `Created gym plan '${r.name}' for gym '${gymId}' at ₹${fee} (${cycle}, ${duration}m).`,
+            input.ipAddress || '127.0.0.1'
+          ]
+        );
+        return {
+          id: r.id,
+          gymId: r.gym_id,
+          name: r.name,
+          monthlyFee: Number(r.monthly_fee),
+          billingCycle: r.billing_cycle,
+          durationMonths: Number(r.duration_months),
+          features: Array.isArray(r.features) ? r.features : [],
+          isActive: r.is_active !== false,
+          createdAt: r.created_at
+        };
+      });
+    } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async updateGymPlan(
+    ctx: VerifiedDbContext,
+    gymId: string,
+    planId: string,
+    input: {
+      name?: string;
+      monthlyFee?: number;
+      billingCycle?: string;
+      durationMonths?: number;
+      features?: string[];
+      isActive?: boolean;
+      actorEmail?: string;
+      actorRole?: string;
+      ipAddress?: string;
+    }
+  ) {
+    const { userId } = assertGymContext(ctx, gymId);
+    const allowedCycles = new Set(['monthly', 'quarterly', 'half_yearly', 'annual']);
+    if (input.monthlyFee !== undefined && (!Number.isFinite(Number(input.monthlyFee)) || Number(input.monthlyFee) <= 0)) {
+      throw new RepositoryValidationError('Plan fee must be greater than zero.');
+    }
+    if (input.billingCycle !== undefined && !allowedCycles.has(input.billingCycle)) {
+      throw new RepositoryValidationError('Invalid billingCycle. Allowed: monthly, quarterly, half_yearly, annual.');
+    }
+    if (input.durationMonths !== undefined && (!Number.isFinite(Number(input.durationMonths)) || Number(input.durationMonths) < 1)) {
+      throw new RepositoryValidationError('Duration months must be at least 1.');
+    }
+
+    try {
+      return await withDbContext({ userId, gymId }, async (db) => {
+        const existingRes = await db.query(
+          `SELECT id, gym_id, name, monthly_fee, billing_cycle, duration_months, features, is_active
+           FROM public.gym_plans
+           WHERE id = $1 AND gym_id = $2
+           FOR UPDATE`,
+          [planId, gymId]
+        );
+        const oldPlan = existingRes.rows[0];
+        if (!oldPlan) {
+          throw new RepositoryNotFoundError(`Gym plan '${planId}' not found for gym '${gymId}'.`);
+        }
+
+        const nextName = input.name !== undefined ? input.name.trim() : oldPlan.name;
+        const nextFee = input.monthlyFee !== undefined ? Number(input.monthlyFee) : Number(oldPlan.monthly_fee);
+        const nextCycle = input.billingCycle !== undefined ? input.billingCycle : oldPlan.billing_cycle;
+        const nextDuration = input.durationMonths !== undefined ? Math.round(Number(input.durationMonths)) : Number(oldPlan.duration_months);
+        const nextFeatures = input.features !== undefined ? input.features : (Array.isArray(oldPlan.features) ? oldPlan.features : []);
+        const nextActive = input.isActive !== undefined ? Boolean(input.isActive) : Boolean(oldPlan.is_active);
+
+        const updRes = await db.query(
+          `UPDATE public.gym_plans
+           SET name = $3,
+               monthly_fee = $4,
+               billing_cycle = $5,
+               duration_months = $6,
+               features = $7::jsonb,
+               is_active = $8
+           WHERE id = $1 AND gym_id = $2
+           RETURNING id, gym_id, name, monthly_fee, billing_cycle, duration_months, features, is_active, created_at`,
+          [planId, gymId, nextName, nextFee, nextCycle, nextDuration, JSON.stringify(nextFeatures), nextActive]
+        );
+        const updated = updRes.rows[0];
+
+        const oldFee = Number(oldPlan.monthly_fee);
+        const priceChanged = oldFee !== nextFee;
+        const changedAt = new Date().toISOString();
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, details, ip_address)
+           VALUES ($1, $2, $3, $4, $5, 'gym_plan', $6, $7, $8)`,
+          [
+            `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            userId,
+            input.actorEmail || null,
+            input.actorRole || 'gym_owner',
+            priceChanged ? 'GYM_PLAN_PRICE_CHANGED' : 'GYM_PLAN_UPDATED',
+            planId,
+            priceChanged
+              ? `Price changed by ${userId} at ${changedAt}: oldPrice=₹${oldFee}, newPrice=₹${nextFee}, plan='${updated.name}', gym='${gymId}'.`
+              : `Updated gym plan '${updated.name}' (active=${nextActive}, cycle=${nextCycle}, duration=${nextDuration}m) for gym '${gymId}' at ${changedAt}.`,
+            input.ipAddress || '127.0.0.1'
+          ]
+        );
+
+        return {
+          id: updated.id,
+          gymId: updated.gym_id,
+          name: updated.name,
+          monthlyFee: Number(updated.monthly_fee),
+          billingCycle: updated.billing_cycle,
+          durationMonths: Number(updated.duration_months),
+          features: Array.isArray(updated.features) ? updated.features : [],
+          isActive: updated.is_active !== false,
+          createdAt: updated.created_at
+        };
+      });
+    } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async listGymPayments(ctx: VerifiedDbContext, gymId: string, pagination?: PaginationParams) {
+    const { userId } = assertGymContext(ctx, gymId);
+    const { limit, offset } = normalizePagination(pagination);
+    return withDbContext({ userId, gymId }, async (db) => {
+      const res = await db.query(
+        `SELECT gp.id, gp.gym_id, gp.member_id, gp.member_name, gp.amount, gp.payment_method,
+                gp.receipt_number, gp.razorpay_payment_id, gp.invoice_id, gp.recorded_by, gp.notes, gp.paid_at,
+                u.sh_id AS member_sh_id
+         FROM public.gym_payments gp
+         LEFT JOIN public.gym_members gm ON gm.id = gp.member_id AND gm.gym_id = gp.gym_id
+         LEFT JOIN public.users u ON u.id = gm.user_id
+         WHERE gp.gym_id = $1
+         ORDER BY gp.paid_at DESC
+         LIMIT $2 OFFSET $3`,
+        [gymId, limit, offset]
+      );
+      return res.rows.map((p: any) => ({
+        id: p.id,
+        gymId: p.gym_id,
+        memberId: p.member_id,
+        memberName: p.member_name,
+        shId: p.member_sh_id || null,
+        amount: Number(p.amount),
+        paymentMethod: p.payment_method,
+        receiptNumber: p.receipt_number,
+        razorpayPaymentId: p.razorpay_payment_id || null,
+        invoiceId: p.invoice_id || null,
+        notes: p.notes || null,
+        status: 'success',
+        paidAt: p.paid_at
+      }));
+    });
+  },
+
+  async getGymPaymentManagementOverview(ctx: VerifiedDbContext, gymId: string) {
+    const { userId } = assertGymContext(ctx, gymId);
+    return withDbContext({ userId, gymId }, async (db) => {
+      const [plansRes, payRes, invRes, failedSaasRes] = await Promise.all([
+        db.query(
+          `SELECT id, gym_id, name, monthly_fee, billing_cycle, duration_months, features, is_active, created_at
+           FROM public.gym_plans WHERE gym_id = $1 ORDER BY monthly_fee ASC`,
+          [gymId]
+        ),
+        db.query(
+          `SELECT gp.id, gp.gym_id, gp.member_id, gp.member_name, gp.amount, gp.payment_method,
+                  gp.receipt_number, gp.razorpay_payment_id, gp.invoice_id, gp.notes, gp.paid_at,
+                  u.sh_id AS member_sh_id
+           FROM public.gym_payments gp
+           LEFT JOIN public.gym_members gm ON gm.id = gp.member_id AND gm.gym_id = gp.gym_id
+           LEFT JOIN public.users u ON u.id = gm.user_id
+           WHERE gp.gym_id = $1
+           ORDER BY gp.paid_at DESC
+           LIMIT 200`,
+          [gymId]
+        ),
+        db.query(
+          `SELECT id, status, amount, paid_amount FROM public.gym_invoices WHERE gym_id = $1`,
+          [gymId]
+        ),
+        db.query(
+          `SELECT id, user_id, user_email, razorpay_order_id, razorpay_payment_id, amount_inr, plan_name, status, created_at
+           FROM public.payments WHERE gym_id = $1 AND status = 'failed' ORDER BY created_at DESC LIMIT 50`,
+          [gymId]
+        )
+      ]);
+
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const transactions = payRes.rows.map((p: any) => ({
+        id: p.id,
+        gymId: p.gym_id,
+        memberId: p.member_id,
+        memberName: p.member_name,
+        shId: p.member_sh_id || null,
+        amount: Number(p.amount),
+        paymentMethod: p.payment_method,
+        receiptNumber: p.receipt_number,
+        razorpayPaymentId: p.razorpay_payment_id || null,
+        invoiceId: p.invoice_id || null,
+        notes: p.notes || null,
+        status: 'success' as const,
+        paidAt: p.paid_at
+      }));
+
+      const failedTx = failedSaasRes.rows.map((p: any) => ({
+        id: p.id,
+        gymId,
+        memberId: p.user_id,
+        memberName: p.user_email,
+        shId: null,
+        amount: Number(p.amount_inr),
+        paymentMethod: 'online',
+        receiptNumber: p.razorpay_order_id,
+        razorpayPaymentId: p.razorpay_payment_id || null,
+        invoiceId: null,
+        notes: p.plan_name,
+        status: 'failed' as const,
+        paidAt: p.created_at
+      }));
+
+      const totalRevenue = transactions.reduce((sum, t) => sum + t.amount, 0);
+      const monthlyRevenue = transactions
+        .filter((t) => new Date(t.paidAt) >= monthStart)
+        .reduce((sum, t) => sum + t.amount, 0);
+      const pendingInvoices = invRes.rows.filter((i: any) => ['pending', 'unpaid', 'partial', 'overdue'].includes(i.status));
+      const pendingAmount = pendingInvoices.reduce((sum: number, i: any) => sum + Math.max(0, Number(i.amount) - Number(i.paid_amount || 0)), 0);
+
+      return {
+        overview: {
+          totalRevenue,
+          monthlyRevenue,
+          successfulPayments: transactions.length,
+          failedPayments: failedTx.length,
+          pendingPayments: pendingInvoices.length,
+          pendingAmount
+        },
+        plans: plansRes.rows.map((r: any) => ({
+          id: r.id,
+          gymId: r.gym_id,
+          name: r.name,
+          monthlyFee: Number(r.monthly_fee),
+          billingCycle: r.billing_cycle,
+          durationMonths: Number(r.duration_months),
+          features: Array.isArray(r.features) ? r.features : [],
+          isActive: r.is_active !== false,
+          createdAt: r.created_at
+        })),
+        transactions: [...transactions, ...failedTx].sort(
+          (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()
+        )
+      };
+    });
+  },
+
+  async updateGymPaymentSettings(
+    ctx: VerifiedDbContext,
+    gymId: string,
+    settings: {
+      autoRenewalReminderDays: number;
+      allowOnlineRazorpay: boolean;
+      gracePeriodDays: number;
+      updatedAt: string;
+      updatedBy: string;
+    },
+    actor?: { email?: string; role?: string; ipAddress?: string }
   ) {
     const { userId } = assertGymContext(ctx, gymId);
     try {
       return await withDbContext({ userId, gymId }, async (db) => {
         const res = await db.query(
-          `INSERT INTO public.gym_plans (id, gym_id, name, monthly_fee, billing_cycle, duration_months, features)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           RETURNING *`,
-          [input.id, gymId, input.name, input.monthlyFee, input.billingCycle, input.durationMonths, input.features ?? []]
+          `UPDATE public.gyms
+           SET branding_json = jsonb_set(COALESCE(branding_json, '{}'::jsonb), '{paymentSettings}', $2::jsonb, true),
+               updated_at = NOW()
+           WHERE id = $1
+           RETURNING id`,
+          [gymId, JSON.stringify(settings)]
         );
-        return res.rows[0];
+        if (res.rowCount === 0) {
+          throw new RepositoryNotFoundError(`Gym '${gymId}' not found.`);
+        }
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, details, ip_address)
+           VALUES ($1, $2, $3, $4, 'GYM_PAYMENT_SETTINGS_UPDATED', 'gym', $5, $6, $7)`,
+          [
+            `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            userId,
+            actor?.email || null,
+            actor?.role || 'gym_owner',
+            gymId,
+            `Updated gym payment/renewal settings (reminder=${settings.autoRenewalReminderDays}d, grace=${settings.gracePeriodDays}d, online=${settings.allowOnlineRazorpay}).`,
+            actor?.ipAddress || '127.0.0.1'
+          ]
+        );
+        return settings;
       });
     } catch (err) {
       throw mapPgError(err);

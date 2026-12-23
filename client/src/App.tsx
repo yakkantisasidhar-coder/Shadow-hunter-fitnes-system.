@@ -49,6 +49,7 @@ import { GymCompetitionsScreen } from './screens/gym/GymCompetitionsScreen';
 import { LeaderboardsScreen } from './screens/gym/LeaderboardsScreen';
 import { GymCommunityScreen } from './screens/gym/GymCommunityScreen';
 import { GymBillingScreen } from './screens/gym/GymBillingScreen';
+import { GymPaymentManagementScreen } from './screens/gym/GymPaymentManagementScreen';
 import { GymFinancialsScreen } from './screens/gym/GymFinancialsScreen';
 import { GymOperationsScreen } from './screens/gym/GymOperationsScreen';
 import { GymPersonalTrainingScreen } from './screens/gym/GymPersonalTrainingScreen';
@@ -236,6 +237,8 @@ function AppContent() {
         return <GymMemberManagementScreen onNavigate={navigate} />;
       case 'gym-billing':
         return <GymBillingScreen onNavigate={navigate} />;
+      case 'gym-payment-management':
+        return <GymPaymentManagementScreen onNavigate={navigate} />;
       case 'gym-financials':
         return <GymFinancialsScreen onNavigate={navigate} />;
       case 'gym-operations':

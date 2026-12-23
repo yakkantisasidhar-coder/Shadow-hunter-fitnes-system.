@@ -54,7 +54,7 @@ export function getRazorpayRuntimeStatus(): {
   };
 }
 
-async function createRazorpayOrderOnGateway(input: {
+export async function createRazorpayOrderOnGateway(input: {
   amountInr: number;
   receipt: string;
   notes?: Record<string, string>;
