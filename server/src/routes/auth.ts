@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import { dbStore } from '../db/store.js';
 import { signUserToken, requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { UserProfile } from '../types.js';
-import { sendMail } from '../utils/email.js';
+import { sendMail, buildOtpEmailTemplate } from '../utils/email.js';
 import { verifyFirebaseIdToken, isFirebaseConfigured, initializeFirebaseAdmin } from '../config/firebase.js';
 import { getActiveBackend } from '../db/pg.js';
 import {
@@ -486,11 +486,15 @@ authRouter.post('/register', async (req, res) => {
         tokenVersion: 1
       });
 
-      await sendMail(
-        created.email,
-        'Your Shadow Hunter Fitness 6-Digit Verification Code',
-        `Your verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
-      );
+      const otpMail = buildOtpEmailTemplate(otp, false);
+      const emailSent = await sendMail(created.email, otpMail.subject, otpMail.text, otpMail.html);
+      if (!emailSent) {
+        return res.status(503).json({
+          error: 'Account created, but we could not deliver the verification email right now. Please try resending the code shortly.',
+          emailDeliveryFailed: true,
+          requiresOtpVerification: true
+        });
+      }
 
       return res.status(201).json({
         token,
@@ -582,11 +586,15 @@ authRouter.post('/register', async (req, res) => {
     ipAddress: req.ip || '127.0.0.1'
   });
 
-  await sendMail(
-    email,
-    'Your Shadow Hunter Fitness 6-Digit Verification Code',
-    `Your verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
-  );
+  const otpMail = buildOtpEmailTemplate(otp, false);
+  const emailSent = await sendMail(email, otpMail.subject, otpMail.text, otpMail.html);
+  if (!emailSent) {
+    return res.status(503).json({
+      error: 'Account created, but we could not deliver the verification email right now. Please try resending the code shortly.',
+      emailDeliveryFailed: true,
+      requiresOtpVerification: true
+    });
+  }
 
   return res.status(201).json({
     token,
@@ -756,11 +764,13 @@ authRouter.post('/resend-verification-otp', async (req, res, next) => {
         otpHash,
         cooldownSeconds: 60
       });
-      await sendMail(
-        cleanEmail,
-        'Your Shadow Hunter Fitness 6-Digit Verification Code',
-        `Your new verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
-      );
+      const otpMail = buildOtpEmailTemplate(otp, true);
+      const emailSent = await sendMail(cleanEmail, otpMail.subject, otpMail.text, otpMail.html);
+      if (!emailSent) {
+        return res.status(503).json({
+          error: 'Unable to deliver verification email right now. Please contact support or try again later.'
+        });
+      }
       return res.json(genericResponse);
     } catch (err: any) {
       if (err?.code === 'SH031') {
@@ -803,11 +813,13 @@ authRouter.post('/resend-verification-otp', async (req, res, next) => {
   });
   dbStore.save();
 
-  await sendMail(
-    cleanEmail,
-    'Your Shadow Hunter Fitness 6-Digit Verification Code',
-    `Your new verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`
-  );
+  const otpMail = buildOtpEmailTemplate(otp, true);
+  const emailSent = await sendMail(cleanEmail, otpMail.subject, otpMail.text, otpMail.html);
+  if (!emailSent) {
+    return res.status(503).json({
+      error: 'Unable to deliver verification email right now. Please contact support or try again later.'
+    });
+  }
 
   return res.json(genericResponse);
 });
