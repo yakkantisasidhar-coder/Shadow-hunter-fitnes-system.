@@ -783,6 +783,27 @@ class ApiService {
     return this.request(`/gyms/${gymId}/branding`);
   }
 
+  public getActivities() {
+    return this.request('/workouts/activities');
+  }
+
+  public getGymActivities(gymId: string) {
+    return this.request(`/gyms/${gymId}/activities`);
+  }
+
+  public uploadProfileAvatar(imageData: string) {
+    return this.request('/auth/profile/avatar', {
+      method: 'POST',
+      body: JSON.stringify({ imageData })
+    });
+  }
+
+  public removeProfileAvatar() {
+    return this.request('/auth/profile/avatar', {
+      method: 'DELETE'
+    });
+  }
+
   public updateGymBranding(gymId: string, payload: any) {
     return this.request(`/gyms/${gymId}/branding`, {
       method: 'PUT',

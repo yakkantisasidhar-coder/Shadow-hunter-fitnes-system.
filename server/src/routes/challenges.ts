@@ -1,7 +1,9 @@
-import { Router, Response } from 'express';
+import { Router, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { DynamicMission, PointTransaction, UserMissionProgress } from '../types.js';
+import { getActiveBackend } from '../db/pg.js';
+import { fitnessRepository, buildVerifiedAchievementsFromHistory } from '../db/repositories/index.js';
 
 export const challengesRouter = Router();
 
@@ -35,8 +37,16 @@ function getMissionsWithStatus(userId: string) {
 }
 
 // Get All Dynamic Missions with user progress
-challengesRouter.get('/missions', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+challengesRouter.get('/missions', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const missions = await fitnessRepository.listDynamicMissions({ userId: req.user.id });
+      return res.json({ missions });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const missions = getMissionsWithStatus(req.user.id);
   res.json({ missions });
 });
@@ -319,9 +329,20 @@ challengesRouter.post('/:id/join', requireAuth, (req: AuthenticatedRequest, res:
   res.json({ challenge });
 });
 
-// Get Achievements
-challengesRouter.get('/achievements', requireAuth, (_req: AuthenticatedRequest, res: Response) => {
-  const achievements = dbStore.getData().achievements;
-  res.json({ achievements });
+// Get Achievements (Backend-verified from real workout history; prevents XP/badge spoofing)
+challengesRouter.get('/achievements', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    let history: any[] = [];
+    if (getActiveBackend() === 'postgres') {
+      history = await fitnessRepository.listOwnWorkoutHistory({ userId: req.user.id }, { limit: 100 });
+    } else {
+      history = (dbStore.getData().workoutHistory || []).filter((h) => h.userId === req.user!.id);
+    }
+    const { achievements, xpSummary } = buildVerifiedAchievementsFromHistory(history);
+    return res.json({ achievements, xpSummary });
+  } catch (err) {
+    return next(err);
+  }
 });
 

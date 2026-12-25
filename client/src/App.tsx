@@ -36,6 +36,7 @@ import { BodyMeasurementsScreen } from './screens/progress/BodyMeasurementsScree
 import { ProgressPhotosScreen } from './screens/progress/ProgressPhotosScreen';
 import { FitnessChallengesScreen } from './screens/challenges/FitnessChallengesScreen';
 import { AchievementsScreen } from './screens/challenges/AchievementsScreen';
+import { ActivitiesScreen } from './screens/activities/ActivitiesScreen';
 import { ProfileScreen } from './screens/profile/ProfileScreen';
 import { BodyVisualizerScreen } from './screens/progress/BodyVisualizerScreen';
 
@@ -223,6 +224,8 @@ function AppContent() {
         return <FitnessChallengesScreen onNavigate={navigate} />;
       case 'achievements':
         return <AchievementsScreen onNavigate={navigate} />;
+      case 'activities':
+        return <ActivitiesScreen onNavigate={navigate} />;
       case 'profile':
         return <ProfileScreen onNavigate={navigate} />;
 

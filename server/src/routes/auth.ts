@@ -976,6 +976,86 @@ authRouter.post('/reset-password', async (req, res) => {
   return res.json({ message: 'Password has been successfully updated. You may now log in.' });
 });
 
+// Upload / Replace Own Profile Picture (all account types; backend MIME & size validation)
+const ALLOWED_IMAGE_MIME = /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i;
+const MAX_IMAGE_BASE64_LEN = 3 * 1024 * 1024; // ~2.2MB decoded
+
+function validateImageInput(raw: unknown): { valid: boolean; value?: string; error?: string } {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return { valid: false, error: 'Image data or URL is required.' };
+  }
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('data:')) {
+    if (!ALLOWED_IMAGE_MIME.test(trimmed)) {
+      return { valid: false, error: 'Unsupported image format. Allowed: PNG, JPEG, WebP, GIF.' };
+    }
+    if (trimmed.length > MAX_IMAGE_BASE64_LEN) {
+      return { valid: false, error: 'Image file is too large. Maximum allowed size is 2MB.' };
+    }
+    return { valid: true, value: trimmed };
+  }
+  if (/^https?:\/\/.+/i.test(trimmed) && trimmed.length <= 2048) {
+    return { valid: true, value: trimmed };
+  }
+  return { valid: false, error: 'Invalid image URL or data URI.' };
+}
+
+authRouter.post('/profile/avatar', requireAuth, async (req: AuthenticatedRequest, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const check = validateImageInput(req.body?.imageData || req.body?.avatarUrl);
+  if (!check.valid || !check.value) {
+    return res.status(400).json({ error: check.error || 'Invalid profile image.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const updated = await userProfileRepository.updateOwnProfile(
+        { userId: req.user.id },
+        { customAvatarUrl: check.value, avatarUrl: check.value }
+      );
+      if (!updated) return res.status(404).json({ error: 'Profile not found' });
+      return res.json({ user: updated, avatarUrl: check.value });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const profile = dbStore.getUserProfile(req.user.id);
+  if (!profile) return res.status(404).json({ error: 'Profile not found' });
+  profile.avatarUrl = check.value;
+  profile.customAvatarUrl = check.value;
+  profile.updatedAt = new Date().toISOString();
+  dbStore.setUserProfile(req.user.id, profile);
+  dbStore.save();
+  return res.json({ user: profile, avatarUrl: check.value });
+});
+
+authRouter.delete('/profile/avatar', requireAuth, async (req: AuthenticatedRequest, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const updated = await userProfileRepository.updateOwnProfile(
+        { userId: req.user.id },
+        { customAvatarUrl: '', avatarUrl: '' }
+      );
+      if (!updated) return res.status(404).json({ error: 'Profile not found' });
+      return res.json({ user: updated, avatarUrl: null });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const profile = dbStore.getUserProfile(req.user.id);
+  if (!profile) return res.status(404).json({ error: 'Profile not found' });
+  profile.avatarUrl = undefined;
+  profile.customAvatarUrl = undefined;
+  profile.updatedAt = new Date().toISOString();
+  dbStore.setUserProfile(req.user.id, profile);
+  dbStore.save();
+  return res.json({ user: profile, avatarUrl: null });
+});
+
 // Get current user profile
 authRouter.get('/me', requireAuth, async (req: AuthenticatedRequest, res, next) => {
   if (!req.user) {

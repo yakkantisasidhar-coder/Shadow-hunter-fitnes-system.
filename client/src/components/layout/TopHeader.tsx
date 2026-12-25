@@ -40,6 +40,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       'body-visualizer': 'Body Visualization',
       'challenges': 'Fitness Challenges',
       'achievements': 'Achievements & Badges',
+      'activities': 'All Activities & Feed',
       'profile': 'Personal Profile',
       'gym': 'Connected Gym',
       'gym-register': 'Gym Facility Registration',
@@ -82,7 +83,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {getScreenTitle(currentScreen)}
           </h1>
           <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark hidden sm:block">
-            SHADOW HUNTER FITNESS SYSTEM • Enterprise Commercial Edition
+            {user?.gymName && user.role !== 'super_admin' && user.role !== 'individual'
+              ? `${user.gymName} • Powered by Shadow Hunter`
+              : 'SHADOW HUNTER FITNESS SYSTEM • Enterprise Commercial Edition'}
           </p>
         </div>
       </div>

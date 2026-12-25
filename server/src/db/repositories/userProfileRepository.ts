@@ -15,6 +15,7 @@ export interface CreateUserProfileInput {
 
 export interface UpdateUserProfileInput {
   fullName?: string;
+  avatarUrl?: string;
   customAvatarUrl?: string;
   publicProfileEnabled?: boolean;
   publicDisplayName?: string;
@@ -31,6 +32,7 @@ function mapProfileRow(row: any): UserProfile {
     role: (row.role || 'individual') as UserRole,
     subRoles: Array.isArray(row.sub_roles) ? (row.sub_roles as SubRole[]) : [],
     subscriptionTier: (row.subscription_tier || 'free') as UserProfile['subscriptionTier'],
+    avatarUrl: row.custom_avatar_url ?? undefined,
     customAvatarUrl: row.custom_avatar_url ?? undefined,
     publicProfileEnabled: row.public_profile_enabled ?? true,
     publicDisplayName: row.public_display_name ?? row.full_name,
@@ -142,8 +144,9 @@ export const userProfileRepository = {
       values.push(patch.fullName.trim());
       updates.push(`full_name = $${values.length}`);
     }
-    if (patch.customAvatarUrl !== undefined) {
-      values.push(patch.customAvatarUrl);
+    const nextAvatar = patch.customAvatarUrl !== undefined ? patch.customAvatarUrl : patch.avatarUrl;
+    if (nextAvatar !== undefined) {
+      values.push(nextAvatar || null);
       updates.push(`custom_avatar_url = $${values.length}`);
     }
     if (patch.publicProfileEnabled !== undefined) {

@@ -47,6 +47,55 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
   const [currentWeight, setCurrentWeight] = useState<number>(user?.currentWeight || 84);
   const [targetWeight, setTargetWeight] = useState<number>(user?.targetWeight || 80);
   const [saving, setSaving] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
+
+  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
+      setAvatarMsg('Please select a PNG, JPEG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarMsg('Image must be 2MB or smaller.');
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarMsg(null);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        await api.uploadProfileAvatar(String(reader.result || ''));
+        await refreshUser();
+        setAvatarMsg('Profile picture updated!');
+      } catch (err: any) {
+        setAvatarMsg(err?.message || 'Failed to upload profile picture.');
+      } finally {
+        setAvatarBusy(false);
+      }
+    };
+    reader.onerror = () => {
+      setAvatarMsg('Unable to read selected image file.');
+      setAvatarBusy(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveAvatar = async () => {
+    setAvatarBusy(true);
+    setAvatarMsg(null);
+    try {
+      await api.removeProfileAvatar();
+      await refreshUser();
+      setAvatarMsg('Profile picture removed.');
+    } catch (err: any) {
+      setAvatarMsg(err?.message || 'Failed to remove profile picture.');
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,11 +121,40 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
       {/* Profile Card Header */}
       <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
         <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-5 text-center md:text-left">
-          <img
-            src={user?.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'}
-            alt="User profile"
-            className="w-20 h-20 rounded-full object-cover ring-4 ring-primary/30 shadow-lg"
-          />
+          <div className="flex flex-col items-center space-y-2">
+            <img
+              src={user?.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'}
+              alt="User profile"
+              className="w-20 h-20 rounded-full object-cover ring-4 ring-primary/30 shadow-lg"
+            />
+            <div className="flex items-center space-x-1.5">
+              <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold hover:bg-primary hover:text-white transition-colors">
+                {avatarBusy ? 'Uploading...' : 'Upload Photo'}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleAvatarSelected}
+                  disabled={avatarBusy}
+                  className="hidden"
+                />
+              </label>
+              {user?.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  disabled={avatarBusy}
+                  className="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 text-[10px] font-bold hover:bg-rose-500 hover:text-white transition-colors"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            {avatarMsg && (
+              <span className="text-[10px] font-bold text-primary max-w-[160px] text-center">
+                {avatarMsg}
+              </span>
+            )}
+          </div>
           <div>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
               <h2 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark">

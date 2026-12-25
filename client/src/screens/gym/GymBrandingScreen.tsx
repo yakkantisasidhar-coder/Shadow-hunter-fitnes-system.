@@ -32,6 +32,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
   // Branding state
   const [branding, setBranding] = useState<GymBranding | null>(null);
   const [brandingForm, setBrandingForm] = useState({
+    gymName: '',
     primaryColor: '#7651D5',
     secondaryColor: '#A58AF5',
     logoUrl: '',
@@ -68,6 +69,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
       const res = await api.getGymBranding(gymId);
       setBranding(res.branding);
       setBrandingForm({
+        gymName: res.branding.gymName || user?.gymName || '',
         primaryColor: res.branding.primaryColor || '#7651D5',
         secondaryColor: res.branding.secondaryColor || '#A58AF5',
         logoUrl: res.branding.logoUrl || '',
@@ -107,6 +109,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
     try {
       setSavingBranding(true);
       await api.updateGymBranding(gymId, {
+        gymName: brandingForm.gymName,
         primaryColor: brandingForm.primaryColor,
         secondaryColor: brandingForm.secondaryColor,
         logoUrl: brandingForm.logoUrl,
@@ -279,17 +282,67 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
               </div>
             </div>
 
-            {/* Logo URL */}
+            {/* Official Gym Name */}
             <div>
-              <label className="block text-xs font-bold text-white/70 mb-2">Logo URL</label>
-              <div className="flex items-center gap-4">
-                <div className="flex-1">
+              <label className="block text-xs font-bold text-white/70 mb-2">Official Gym Name</label>
+              <input
+                type="text"
+                value={brandingForm.gymName}
+                onChange={(e) => setBrandingForm({ ...brandingForm, gymName: e.target.value })}
+                className="w-full bg-[#17151F] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                placeholder="Enter your official gym name"
+              />
+              <p className="text-[11px] text-white/40 mt-1">
+                Replaces default branding inside your gym&apos;s header, sidebar, and member experience.
+              </p>
+            </div>
+
+            {/* Gym Logo Upload & Preview */}
+            <div>
+              <label className="block text-xs font-bold text-white/70 mb-2">Gym Logo (Upload from Device or URL)</label>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="cursor-pointer px-4 py-2.5 rounded-2xl bg-primary/20 text-primary-light border border-primary/40 text-xs font-bold hover:bg-primary hover:text-white transition-colors">
+                  Upload Gym Logo
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
+                        alert('Please select a PNG, JPEG, WebP, or GIF image.');
+                        return;
+                      }
+                      if (file.size > 2 * 1024 * 1024) {
+                        alert('Logo file must be 2MB or smaller.');
+                        return;
+                      }
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        setBrandingForm((prev) => ({ ...prev, logoUrl: String(reader.result || '') }));
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
+                {brandingForm.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setBrandingForm((prev) => ({ ...prev, logoUrl: '' }))}
+                    className="px-3 py-2.5 rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-bold hover:bg-rose-500 hover:text-white transition-colors"
+                  >
+                    Remove Logo
+                  </button>
+                )}
+                <div className="flex-1 min-w-[200px]">
                   <input
                     type="text"
-                    value={brandingForm.logoUrl}
+                    value={brandingForm.logoUrl.startsWith('data:') ? '' : brandingForm.logoUrl}
                     onChange={(e) => setBrandingForm({ ...brandingForm, logoUrl: e.target.value })}
                     className="w-full bg-[#17151F] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
-                    placeholder="https://example.com/logo.png"
+                    placeholder={brandingForm.logoUrl.startsWith('data:') ? 'Uploaded image ready — click Save to apply' : 'https://example.com/logo.png'}
                   />
                 </div>
                 {brandingForm.logoUrl && (

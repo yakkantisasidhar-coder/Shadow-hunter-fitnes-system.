@@ -3,7 +3,7 @@ import { dbStore } from '../db/store.js';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { MuscleGroup, WorkoutHistoryItem } from '../types.js';
 import { getActiveBackend } from '../db/pg.js';
-import { fitnessRepository, RepositoryNotFoundError } from '../db/repositories/index.js';
+import { fitnessRepository, buildVerifiedAchievementsFromHistory, RepositoryNotFoundError } from '../db/repositories/index.js';
 
 export const workoutsRouter = Router();
 
@@ -43,7 +43,19 @@ workoutsRouter.get('/exercises', async (req, res, next) => {
 });
 
 // Get Single Exercise
-workoutsRouter.get('/exercises/:id', (req, res) => {
+workoutsRouter.get('/exercises/:id', async (req, res, next) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const exercise = await fitnessRepository.getExerciseById(
+        { userId: (req as any).user?.id || 'anon' },
+        String(req.params.id)
+      );
+      if (!exercise) return res.status(404).json({ error: 'Exercise not found' });
+      return res.json({ exercise });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const exercise = dbStore.getData().exercises.find(e => e.id === req.params.id);
   if (!exercise) return res.status(404).json({ error: 'Exercise not found' });
   res.json({ exercise });
@@ -76,7 +88,19 @@ workoutsRouter.get('/programs', async (req, res, next) => {
 });
 
 // Get Single Program
-workoutsRouter.get('/programs/:id', (req, res) => {
+workoutsRouter.get('/programs/:id', async (req, res, next) => {
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const program = await fitnessRepository.getWorkoutProgramById(
+        { userId: (req as any).user?.id || 'anon' },
+        String(req.params.id)
+      );
+      if (!program) return res.status(404).json({ error: 'Workout program not found' });
+      return res.json({ program });
+    } catch (err) {
+      return next(err);
+    }
+  }
   const program = dbStore.getData().workoutPrograms.find(p => p.id === req.params.id);
   if (!program) return res.status(404).json({ error: 'Workout program not found' });
 
@@ -246,4 +270,56 @@ workoutsRouter.get('/history', requireAuth, async (req: AuthenticatedRequest, re
       totalVolume
     }
   });
+});
+
+// Get Real User Activity Feed (Workouts + Verified Achievements + XP/Rank)
+workoutsRouter.get('/activities', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
+  try {
+    let history: any[] = [];
+    if (getActiveBackend() === 'postgres') {
+      history = await fitnessRepository.listOwnWorkoutHistory({ userId: req.user.id }, { limit: 50 });
+    } else {
+      history = (dbStore.getData().workoutHistory || []).filter((h) => h.userId === req.user!.id);
+    }
+
+    const { achievements, xpSummary } = buildVerifiedAchievementsFromHistory(history);
+    const activities: Array<{
+      id: string;
+      type: 'workout' | 'achievement' | 'xp' | 'milestone';
+      title: string;
+      description: string;
+      xpEarned: number;
+      timestamp: string;
+    }> = [];
+
+    for (const h of history) {
+      activities.push({
+        id: `act-wo-${h.id}`,
+        type: 'workout',
+        title: `Completed: ${h.programTitle}`,
+        description: `${h.durationMinutes} min • ${h.exercisesCount} exercises • ${h.totalSets} sets • ${h.totalVolumeKg} kg volume`,
+        xpEarned: 50,
+        timestamp: h.completedAt
+      });
+    }
+
+    for (const a of achievements.filter((item) => item.isUnlocked)) {
+      activities.push({
+        id: `act-ach-${a.id}`,
+        type: 'achievement',
+        title: `Achievement Unlocked: ${a.title}`,
+        description: a.description,
+        xpEarned: a.xpReward,
+        timestamp: a.unlockedAt || new Date().toISOString()
+      });
+    }
+
+    activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+    return res.json({ activities, xpSummary });
+  } catch (err) {
+    return next(err);
+  }
 });

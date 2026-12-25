@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Home, 
   Dumbbell, 
@@ -35,6 +35,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
 
 interface DesktopSidebarProps {
   currentScreen: string;
@@ -51,6 +52,32 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const { user } = useAuth();
   const isGymOwner = user?.role === 'gym_owner' || user?.role === 'super_admin';
   const isSuperAdmin = user?.role === 'super_admin';
+  const shouldApplyGymBranding = Boolean(
+    user?.gymId && user.role !== 'super_admin' && user.role !== 'individual'
+  );
+  const [gymBrand, setGymBrand] = useState<{ name: string; logoUrl?: string } | null>(null);
+
+  useEffect(() => {
+    if (!shouldApplyGymBranding || !user?.gymId) {
+      setGymBrand(null);
+      return;
+    }
+    let active = true;
+    api.getGymBranding(user.gymId)
+      .then((res) => {
+        if (!active || !res?.branding) return;
+        setGymBrand({
+          name: res.branding.gymName || user.gymName || 'Partner Gym',
+          logoUrl: res.branding.logoUrl || undefined
+        });
+      })
+      .catch(() => {
+        if (active && user.gymName) {
+          setGymBrand({ name: user.gymName });
+        }
+      });
+    return () => { active = false; };
+  }, [shouldApplyGymBranding, user?.gymId, user?.gymName]);
 
   const navSections = [
     {
@@ -91,6 +118,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       items: [
         { id: 'challenges', label: 'Fitness Challenges', icon: Trophy },
         { id: 'achievements', label: 'Achievements', icon: Award },
+        { id: 'activities', label: 'All Activities', icon: Activity },
         { id: 'leaderboards', label: 'Rankings & Boards', icon: Activity },
         { id: 'gym', label: 'Connected Gym', icon: Building2 },
         { id: 'gym-community', label: 'Trainer & Member Chat', icon: MessageSquare }
@@ -177,16 +205,24 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           onClick={() => onNavigate('home')}
           className="flex items-center space-x-3 cursor-pointer group"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-black shadow-lg shadow-primary/30 group-hover:scale-105 transition-transform">
-            SH
-          </div>
+          {gymBrand?.logoUrl ? (
+            <img
+              src={gymBrand.logoUrl}
+              alt={gymBrand.name}
+              className="w-10 h-10 rounded-xl object-cover shadow-lg flex-shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-black shadow-lg shadow-primary/30 group-hover:scale-105 transition-transform flex-shrink-0">
+              {gymBrand?.name ? gymBrand.name.slice(0, 2).toUpperCase() : 'SH'}
+            </div>
+          )}
           {!collapsed && (
             <div className="leading-tight overflow-hidden">
-              <span className="font-extrabold text-sm tracking-wider text-textPrimary-light dark:text-textPrimary-dark block">
-                SHADOW HUNTER
+              <span className="font-extrabold text-sm tracking-wider text-textPrimary-light dark:text-textPrimary-dark block truncate">
+                {gymBrand?.name ? gymBrand.name.toUpperCase() : 'SHADOW HUNTER'}
               </span>
-              <span className="text-[10px] font-semibold text-primary dark:text-primary-light uppercase tracking-widest block">
-                FITNESS SYSTEM
+              <span className="text-[10px] font-semibold text-primary dark:text-primary-light uppercase tracking-widest block truncate">
+                {gymBrand?.name ? 'GYM PORTAL' : 'FITNESS SYSTEM'}
               </span>
             </div>
           )}

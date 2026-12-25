@@ -1780,6 +1780,24 @@
       "role": "gym_member",
       "isVerified": true,
       "createdAt": "2026-12-23T08:57:26.200Z"
+    },
+    {
+      "id": "ath-1798208013892",
+      "shId": "7777000011",
+      "email": "ath-1798208013892@test.local",
+      "passwordHash": "x",
+      "role": "individual",
+      "isVerified": true,
+      "createdAt": "2026-12-25T14:13:33.892Z"
+    },
+    {
+      "id": "own-1798208013892",
+      "shId": "7777000022",
+      "email": "own-1798208013892@test.local",
+      "passwordHash": "x",
+      "role": "gym_owner",
+      "isVerified": true,
+      "createdAt": "2026-12-25T14:13:33.892Z"
     }
   ],
   "userProfiles": {
@@ -7529,7 +7547,20 @@
         }
       },
       "createdAt": "2026-12-23T08:57:26.200Z",
-      "updatedAt": "2026-12-23T08:57:26.200Z"
+      "updatedAt": "2026-12-23T08:57:26.200Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Owner A",
+      "publicBio": "Fitness enthusiast & facility leader.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 193,
+      "stateRank": 195,
+      "nationalRank": 200
     },
     "member-a-1798016246200": {
       "id": "member-a-1798016246200",
@@ -7541,7 +7572,55 @@
       "gymStatus": "approved",
       "subscriptionTier": "free",
       "createdAt": "2026-12-23T08:57:26.257Z",
-      "updatedAt": "2026-12-23T08:57:26.257Z"
+      "updatedAt": "2026-12-23T08:57:26.257Z",
+      "publicProfileEnabled": true,
+      "publicDisplayName": "Member A",
+      "publicBio": "Competitive strength athlete focusing on powerlifting and hypertrophy. Training with consistency on the Shadow Hunter system.",
+      "privacySettings": {
+        "showBio": true,
+        "showBadges": true,
+        "showChallenges": true,
+        "showConsistency": true,
+        "showRankings": true
+      },
+      "districtRank": 194,
+      "stateRank": 196,
+      "nationalRank": 201
+    },
+    "ath-1798208013892": {
+      "id": "ath-1798208013892",
+      "shId": "7777000011",
+      "email": "ath-1798208013892@test.local",
+      "fullName": "Athlete Test",
+      "role": "individual",
+      "subscriptionTier": "free",
+      "createdAt": "2026-12-25T14:13:33.892Z",
+      "updatedAt": "2026-12-25T14:13:34.243Z"
+    },
+    "own-1798208013892": {
+      "id": "own-1798208013892",
+      "shId": "7777000022",
+      "email": "own-1798208013892@test.local",
+      "fullName": "Gym Owner Test",
+      "role": "gym_owner",
+      "gymId": "gym-apex-1",
+      "gymStatus": "approved",
+      "subscriptionTier": "free",
+      "gymAccess": {
+        "gym-apex-1": {
+          "gymId": "gym-apex-1",
+          "role": "gym_owner",
+          "status": "active",
+          "permissions": [
+            "manage_branding",
+            "manage_members",
+            "view_financial_reports"
+          ],
+          "grantedAt": "2026-12-25T14:13:33.919Z"
+        }
+      },
+      "createdAt": "2026-12-25T14:13:33.919Z",
+      "updatedAt": "2026-12-25T14:13:33.919Z"
     }
   },
   "exercises": [
@@ -8181,6 +8260,17 @@
     }
   ],
   "workoutHistory": [
+    {
+      "id": "hist-1798208014092",
+      "userId": "ath-1798208013892",
+      "programTitle": "Strength Test Session",
+      "completedAt": "2026-12-25T14:13:34.092Z",
+      "durationMinutes": 45,
+      "caloriesBurned": 380,
+      "exercisesCount": 5,
+      "totalSets": 15,
+      "totalVolumeKg": 1200
+    },
     {
       "id": "hist-1795505669050",
       "userId": "user-athlete-1",
@@ -9951,7 +10041,7 @@
   "gyms": [
     {
       "id": "gym-apex-1",
-      "name": "Apex Performance Athletic Club",
+      "name": "Apex Elite Club",
       "ownerId": "user-owner-1",
       "ownerEmail": "owner@apexfitness.com",
       "ownerName": "Marcus Sterling",
@@ -9973,7 +10063,7 @@
       "createdAt": "2026-08-13T06:39:00.136Z",
       "claimStatus": "verified",
       "verificationStatus": "verified",
-      "logoUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=150&q=80",
+      "logoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       "coverImageUrl": "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
       "paymentSettings": {
         "autoRenewalReminderDays": 7,
@@ -11263,6 +11353,15 @@
     }
   ],
   "notifications": [
+    {
+      "id": "notif-1798208014115",
+      "userId": "ath-1798208013892",
+      "title": "Workout Logged!",
+      "message": "Great work! You crushed \"Strength Test Session\" and burned ~380 kcal.",
+      "type": "workout",
+      "read": false,
+      "createdAt": "2026-12-25T14:13:34.115Z"
+    },
     {
       "id": "notif-1795505681511",
       "userId": "user-member-1",
@@ -21684,6 +21783,19 @@
   ],
   "gymPayments": [
     {
+      "id": "gpay-1798016246933",
+      "gymId": "gym-apex-1",
+      "memberId": "member-a-1798016246200",
+      "memberName": "member-a-1798016246200@test.local",
+      "amount": 1800,
+      "paymentMethod": "online",
+      "transactionRef": "pay_gym_1798016246907",
+      "notes": "Online membership: Test Pro Plan (Order: order_test_1798016246889_4eae958d15de)",
+      "recordedBy": "member-a-1798016246200",
+      "recordedAt": "2026-12-23T08:57:26.933Z",
+      "receiptNumber": "RZP-8016246907"
+    },
+    {
       "id": "gpay-1798015512387",
       "gymId": "gym-apex-1",
       "memberId": "member-a-1798015512069",
@@ -22282,15 +22394,15 @@
   "gymBrandings": {
     "gym-apex-1": {
       "gymId": "gym-apex-1",
-      "gymName": "Apex Performance Athletic Club",
+      "gymName": "Apex Elite Club",
       "primaryColor": "#7651D5",
       "secondaryColor": "#A58AF5",
-      "logoUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=150&q=80",
+      "logoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       "coverImageUrl": "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
-      "tagline": "High Performance Strength, Conditioning & Scientific Recovery",
-      "customDomain": "apex.shadowhunter.fitness",
-      "whiteLabelEnabled": true,
-      "brandingTier": "white_label_pro"
+      "tagline": "High Performance Fitness",
+      "customDomain": "",
+      "whiteLabelEnabled": false,
+      "brandingTier": "standard"
     },
     "gym-titan-2": {
       "gymId": "gym-titan-2",

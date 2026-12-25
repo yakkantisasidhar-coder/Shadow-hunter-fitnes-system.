@@ -5,6 +5,7 @@ import { requireAuth, requireRole, requireGymPermission, AuthenticatedRequest } 
 import { triggerWhatsAppAttendanceNotification, triggerWhatsAppClassBookingNotification } from './whatsapp.js';
 import { getRazorpayRuntimeStatus, createRazorpayOrderOnGateway } from './subscriptions.js';
 import { getActiveBackend } from '../db/pg.js';
+import { withDbContext } from '../db/context.js';
 import {
   gymRepository,
   authRepository,
@@ -2969,9 +2970,46 @@ gymsRouter.post('/:id/claim', requireAuth, (req: AuthenticatedRequest, res: Resp
 // 7. WHITE-LABEL BRANDING & GALLERY SYSTEM
 // ==========================================
 
-// Get Gym Branding
-gymsRouter.get('/:id/branding', (req: Request, res: Response) => {
+// Helper to validate gym logo/cover images safely
+const GYM_IMG_MIME_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i;
+function isValidGymImageValue(raw: unknown): boolean {
+  if (raw === '' || raw === null || raw === undefined) return true;
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (trimmed === '') return true;
+  if (trimmed.startsWith('data:')) {
+    return GYM_IMG_MIME_RE.test(trimmed) && trimmed.length <= 3 * 1024 * 1024;
+  }
+  return /^https?:\/\/.+/i.test(trimmed) && trimmed.length <= 2048;
+}
+
+// Get Gym Branding (PostgreSQL + JSON parity)
+gymsRouter.get('/:id/branding', async (req: Request, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const gym = await gymRepository.getPublicGymById(gymId);
+      if (!gym) return res.status(404).json({ error: 'Gym not found' });
+      const rawBranding = (gym as any)?.branding_json || (gym as any)?.branding || {};
+      const branding = {
+        gymId,
+        gymName: gym.name || rawBranding.gymName || 'Athletic Facility',
+        primaryColor: rawBranding.primaryColor || '#7651D5',
+        secondaryColor: rawBranding.secondaryColor || '#A58AF5',
+        logoUrl: rawBranding.logoUrl !== undefined ? rawBranding.logoUrl : ((gym as any).logo_url || (gym as any).logoUrl || ''),
+        coverImageUrl: rawBranding.coverImageUrl !== undefined ? rawBranding.coverImageUrl : ((gym as any).cover_image_url || (gym as any).coverImageUrl || ''),
+        tagline: rawBranding.tagline || 'Professional Strength & Fitness Performance',
+        customDomain: rawBranding.customDomain || '',
+        whiteLabelEnabled: Boolean(rawBranding.whiteLabelEnabled),
+        brandingTier: rawBranding.brandingTier || 'standard'
+      };
+      return res.json({ branding });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
   const brandings = dbStore.getData().gymBrandings || {};
   const branding = brandings[gymId] || {
@@ -2990,23 +3028,80 @@ gymsRouter.get('/:id/branding', (req: Request, res: Response) => {
   res.json({ branding });
 });
 
-// Update Gym Branding
-gymsRouter.put('/:id/branding', requireAuth, requireGymPermission('manage_branding'), (req: AuthenticatedRequest, res: Response) => {
+// Update Gym Branding (Gym Owner / Authorized Manager only; supports gymName + logo upload/replace/remove)
+gymsRouter.put('/:id/branding', requireAuth, requireGymPermission('manage_branding'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const gymId = req.params.id as string;
+  const { gymName, primaryColor, secondaryColor, logoUrl, coverImageUrl, tagline, customDomain, whiteLabelEnabled, brandingTier } = req.body;
+
+  if (!isValidGymImageValue(logoUrl)) {
+    return res.status(400).json({ error: 'Invalid gym logo image. Allowed formats: PNG, JPEG, WebP, GIF up to 2MB.' });
+  }
+  if (!isValidGymImageValue(coverImageUrl)) {
+    return res.status(400).json({ error: 'Invalid cover image. Allowed formats: PNG, JPEG, WebP, GIF up to 2MB.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const updatedBranding = await withDbContext({ userId: req.user!.id, gymId }, async (db) => {
+        const curRes = await db.query(
+          `SELECT id, name, logo_url, cover_image_url, branding_json FROM public.gyms WHERE id = $1 LIMIT 1 FOR UPDATE`,
+          [gymId]
+        );
+        const cur = curRes.rows[0];
+        if (!cur) return null;
+        const curBrand = cur.branding_json || {};
+        const nextName = typeof gymName === 'string' && gymName.trim() ? gymName.trim() : cur.name;
+        const nextLogo = logoUrl !== undefined ? String(logoUrl || '') : (cur.logo_url || curBrand.logoUrl || '');
+        const nextCover = coverImageUrl !== undefined ? String(coverImageUrl || '') : (cur.cover_image_url || curBrand.coverImageUrl || '');
+        const nextBranding = {
+          ...curBrand,
+          gymId,
+          gymName: nextName,
+          primaryColor: primaryColor || curBrand.primaryColor || '#7651D5',
+          secondaryColor: secondaryColor || curBrand.secondaryColor || '#A58AF5',
+          logoUrl: nextLogo,
+          coverImageUrl: nextCover,
+          tagline: tagline !== undefined ? String(tagline) : (curBrand.tagline || 'High Performance Fitness'),
+          customDomain: customDomain !== undefined ? String(customDomain) : (curBrand.customDomain || ''),
+          whiteLabelEnabled: whiteLabelEnabled !== undefined ? Boolean(whiteLabelEnabled) : Boolean(curBrand.whiteLabelEnabled),
+          brandingTier: brandingTier || curBrand.brandingTier || 'standard'
+        };
+
+        await db.query(
+          `UPDATE public.gyms
+           SET name = $2,
+               logo_url = $3,
+               cover_image_url = $4,
+               branding_json = $5::jsonb,
+               updated_at = NOW()
+           WHERE id = $1`,
+          [gymId, nextName, nextLogo || null, nextCover || null, JSON.stringify(nextBranding)]
+        );
+        return nextBranding;
+      });
+      if (!updatedBranding) return res.status(404).json({ error: 'Gym not found' });
+      return res.json({ branding: updatedBranding });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
   const gym = dbStore.getData().gyms.find(g => g.id === gymId);
   if (!gym) return res.status(404).json({ error: 'Gym not found' });
 
-  const { primaryColor, secondaryColor, logoUrl, coverImageUrl, tagline, customDomain, whiteLabelEnabled, brandingTier } = req.body;
-
   if (!dbStore.getData().gymBrandings) dbStore.getData().gymBrandings = {};
+  const nextName = typeof gymName === 'string' && gymName.trim() ? gymName.trim() : gym.name;
+  gym.name = nextName;
+  if (logoUrl !== undefined) gym.logoUrl = logoUrl ? String(logoUrl) : undefined;
+  if (coverImageUrl !== undefined) gym.coverImageUrl = coverImageUrl ? String(coverImageUrl) : undefined;
 
   const branding: GymBranding = {
     gymId,
-    gymName: gym.name,
+    gymName: nextName,
     primaryColor: primaryColor || '#7651D5',
     secondaryColor: secondaryColor || '#A58AF5',
-    logoUrl: logoUrl !== undefined ? logoUrl : (gym.logoUrl || ''),
-    coverImageUrl: coverImageUrl !== undefined ? coverImageUrl : (gym.coverImageUrl || ''),
+    logoUrl: logoUrl !== undefined ? String(logoUrl || '') : (gym.logoUrl || ''),
+    coverImageUrl: coverImageUrl !== undefined ? String(coverImageUrl || '') : (gym.coverImageUrl || ''),
     tagline: tagline || 'High Performance Fitness',
     customDomain: customDomain || '',
     whiteLabelEnabled: !!whiteLabelEnabled,
@@ -3014,8 +3109,6 @@ gymsRouter.put('/:id/branding', requireAuth, requireGymPermission('manage_brandi
   };
 
   dbStore.getData().gymBrandings[gymId] = branding;
-  if (logoUrl) gym.logoUrl = logoUrl;
-  if (coverImageUrl) gym.coverImageUrl = coverImageUrl;
   dbStore.save();
 
   dbStore.addAuditLog({
@@ -3025,11 +3118,55 @@ gymsRouter.put('/:id/branding', requireAuth, requireGymPermission('manage_brandi
     action: 'UPDATE_GYM_BRANDING',
     targetType: 'gym',
     targetId: gymId,
-    details: `Updated white-label branding for ${gym.name} (Primary: ${branding.primaryColor})`,
+    details: `Updated branding for ${gym.name} (Primary: ${branding.primaryColor})`,
     ipAddress: req.ip || '127.0.0.1'
   });
 
   res.json({ branding });
+});
+
+// Get Gym-Scoped Activities (Strictly isolated per gymId; prevents cross-gym private activity reads)
+gymsRouter.get('/:id/activities', requireAuth, requireGymPermission('view_financial_reports'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = req.params.id as string;
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const activities = await withDbContext({ userId: req.user!.id, gymId }, async (db) => {
+        const resAud = await db.query(
+          `SELECT id, actor_email, actor_role, action, target_type, details, timestamp
+           FROM public.audit_logs
+           WHERE target_id = $1 OR details ILIKE $2
+           ORDER BY timestamp DESC
+           LIMIT 50`,
+          [gymId, `%${gymId}%`]
+        );
+        return resAud.rows.map((r: any) => ({
+          id: r.id,
+          type: String(r.action || 'event').toLowerCase().includes('payment') ? 'payment' : 'gym_event',
+          title: String(r.action || 'Gym Event').replace(/_/g, ' '),
+          description: r.details || '',
+          actorEmail: r.actor_email || undefined,
+          timestamp: r.timestamp
+        }));
+      });
+      return res.json({ activities });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const logs = (dbStore.getData().auditLogs || [])
+    .filter((l) => l.targetId === gymId || (l.details || '').includes(gymId))
+    .slice(0, 50)
+    .map((l) => ({
+      id: l.id,
+      type: l.action.toLowerCase().includes('payment') ? 'payment' : 'gym_event',
+      title: l.action.replace(/_/g, ' '),
+      description: l.details,
+      actorEmail: l.actorEmail,
+      timestamp: l.timestamp
+    }));
+  return res.json({ activities: logs });
 });
 
 // Get Gym Gallery
