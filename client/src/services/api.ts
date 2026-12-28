@@ -829,6 +829,52 @@ class ApiService {
     });
   }
 
+  // Three-Tier Payment Architecture APIs
+  public getIndividualThreeTierPlans() {
+    return this.request('/three-tier/individual/plans');
+  }
+
+  public getGymOwnerThreeTierPlans() {
+    return this.request('/three-tier/gym-owner/plans');
+  }
+
+  public getGymPaymentDestination(gymId: string) {
+    return this.request(`/three-tier/gyms/${gymId}/payment-destination`);
+  }
+
+  public updateGymPaymentDestination(gymId: string, payload: { upiId: string; accountHolderName: string; qrImageUrl?: string; isActive?: boolean }) {
+    return this.request(`/three-tier/gyms/${gymId}/payment-destination`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public getGymQrPayments(gymId: string) {
+    return this.request(`/three-tier/gyms/${gymId}/qr-payments`);
+  }
+
+  public reconcileGymQrPayment(gymId: string, paymentId: string, action: 'verify' | 'reject') {
+    return this.request(`/three-tier/gyms/${gymId}/qr-payments/${paymentId}/reconcile`, {
+      method: 'POST',
+      body: JSON.stringify({ action })
+    });
+  }
+
+  public getAdminThreeTierOverview() {
+    return this.request('/three-tier/admin/overview');
+  }
+
+  public getAdminThreeTierPlans() {
+    return this.request('/three-tier/admin/plans');
+  }
+
+  public updateAdminThreeTierPlan(planId: string, payload: any) {
+    return this.request(`/three-tier/admin/plans/${planId}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  }
+
   public getGymGallery(gymId: string) {
     return this.request(`/gyms/${gymId}/gallery`);
   }

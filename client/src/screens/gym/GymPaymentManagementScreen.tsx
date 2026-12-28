@@ -43,8 +43,8 @@ interface GymTransactionItem {
 }
 
 export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProps> = ({ onNavigate }) => {
-  const { user } = useAuth();
-  const gymId = user?.gymId || 'gym-apex-1';
+  const { user, isLoading: authLoading } = useAuth();
+  const gymId = user?.gymId || '';
 
   const [activeTab, setActiveTab] = useState<'overview' | 'plans' | 'transactions' | 'history' | 'settings'>('overview');
   const [loading, setLoading] = useState(true);
@@ -73,6 +73,11 @@ export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProp
   });
   const [savingSettings, setSavingSettings] = useState(false);
 
+  // Direct Gym Owner UPI Destination & Pending QR Payments (Flow B)
+  const [upiForm, setUpiForm] = useState({ upiId: '', accountHolderName: '', isActive: true, isVerified: false });
+  const [savingUpi, setSavingUpi] = useState(false);
+  const [qrPayments, setQrPayments] = useState<any[]>([]);
+
   // Filters for Payment History
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'success' | 'failed' | 'pending'>('all');
@@ -93,6 +98,10 @@ export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProp
   const [savingPlan, setSavingPlan] = useState(false);
 
   const loadData = async () => {
+    if (!gymId) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
@@ -106,6 +115,22 @@ export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProp
         allowOnlineRazorpay: res.settings.allowOnlineRazorpay !== false,
         gracePeriodDays: res.settings.gracePeriodDays ?? 3
       });
+      api.getGymPaymentDestination(gymId)
+        .then((d) => {
+          const dest = d?.destination;
+          if (dest) {
+            setUpiForm({
+              upiId: dest.upiId || dest.upi_id || '',
+              accountHolderName: dest.accountHolderName || dest.account_holder_name || '',
+              isActive: dest.isActive !== false && dest.is_active !== false,
+              isVerified: Boolean(dest.isVerified || dest.is_verified)
+            });
+          }
+        })
+        .catch(() => {});
+      api.getGymQrPayments(gymId)
+        .then((q) => setQrPayments(q?.payments || []))
+        .catch(() => {});
     } catch (err: any) {
       setError(err?.message || 'Unable to load gym payment management data.');
     } finally {
@@ -114,6 +139,10 @@ export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProp
   };
 
   useEffect(() => {
+    if (!gymId) {
+      setLoading(false);
+      return;
+    }
     loadData();
   }, [gymId]);
 
@@ -232,6 +261,39 @@ export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProp
       return true;
     });
   }, [transactions, statusFilter, dateFilter, searchQuery]);
+
+  if (authLoading) {
+    return (
+      <div className="max-w-3xl mx-auto py-16 text-center space-y-3">
+        <RefreshCw size={24} className="animate-spin text-primary mx-auto" />
+        <p className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
+          Loading gym payment workspace...
+        </p>
+      </div>
+    );
+  }
+
+  if (!gymId) {
+    return (
+      <div className="max-w-2xl mx-auto py-16">
+        <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-center space-y-3">
+          <AlertCircle size={28} className="text-rose-500 mx-auto" />
+          <h2 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
+            Gym Facility Unavailable
+          </h2>
+          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            No authorized gym facility is linked to your account. Please contact platform support or select a valid gym workspace.
+          </p>
+          <button
+            onClick={() => onNavigate('gym-manage')}
+            className="mt-2 px-4 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary"
+          >
+            Back to Gym Management
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
@@ -644,34 +706,100 @@ export const GymPaymentManagementScreen: React.FC<GymPaymentManagementScreenProp
             <div className="flex items-center space-x-2">
               <ShieldCheck size={18} className="text-primary" />
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
-                Razorpay Gateway Status
+                Direct Gym UPI Destination (Member Memberships)
               </h3>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between p-3 rounded-xl bg-surface-light dark:bg-[#1b1926]">
-                <span>Active Mode</span>
-                <span className="font-black uppercase">{razorpay.mode}</span>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold mb-1">Gym UPI ID</label>
+                <input
+                  type="text"
+                  value={upiForm.upiId}
+                  onChange={(e) => setUpiForm({ ...upiForm, upiId: e.target.value })}
+                  placeholder="yourgym@upi"
+                  className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark"
+                />
               </div>
-              <div className="flex justify-between p-3 rounded-xl bg-surface-light dark:bg-[#1b1926]">
-                <span>API Credentials</span>
-                <span className={razorpay.configured ? 'text-emerald-500 font-bold' : 'text-rose-500 font-bold'}>
-                  {razorpay.configured ? 'Configured' : 'Missing Key/Secret'}
+              <div>
+                <label className="block font-bold mb-1">Account Holder / Business Name</label>
+                <input
+                  type="text"
+                  value={upiForm.accountHolderName}
+                  onChange={(e) => setUpiForm({ ...upiForm, accountHolderName: e.target.value })}
+                  placeholder="Official Gym Name"
+                  className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark"
+                />
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-light dark:bg-[#1b1926]">
+                <span>Verification Status</span>
+                <span className={upiForm.isVerified ? 'text-emerald-500 font-bold' : 'text-amber-500 font-bold'}>
+                  {upiForm.isVerified ? 'Verified' : 'Pending Verification'}
                 </span>
               </div>
-              <div className="flex justify-between p-3 rounded-xl bg-surface-light dark:bg-[#1b1926]">
-                <span>Webhook Signature Secret</span>
-                <span className={razorpay.webhookConfigured ? 'text-emerald-500 font-bold' : 'text-amber-500 font-bold'}>
-                  {razorpay.webhookConfigured ? 'Configured' : 'Not Configured'}
-                </span>
-              </div>
+              <button
+                type="button"
+                disabled={savingUpi}
+                onClick={async () => {
+                  setSavingUpi(true);
+                  setError(null);
+                  try {
+                    await api.updateGymPaymentDestination(gymId, {
+                      upiId: upiForm.upiId,
+                      accountHolderName: upiForm.accountHolderName,
+                      isActive: upiForm.isActive
+                    });
+                    setNotice('Direct UPI payment destination saved.');
+                    await loadData();
+                  } catch (err: any) {
+                    setError(err?.message || 'Failed to save UPI destination.');
+                  } finally {
+                    setSavingUpi(false);
+                  }
+                }}
+                className="w-full py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold disabled:opacity-50"
+              >
+                {savingUpi ? 'Saving UPI...' : 'Save Direct UPI Destination'}
+              </button>
             </div>
-            {!razorpay.configured && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs">
-                Razorpay gateway credentials are not configured on the backend server. Contact platform administration.
+            {qrPayments.filter((q) => q.status === 'pending_reconciliation').length > 0 && (
+              <div className="pt-3 border-t border-surface-borderLight dark:border-surface-borderDark space-y-2">
+                <h4 className="text-xs font-black text-amber-500 uppercase">Pending UPI QR Reconciliations</h4>
+                {qrPayments.filter((q) => q.status === 'pending_reconciliation').map((qp) => (
+                  <div key={qp.id} className="p-3 rounded-xl bg-surface-light dark:bg-[#1b1926] flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div className="font-bold">{qp.planName} • ₹{qp.amountInr}</div>
+                      <div className="text-[10px] font-mono opacity-75">{qp.paymentReference} {qp.utrReference ? `• UTR: ${qp.utrReference}` : ''}</div>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await api.reconcileGymQrPayment(gymId, qp.id, 'verify');
+                          setNotice(`Verified ${qp.paymentReference}.`);
+                          loadData();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500 text-white font-bold text-[10px]"
+                      >
+                        Verify
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await api.reconcileGymQrPayment(gymId, qp.id, 'reject');
+                          setNotice(`Rejected ${qp.paymentReference}.`);
+                          loadData();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-bold text-[10px]"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
             <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
-              For security, Razorpay secret keys and webhook secrets are managed strictly on the backend server.
+              Member membership payments route directly to your gym&apos;s UPI destination. Memberships activate only after authorized reconciliation.
             </p>
           </div>
         </div>
