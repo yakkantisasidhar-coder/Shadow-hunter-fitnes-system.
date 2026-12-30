@@ -42,7 +42,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
   return (
     <div className="space-y-6">
       {/* Super Admin Top Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#17151F] via-[#241f35] to-primary p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C1628] via-[#162947] to-primary p-6 md:p-8 text-white shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary/30 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2 border border-primary/40">
@@ -77,8 +77,8 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
 
       {/* Primary Metrics Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Platform Users
           </span>
           <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
@@ -89,8 +89,8 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Approved Gyms
           </span>
           <span className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
@@ -101,8 +101,8 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Verified Gross Revenue
           </span>
           <span className="text-2xl font-black text-emerald-500 mt-1 block">
@@ -113,14 +113,14 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Verified Sessions
           </span>
-          <span className="text-2xl font-black text-indigo-500 mt-1 block">
+          <span className="text-2xl font-black text-primary-hover mt-1 block">
             {metrics?.totalWorkoutsLogged || 3} Workouts
           </span>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 block">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">
             Zero synthetic data
           </span>
         </div>
@@ -141,14 +141,14 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
             desc: 'Search, review athlete profiles, suspend non-compliant users, and restore access.',
             screen: 'admin-users',
             icon: Users,
-            color: 'text-indigo-400'
+            color: 'text-primary'
           },
           {
             title: 'Gym Facility Management',
             desc: 'Review submitted gym applications, approve partnerships, and suspend non-compliant facilities.',
             screen: 'admin-gyms',
             icon: Building2,
-            color: 'text-indigo-500'
+            color: 'text-primary-hover'
           },
           {
             title: 'Subscription & Entitlement Centre',
@@ -198,21 +198,21 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
             <div
               key={i}
               onClick={() => onNavigate(mod.screen)}
-              className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary/60 cursor-pointer transition-all shadow-sm flex flex-col justify-between group"
+              className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary/60 cursor-pointer transition-all shadow-sm flex flex-col justify-between group"
             >
               <div>
-                <div className={`w-12 h-12 rounded-2xl bg-surface-light dark:bg-[#1b1926] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform ${mod.color}`}>
+                <div className={`w-12 h-12 rounded-2xl bg-surface-light dark:bg-[#10294D] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform ${mod.color}`}>
                   <Icon size={24} />
                 </div>
                 <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
                   {mod.title}
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 leading-relaxed">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
                   {mod.desc}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between text-xs font-bold text-primary dark:text-primary-light">
+              <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between text-xs font-bold text-primary dark:text-primary-light">
                 <span>Access Console</span>
                 <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
               </div>

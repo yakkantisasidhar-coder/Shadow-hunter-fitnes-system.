@@ -257,7 +257,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Session Completed!
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Excellent effort. Your training metrics for <strong>{programTitle}</strong> have been permanently recorded.
           </p>
         </div>
@@ -268,9 +268,9 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-3 p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="grid grid-cols-3 gap-3 p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <div>
-            <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold block">
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold block">
               Active Time
             </span>
             <span className="text-lg font-black text-primary dark:text-primary-light">
@@ -278,7 +278,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             </span>
           </div>
           <div>
-            <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold block">
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold block">
               Calories Burned
             </span>
             <span className="text-lg font-black text-orange-500">
@@ -286,7 +286,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             </span>
           </div>
           <div>
-            <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold block">
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold block">
               Total Volume
             </span>
             <span className="text-lg font-black text-emerald-500">
@@ -298,7 +298,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
         <div className="flex space-x-3">
           <button
             onClick={() => onNavigate('workout-history')}
-            className="flex-1 py-3 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+            className="flex-1 py-3 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
           >
             Review History
           </button>
@@ -319,7 +319,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
       <div className="flex items-center justify-between">
         <button
           onClick={() => setShowExitModal(true)}
-          className="flex items-center space-x-1 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors"
+          className="flex items-center space-x-1 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Exit Player</span>
@@ -328,19 +328,19 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
         <div className="flex items-center space-x-4">
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary"
+            className="text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary"
             title={soundEnabled ? 'Mute Chimes' : 'Unmute Chimes'}
           >
             {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
-          <div className="text-sm font-black font-mono px-3 py-1 rounded-xl bg-surface-light dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-primary dark:text-primary-light">
+          <div className="text-sm font-black font-mono px-3 py-1 rounded-xl bg-surface-light dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-primary dark:text-primary-light">
             {formatTime(workoutSeconds)}
           </div>
         </div>
       </div>
 
       {/* Main Exercise Card */}
-      <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark p-6 md:p-8 shadow-sm space-y-6">
+      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] p-6 md:p-8 shadow-sm space-y-6">
         {/* Progress Dots */}
         <div className="flex justify-between items-center">
           <span className="text-[10px] font-black uppercase tracking-wider text-primary dark:text-primary-light">
@@ -370,15 +370,15 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           <h2 className="text-xl md:text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
             {currentExercise.name}
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             {currentExercise.cue}
           </p>
         </div>
 
         {/* Visual Demonstration Studio */}
-        <div className="rounded-3xl bg-gradient-to-b from-surface-light dark:from-[#1b1926] to-transparent border border-surface-borderLight dark:border-surface-borderDark p-6 flex flex-col items-center justify-center relative overflow-hidden">
+        <div className="rounded-3xl bg-gradient-to-b from-surface-light dark:from-[#10294D] to-transparent border border-surface-borderLight dark:border-[#1E3459] p-6 flex flex-col items-center justify-center relative overflow-hidden">
           {/* Anatomical Schematic SVG & Motion Visualization */}
-          <div className="relative w-full max-w-sm h-48 flex items-center justify-center bg-black/5 dark:bg-black/20 rounded-2xl border border-surface-borderLight dark:border-surface-borderDark overflow-hidden">
+          <div className="relative w-full max-w-sm h-48 flex items-center justify-center bg-black/5 dark:bg-black/20 rounded-2xl border border-surface-borderLight dark:border-[#1E3459] overflow-hidden">
             <svg viewBox="0 0 200 120" className="w-full h-full text-primary drop-shadow-md">
               {/* Bench or Platform */}
               <rect x="30" y="80" width="140" height="8" rx="3" fill="currentColor" opacity="0.3" />
@@ -392,12 +392,12 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
               {/* Barbell / Load Moving along Biomechanical Path */}
               <g className={`transition-all duration-700 ${!isPaused ? 'translate-y-[-12px]' : ''}`}>
                 <line x1="60" y1="52" x2="140" y2="52" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                <rect x="62" y="42" width="6" height="20" rx="2" fill="#7651D5" />
-                <rect x="132" y="42" width="6" height="20" rx="2" fill="#7651D5" />
+                <rect x="62" y="42" width="6" height="20" rx="2" fill="#0878F9" />
+                <rect x="132" y="42" width="6" height="20" rx="2" fill="#0878F9" />
               </g>
 
               {/* Muscle Zone Highlight */}
-              <ellipse cx="95" cy="68" rx="14" ry="7" fill="#7651D5" opacity="0.5" className="animate-pulse" />
+              <ellipse cx="95" cy="68" rx="14" ry="7" fill="#0878F9" opacity="0.5" className="animate-pulse" />
             </svg>
 
             <span className="absolute bottom-2 right-3 text-[10px] font-mono uppercase text-surface-mutedLight px-2 py-0.5 rounded bg-white/40 dark:bg-black/40 backdrop-blur-sm">
@@ -406,7 +406,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           </div>
 
           <div className="mt-3 flex items-center justify-between w-full max-w-sm text-xs font-bold">
-            <span className="text-surface-mutedLight dark:text-surface-mutedDark">Target: <strong className="text-primary">{currentExercise.muscle}</strong></span>
+            <span className="text-surface-mutedLight dark:text-[#94A6C2]">Target: <strong className="text-primary">{currentExercise.muscle}</strong></span>
             <span className="text-emerald-500 flex items-center space-x-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
               <span>Real-Time Tempo 2-0-1-0</span>
@@ -416,7 +416,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
 
         {/* Set Matrix */}
         <div className="space-y-3">
-          <div className="flex justify-between items-center text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-1">
+          <div className="flex justify-between items-center text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] mb-1">
             <span>Working Sets Progression</span>
             <span>Target: {currentExercise.reps} Reps per set</span>
           </div>
@@ -436,7 +436,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
                       : isCurrent
                       ? 'border-primary bg-primary/10 text-primary dark:text-primary-light font-black shadow-sm ring-1 ring-primary'
-                      : 'border-surface-borderLight dark:border-surface-borderDark opacity-50'
+                      : 'border-surface-borderLight dark:border-[#1E3459] opacity-50'
                   }`}
                 >
                   <span className="text-[10px] block uppercase font-bold">Set {setNum}</span>
@@ -449,9 +449,9 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
           </div>
 
           {/* Real-time Set Metric Input */}
-          <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark grid grid-cols-2 gap-3">
+          <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-1">
+              <label className="block text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2] mb-1">
                 Load Weight (kg)
               </label>
               <input
@@ -461,11 +461,11 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
                 step="0.5"
                 value={inputWeight}
                 onChange={e => setInputWeight(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-extrabold"
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-extrabold"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-1">
+              <label className="block text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2] mb-1">
                 Completed Reps
               </label>
               <input
@@ -474,7 +474,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
                 max="100"
                 value={inputReps}
                 onChange={e => setInputReps(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-extrabold"
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-extrabold"
               />
             </div>
           </div>
@@ -510,7 +510,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             <button
               onClick={handlePrevExercise}
               disabled={currentIndex === 0}
-              className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold flex items-center justify-center space-x-1.5 disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5"
+              className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center justify-center space-x-1.5 disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5"
             >
               <SkipBack size={15} />
               <span>Previous</span>
@@ -518,7 +518,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
 
             <button
               onClick={() => setIsPaused(!isPaused)}
-              className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
+              className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
             >
               {isPaused ? <Play size={16} fill="currentColor" /> : <Pause size={16} />}
             </button>
@@ -526,7 +526,7 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
             <button
               onClick={handleNextExercise}
               disabled={currentIndex === routine.length - 1}
-              className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold flex items-center justify-center space-x-1.5 disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5"
+              className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center justify-center space-x-1.5 disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/5"
             >
               <span>Next Drill</span>
               <SkipForward size={15} />
@@ -538,17 +538,17 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
       {/* Exit Confirmation Modal */}
       {showExitModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
             <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
               Exit Active Session?
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
               Exiting without completing will discard unrecorded sets for this session. Are you sure you want to return to workouts?
             </p>
             <div className="flex space-x-2 pt-2">
               <button
                 onClick={() => setShowExitModal(false)}
-                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
               >
                 Resume
               </button>

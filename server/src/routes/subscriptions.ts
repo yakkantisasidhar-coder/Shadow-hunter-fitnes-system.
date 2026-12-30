@@ -86,6 +86,10 @@ export async function createRazorpayOrderOnGateway(input: {
     return { orderId: String(data.id), keyId, mode: status.mode };
   }
 
+  if (status.mode === 'unconfigured' && process.env.NODE_ENV === 'production') {
+    throw new Error('Payment gateway is not configured on this server.');
+  }
+
   return {
     orderId: `order_test_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`,
     keyId: keyId || 'rzp_test_shadow_hunter_demo',

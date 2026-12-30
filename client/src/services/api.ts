@@ -45,9 +45,6 @@ class ApiService {
     if (this.token) {
       headers['Authorization'] = `Bearer ${this.token}`;
     }
-    if (this.currentUserId) {
-      headers['x-user-id'] = this.currentUserId;
-    }
     return headers;
   }
 

@@ -105,7 +105,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
         <div>
           <button
             onClick={() => onNavigate('admin-dashboard')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
@@ -118,15 +118,15 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
               Master Clearance
             </span>
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Centrally lookup gyms by permanent ID or registered email, manage SaaS plan tiers, adjust member/staff limits, and enforce entitlements.
           </p>
         </div>
       </div>
 
       {/* Search Bar */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex items-center space-x-3">
-        <Search size={18} className="text-surface-mutedLight dark:text-surface-mutedDark" />
+      <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex items-center space-x-3">
+        <Search size={18} className="text-surface-mutedLight dark:text-[#94A6C2]" />
         <input
           type="text"
           value={searchQuery}
@@ -146,10 +146,10 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
           return (
             <div
               key={gym.id}
-              className={`p-6 rounded-3xl bg-white dark:bg-[#252330] border shadow-sm flex flex-col justify-between space-y-4 transition-all ${
+              className={`p-6 rounded-3xl bg-white dark:bg-[#11203A] border shadow-sm flex flex-col justify-between space-y-4 transition-all ${
                 isSuspended
                   ? 'border-rose-500/40 bg-rose-500/5'
-                  : 'border-surface-borderLight dark:border-surface-borderDark hover:border-primary/40'
+                  : 'border-surface-borderLight dark:border-[#1E3459] hover:border-primary/40'
               }`}
             >
               <div>
@@ -184,15 +184,15 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                   </span>
                 </div>
 
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                   Owner: <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{gym.ownerName}</span> ({item.ownerPermanentId})
                 </p>
-                <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                   {gym.ownerEmail} &bull; {gym.city}
                 </p>
 
                 {/* Plan Metrics */}
-                <div className="mt-4 p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] space-y-2 text-xs">
+                <div className="mt-4 p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] space-y-2 text-xs">
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] uppercase font-bold text-surface-mutedLight">SaaS Plan</span>
                     <span className="font-black text-primary">{ent.planName}</span>
@@ -228,7 +228,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center space-x-2">
+              <div className="pt-2 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center space-x-2">
                 <button
                   onClick={() => handleOpenEdit(item)}
                   className="flex-1 py-2 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center justify-center space-x-1 shadow-sm"
@@ -239,7 +239,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
 
                 <button
                   onClick={() => onNavigate('public-gym', gym.id)}
-                  className="px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
+                  className="px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
                   title="View Public Gym Profile"
                 >
                   Profile
@@ -253,11 +253,11 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
       {/* Edit Entitlement Modal */}
       {editModalOpen && selectedGym && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-lg w-full space-y-4 border border-surface-borderLight dark:border-surface-borderDark shadow-xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-lg w-full space-y-4 border border-surface-borderLight dark:border-[#1E3459] shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
               Modify Subscription Entitlements: {selectedGym.gym.name}
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Permanent ID: <span className="font-mono text-primary font-bold">{selectedGym.gymPermanentId}</span>
             </p>
 
@@ -267,7 +267,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                 <select
                   value={editForm.planName}
                   onChange={(e) => setEditForm({ ...editForm, planName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 >
                   <option value="Shadow Hunter Starter Tier">Starter Tier (Up to 150 members)</option>
                   <option value="Shadow Hunter Pro Partner">Pro Tier (Up to 500 members)</option>
@@ -282,7 +282,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                   <select
                     value={editForm.status}
                     onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   >
                     <option value="active">Active Standing</option>
                     <option value="trial">Trial Access</option>
@@ -299,7 +299,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                     required
                     value={editForm.expiryDate}
                     onChange={(e) => setEditForm({ ...editForm, expiryDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   />
                 </div>
               </div>
@@ -314,7 +314,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                     max={10000}
                     value={editForm.maxMembers}
                     onChange={(e) => setEditForm({ ...editForm, maxMembers: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   />
                 </div>
 
@@ -327,7 +327,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                     max={100}
                     value={editForm.maxStaff}
                     onChange={(e) => setEditForm({ ...editForm, maxStaff: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   />
                 </div>
               </div>
@@ -340,7 +340,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                   max={100}
                   value={editForm.discountPercent}
                   onChange={(e) => setEditForm({ ...editForm, discountPercent: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -351,7 +351,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                   value={editForm.notes}
                   onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
                   placeholder="Reason for extension, plan modification, or special override..."
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -359,7 +359,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
                 <button
                   type="button"
                   onClick={() => setEditModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold border border-surface-borderLight dark:border-surface-borderDark"
+                  className="px-4 py-2 rounded-xl text-xs font-bold border border-surface-borderLight dark:border-[#1E3459]"
                 >
                   Cancel
                 </button>

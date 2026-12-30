@@ -75,7 +75,7 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
       <div>
         <button
           onClick={() => onNavigate('settings')}
-          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Account Settings</span>
@@ -83,27 +83,27 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Privacy & Security Safeguards
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
           Manage identity security, multi-factor verification, and public profile privacy controls.
         </p>
       </div>
 
       {/* Public Profile Privacy Controls */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark flex items-center space-x-2">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] flex items-center space-x-2">
           <Shield size={14} className="text-primary" />
           <span>Public Profile & Discovery Preferences</span>
         </h3>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
           Decide whether other athletes can view your profile on district, state, and national leaderboards. By default, confidential measurements, weight logs, and billing details are strictly protected.
         </p>
 
-        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
+        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
           <div>
             <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Enable Public Athlete Profile
             </h4>
-            <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
               Allows your display name, public badges, and verified rank to appear on leaderboards.
             </span>
           </div>
@@ -117,7 +117,7 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
               user?.publicProfileEnabled !== false
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-surface-light dark:bg-[#252330] text-surface-mutedLight dark:text-surface-mutedDark'
+                : 'bg-surface-light dark:bg-[#11203A] text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             {user?.publicProfileEnabled !== false ? 'Enabled' : 'Private'}
@@ -142,8 +142,8 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
       </div>
 
       {/* Security Credentials */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
           Authentication Protection
         </h3>
 
@@ -152,7 +152,7 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Multi-Factor Authentication (2FA)
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Requires a one-time cryptographic code on new device sign-ins
             </p>
           </div>
@@ -166,18 +166,18 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
           </button>
         </div>
 
-        <div className="pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between">
+        <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between">
           <div>
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Password Security
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Last rotated 45 days ago &bull; Strong hashing algorithm
             </p>
           </div>
           <button
             onClick={() => onNavigate('forgot-password')}
-            className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
+            className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
           >
             Update Password
           </button>
@@ -185,8 +185,8 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
       </div>
 
       {/* Active Device Sessions */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
           Authorized Device Sessions
         </h3>
 
@@ -194,13 +194,13 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
           {activeSessions.map((session, i) => (
             <div
               key={i}
-              className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between text-xs"
+              className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between text-xs"
             >
               <div>
                 <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                   {session.device}
                 </span>
-                <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                   IP: {session.ip} &bull; {session.location}
                 </span>
               </div>
@@ -222,8 +222,8 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
       </div>
 
       {/* Data Export & Deletion */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
           Data Rights & Deletion
         </h3>
 
@@ -232,26 +232,26 @@ export const PrivacySecurityScreen: React.FC<PrivacySecurityScreenProps> = ({ on
             <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Export Athlete Profile Data
             </h4>
-            <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
               Download your complete biometric history, workouts, and macro logs in JSON format.
             </p>
           </div>
           <button
             onClick={handleExportData}
             disabled={exportLoading}
-            className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 flex items-center space-x-1"
+            className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 flex items-center space-x-1"
           >
             <Download size={14} />
             <span>{exportLoading ? 'Compiling...' : 'Export JSON'}</span>
           </button>
         </div>
 
-        <div className="pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between">
+        <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between">
           <div>
             <h4 className="text-xs font-bold text-rose-500">
               Permanent Account Deletion
             </h4>
-            <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
               Permanently purges your account credentials, workouts, and subscriptions.
             </p>
           </div>

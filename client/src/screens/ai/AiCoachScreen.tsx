@@ -102,7 +102,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
     const cType = aiStatus?.contextType || user?.role || 'athlete';
     switch (cType) {
       case 'super_admin':
-        return { label: 'Platform Super Host Context', color: 'bg-purple-500/10 text-purple-500 border-purple-500/20' };
+        return { label: 'Platform Super Host Context', color: 'bg-primary-hover/10 text-primary-hover border-primary-hover/20' };
       case 'gym_owner':
         return { label: 'Facility Owner Context (Scoped to Your Gym)', color: 'bg-blue-500/10 text-blue-500 border-blue-500/20' };
       case 'trainer':
@@ -166,7 +166,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
   return (
     <div className="max-w-4xl mx-auto h-[calc(100vh-140px)] flex flex-col space-y-3">
       {/* Header Info Banner */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-md shadow-primary/25 shrink-0">
             <Sparkles size={20} />
@@ -180,7 +180,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
                 {roleBadgeInfo.label}
               </span>
             </div>
-            <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+            <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
               Calibrated to: {user?.fullName || 'Athlete'} &bull; Goal: {user?.fitnessGoal?.replace('_', ' ').toUpperCase() || 'GENERAL FITNESS'}
             </p>
           </div>
@@ -203,7 +203,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
           {/* Clear History Button */}
           <button
             onClick={() => setShowClearConfirm(true)}
-            className="p-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark hover:text-red-500 hover:border-red-500/30 transition-colors"
+            className="p-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:text-red-500 hover:border-red-500/30 transition-colors"
             title="Reset Conversation"
           >
             <Trash2 size={16} />
@@ -212,7 +212,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark space-y-4 shadow-sm">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] space-y-4 shadow-sm">
         {messages.map((msg) => {
           const isUser = msg.role === 'user';
           return (
@@ -234,7 +234,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
                 className={`max-w-[85%] rounded-3xl p-4 text-xs leading-relaxed ${
                   isUser
                     ? 'bg-primary text-white rounded-tr-none shadow-md shadow-primary/20'
-                    : 'bg-surface-light dark:bg-[#1b1926] text-textPrimary-light dark:text-textPrimary-dark rounded-tl-none border border-surface-borderLight dark:border-surface-borderDark'
+                    : 'bg-surface-light dark:bg-[#10294D] text-textPrimary-light dark:text-textPrimary-dark rounded-tl-none border border-surface-borderLight dark:border-[#1E3459]'
                 }`}
               >
                 <div className="whitespace-pre-wrap font-medium">
@@ -253,7 +253,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
             <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center ring-1 ring-primary/30">
               <Bot size={15} />
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] rounded-tl-none flex items-center space-x-1.5 border border-surface-borderLight dark:border-surface-borderDark">
+            <div className="px-4 py-3 rounded-2xl bg-surface-light dark:bg-[#10294D] rounded-tl-none flex items-center space-x-1.5 border border-surface-borderLight dark:border-[#1E3459]">
               <span className="w-2 h-2 rounded-full bg-primary animate-bounce" />
               <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:0.2s]" />
               <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:0.4s]" />
@@ -277,7 +277,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
           <button
             key={i}
             onClick={() => handleSend(prompt)}
-            className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary whitespace-nowrap transition-colors"
+            className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary whitespace-nowrap transition-colors"
           >
             {prompt}
           </button>
@@ -297,7 +297,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask for custom workouts, macro targets, student periodization, or gym analytics..."
-          className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+          className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
         />
         <button
           type="submit"
@@ -309,25 +309,25 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
       </form>
 
       {/* Health & Clinical Disclaimer */}
-      <p className="text-[10px] text-center text-surface-mutedLight dark:text-surface-mutedDark opacity-75">
+      <p className="text-[10px] text-center text-surface-mutedLight dark:text-[#94A6C2] opacity-75">
         Educational athletic and operational guidance only. Not medical diagnosis or prescription. Multi-tenant privacy boundaries strictly enforced.
       </p>
 
       {/* Clear Conversation Confirmation Modal */}
       {showClearConfirm && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
             <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
               Reset Conversation?
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
               This will clear your current chat history and restart your AI coach calibration session. This cannot be undone.
             </p>
             <div className="flex space-x-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
               >
                 Cancel
               </button>

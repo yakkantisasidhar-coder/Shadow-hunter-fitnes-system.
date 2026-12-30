@@ -2,6 +2,7 @@ import React from 'react';
 import { Sun, Moon, Bell, Menu, Shield } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { BrandLogo, FITNESS_PHOTOS } from '../ui/BrandLogo';
 
 interface TopHeaderProps {
   currentScreen: string;
@@ -69,37 +70,44 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="h-16 bg-white/95 dark:bg-[#1a1824]/95 backdrop-blur-md border-b border-surface-borderLight dark:border-surface-borderDark px-4 flex items-center justify-between sticky top-0 z-30">
-      <div className="flex items-center space-x-3">
+    <header className="h-16 bg-white/95 dark:bg-[#11203A]/95 backdrop-blur-md border-b border-[#E2E8F5] dark:border-[#1E3459] px-3.5 sm:px-5 flex items-center justify-between sticky top-0 z-30 shadow-[0_2px_12px_-4px_rgba(16,41,77,0.06)]">
+      <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
         <button
           onClick={onToggleCollapse}
-          className="p-2 rounded-xl text-surface-mutedLight dark:text-surface-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          aria-label="Toggle Navigation Menu"
+          className="hidden md:inline-flex p-2 rounded-xl text-[#5B6B82] dark:text-[#94A6C2] hover:bg-[#F3F7FF] dark:hover:bg-[#162947] hover:text-[#10294D] dark:hover:text-white transition-colors"
           title="Toggle Navigation Menu"
         >
           <Menu size={20} />
         </button>
-        <div>
-          <h1 className="text-sm md:text-base font-bold text-textPrimary-light dark:text-textPrimary-dark">
+        <div
+          onClick={() => onNavigate('home')}
+          className="md:hidden w-9 h-9 rounded-xl bg-[#F3F7FF] border border-[#E2E8F5] flex items-center justify-center flex-shrink-0 cursor-pointer"
+        >
+          <BrandLogo size={26} />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-sm md:text-base font-extrabold text-[#101C32] dark:text-white truncate tracking-tight">
             {getScreenTitle(currentScreen)}
           </h1>
-          <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark hidden sm:block">
+          <p className="text-[10px] text-[#5B6B82] dark:text-[#94A6C2] hidden sm:block truncate">
             {user?.gymName && user.role !== 'super_admin' && user.role !== 'individual'
               ? `${user.gymName} • Powered by Shadow Hunter`
-              : 'SHADOW HUNTER FITNESS SYSTEM • Enterprise Commercial Edition'}
+              : 'SHADOW HUNTER FITNESS SYSTEM'}
           </p>
         </div>
       </div>
 
       {/* Verified Identity & Quick Controls */}
-      <div className="flex items-center space-x-2 md:space-x-3">
+      <div className="flex items-center space-x-1.5 sm:space-x-2.5 flex-shrink-0">
         {user?.shId && (
-          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs font-bold text-violet-500 dark:text-violet-300">
+          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] text-xs font-bold text-[#0878F9]">
             <Shield size={13} />
             <span>SH ID: {user.shId}</span>
           </div>
         )}
         {user?.role && (
-          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-surface-light dark:bg-[#15131e] border border-surface-borderLight dark:border-surface-borderDark text-[11px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] text-[10px] font-bold uppercase tracking-wider text-[#10294D] dark:text-[#C4D1E6]">
             {user.role.replace('_', ' ')}
           </span>
         )}
@@ -108,37 +116,39 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <button
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="p-2 rounded-xl text-surface-mutedLight dark:text-surface-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="p-2 rounded-xl text-[#5B6B82] dark:text-[#94A6C2] hover:bg-[#F3F7FF] dark:hover:bg-[#162947] transition-colors"
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
         >
           {theme === 'dark' ? (
-            <Sun size={19} className="text-amber-400" />
+            <Sun size={18} className="text-amber-400" />
           ) : (
-            <Moon size={19} className="text-indigo-600" />
+            <Moon size={18} className="text-[#10294D]" />
           )}
         </button>
 
         {/* Notifications Icon Button */}
         <button
           onClick={() => onNavigate('notifications')}
-          className="p-2 rounded-xl text-surface-mutedLight dark:text-surface-mutedDark hover:bg-black/5 dark:hover:bg-white/5 transition-colors relative"
+          aria-label="Notifications"
+          className="p-2 rounded-xl text-[#5B6B82] dark:text-[#94A6C2] hover:bg-[#F3F7FF] dark:hover:bg-[#162947] transition-colors relative"
           title="Notification Center"
         >
-          <Bell size={19} />
+          <Bell size={18} />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0878F9]" />
           )}
         </button>
 
         {/* Avatar Profile Shortcut */}
         <button
           onClick={() => onNavigate('profile')}
-          className="flex items-center space-x-2 pl-1 group"
+          aria-label="Open profile"
+          className="flex items-center pl-0.5 group"
         >
           <img
-            src={user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'}
+            src={user?.avatarUrl || FITNESS_PHOTOS.defaultAvatar}
             alt="User profile"
-            className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/40 group-hover:ring-primary transition-all"
+            className="w-8 h-8 rounded-full object-cover ring-2 ring-[#0878F9]/30 group-hover:ring-[#0878F9] transition-all"
           />
         </button>
       </div>

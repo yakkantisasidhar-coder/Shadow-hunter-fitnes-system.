@@ -38,6 +38,11 @@ const CLIENT_DIST = path.join(__dirname, '../../client/dist');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust Render / reverse-proxy headers for accurate req.ip rate limiting & HTTPS detection
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // Security Headers Middleware
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -64,15 +69,18 @@ const allowedOrigins = process.env.CORS_ORIGIN?.split(',').map(o => o.trim()).fi
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow non‑browser requests (no origin) like curl, mobile apps.
+      // Allow non‑browser requests (no origin) like curl, mobile apps, health checks.
       if (!origin) return callback(null, true);
-      if (allowedOrigins.length === 0 || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        return callback(null, true);
+      }
+      if (allowedOrigins.length === 0 && process.env.NODE_ENV !== 'production') {
         return callback(null, true);
       }
       return callback(new Error('Not allowed by CORS'), false);
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id']
+    allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
 
@@ -91,9 +99,18 @@ app.use(
   '/api/auth/login',
   rateLimiter({
     windowMs: 60 * 1000,
-    maxRequests: Number(process.env.RATE_LIMIT_LOGIN_MAX) || 50,
+    maxRequests: Number(process.env.RATE_LIMIT_LOGIN_MAX) || 20,
     keyPrefix: 'auth_login',
     message: 'Too many authentication attempts. Please wait 60 seconds before retrying.'
+  })
+);
+app.use(
+  ['/api/auth/firebase-login', '/api/auth/verify-email-otp', '/api/auth/resend-verification-otp', '/api/auth/forgot-password', '/api/auth/reset-password'],
+  rateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: Number(process.env.RATE_LIMIT_AUTH_SENSITIVE_MAX) || 15,
+    keyPrefix: 'auth_sensitive',
+    message: 'Too many authentication or verification requests. Please wait 60 seconds before retrying.'
   })
 );
 app.use(
@@ -139,10 +156,16 @@ app.get('*', (req, res, next) => {
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   const status = err.status || err.statusCode || 500;
   if (status >= 500) {
-    console.error('Unhandled Server Error:', err);
+    console.error('Unhandled Server Error:', sanitizePgErrorMessage(err));
   }
+  const safeMessage =
+    err.type === 'entity.too.large'
+      ? 'Payload Too Large: Request body exceeds size limit'
+      : status >= 500 && process.env.NODE_ENV === 'production'
+      ? 'Internal Server Error'
+      : (err.message || 'Internal Server Error');
   res.status(status).json({
-    error: err.type === 'entity.too.large' ? 'Payload Too Large: Request body exceeds size limit' : (err.message || 'Internal Server Error'),
+    error: safeMessage,
     statusCode: status
   });
 });

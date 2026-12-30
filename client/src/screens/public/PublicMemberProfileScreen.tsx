@@ -51,7 +51,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
     return (
       <div className="min-h-[500px] flex flex-col items-center justify-center space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-secondary animate-pulse" />
-        <p className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-widest">
+        <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest">
           Loading Athlete Record...
         </p>
       </div>
@@ -60,14 +60,14 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
 
   if (isPrivate) {
     return (
-      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-center space-y-4 shadow-xl">
+      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-4 shadow-xl">
         <div className="w-16 h-16 rounded-3xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
           <EyeOff size={32} />
         </div>
         <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
           Private Athlete Profile
         </h3>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
           This athlete has designated their fitness metrics, badges, and workout history as private. In accordance with Shadow Hunter privacy safeguards, confidential biometrics and records are protected.
         </p>
         <button
@@ -83,10 +83,10 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
 
   if (error || !member) {
     return (
-      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-center space-y-4">
+      <div className="max-w-xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-4">
         <User className="w-12 h-12 text-rose-500 mx-auto" />
         <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">Athlete Not Found</h3>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
           {error || 'Unable to load public profile for this member.'}
         </p>
         <button
@@ -106,7 +106,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
       <div className="flex items-center justify-between">
         <button
           onClick={() => onNavigate('leaderboards')}
-          className="flex items-center space-x-2 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors"
+          className="flex items-center space-x-2 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Rankings</span>
@@ -119,7 +119,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
       </div>
 
       {/* Member Card Header */}
-      <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-xl space-y-6">
+      <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
           <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 text-center md:text-left">
             <img
@@ -138,7 +138,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
                 <span className="px-2.5 py-0.5 rounded-full bg-primary text-white font-extrabold text-[10px] uppercase">
                   {member.fitnessLevel}
                 </span>
-                <span className="text-surface-mutedLight dark:text-surface-mutedDark">
+                <span className="text-surface-mutedLight dark:text-[#94A6C2]">
                   Goal: {member.fitnessGoal}
                 </span>
               </div>
@@ -148,7 +148,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
                 <div className="pt-1">
                   <button
                     onClick={() => member.gymId && onNavigate('public-gym', member.gymId)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors"
                   >
                     <Building2 size={13} className="text-primary" />
                     <span>{member.gymName}</span>
@@ -158,7 +158,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
             </div>
           </div>
 
-          <div className="text-center md:text-right text-xs text-surface-mutedLight dark:text-surface-mutedDark space-y-1">
+          <div className="text-center md:text-right text-xs text-surface-mutedLight dark:text-[#94A6C2] space-y-1">
             <span className="block font-bold text-textPrimary-light dark:text-textPrimary-dark">Regional Base</span>
             <span>{member.district}, {member.state}</span>
           </div>
@@ -166,24 +166,24 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
 
         {/* Public Bio */}
         {member.bio && (
-          <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+          <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
             "{member.bio}"
           </div>
         )}
 
         {/* Triple Ranking Ribbon */}
         {member.districtRank !== null && (
-          <div className="pt-4 border-t border-surface-borderLight dark:border-surface-borderDark grid grid-cols-3 gap-4 text-center">
+          <div className="pt-4 border-t border-surface-borderLight dark:border-[#1E3459] grid grid-cols-3 gap-4 text-center">
             <div>
-              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">District Rank</span>
+              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">District Rank</span>
               <span className="text-xl font-black text-primary dark:text-primary-light">#{member.districtRank}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">State Rank</span>
-              <span className="text-xl font-black text-indigo-500">#{member.stateRank}</span>
+              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">State Rank</span>
+              <span className="text-xl font-black text-primary-hover">#{member.stateRank}</span>
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">National Rank</span>
+              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">National Rank</span>
               <span className="text-xl font-black text-amber-500">#{member.nationalRank}</span>
             </div>
           </div>
@@ -194,27 +194,27 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Workout Consistency */}
         {member.workoutConsistency && (
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider flex items-center space-x-2">
               <Flame className="text-amber-500 w-4 h-4" />
               <span>Verified Training Consistency</span>
             </h3>
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Sessions Completed</span>
+              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Sessions Completed</span>
                 <span className="text-lg font-black text-primary dark:text-primary-light">{member.workoutConsistency.totalWorkouts}</span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Active Streak</span>
+              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Active Streak</span>
                 <span className="text-lg font-black text-amber-500">{member.workoutConsistency.streakDays} Days</span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Physical Volume</span>
-                <span className="text-lg font-black text-indigo-500">{member.workoutConsistency.totalVolumeKg.toLocaleString()} kg</span>
+              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Physical Volume</span>
+                <span className="text-lg font-black text-primary-hover">{member.workoutConsistency.totalVolumeKg.toLocaleString()} kg</span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Training Time</span>
+              <div className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Training Time</span>
                 <span className="text-lg font-black text-emerald-500">{member.workoutConsistency.totalTrainingMinutes} Mins</span>
               </div>
             </div>
@@ -222,7 +222,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
         )}
 
         {/* Public Badges */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider flex items-center space-x-2">
             <Trophy className="text-primary w-4 h-4" />
             <span>Showcased Badges</span>
@@ -233,7 +233,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
               member.badges.map((b: any) => (
                 <div
                   key={b.id}
-                  className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex items-center space-x-3"
+                  className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex items-center space-x-3"
                 >
                   <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
                     🏆
@@ -242,14 +242,14 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
                     <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                       {b.title}
                     </h4>
-                    <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                    <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                       {b.description}
                     </p>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark text-center py-4">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] text-center py-4">
                 No badges selected for public display.
               </p>
             )}
@@ -258,7 +258,7 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
       </div>
 
       {/* Anti-Leak Privacy Guarantee Notice */}
-      <div className="p-4 rounded-2xl bg-surface-light/70 dark:bg-[#1b1926]/70 border border-surface-borderLight dark:border-surface-borderDark text-[11px] text-surface-mutedLight dark:text-surface-mutedDark flex items-center space-x-2">
+      <div className="p-4 rounded-2xl bg-surface-light/70 dark:bg-[#10294D]/70 border border-surface-borderLight dark:border-[#1E3459] text-[11px] text-surface-mutedLight dark:text-[#94A6C2] flex items-center space-x-2">
         <Lock size={14} className="text-primary flex-shrink-0" />
         <span>
           Privacy Standard: Personal contact numbers, email addresses, private body fat measurements, weight history, progress photos, and billing details are strictly concealed.

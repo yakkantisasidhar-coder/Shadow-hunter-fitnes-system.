@@ -42,10 +42,10 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ onNa
 
   return (
     <div className="min-h-[80vh] flex flex-col justify-center max-w-md mx-auto">
-      <div className="bg-white dark:bg-[#252330] rounded-2xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-surface-borderDark">
+      <div className="bg-white dark:bg-[#11203A] rounded-2xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#1E3459]">
         <button
           onClick={() => onNavigate('login')}
-          className="flex items-center space-x-1 text-xs text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-6 transition-colors"
+          className="flex items-center space-x-1 text-xs text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-6 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Sign In</span>
@@ -54,7 +54,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ onNa
         <h2 className="text-2xl font-extrabold text-textPrimary-light dark:text-textPrimary-dark">
           Reset Password
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 mb-6">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 mb-6">
           Enter the email address registered with your Shadow Hunter account. We will send you secure recovery instructions.
         </p>
 
@@ -64,7 +64,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ onNa
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Instructions Dispatched
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               We have sent password reset credentials to <strong>{email}</strong>. Check your inbox and spam folder.
             </p>
             <button
@@ -86,13 +86,13 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ onNa
                 Account Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 text-surface-mutedLight dark:text-surface-mutedDark" size={18} />
+                <Mail className="absolute left-3 top-3 text-surface-mutedLight dark:text-[#94A6C2]" size={18} />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
               </div>

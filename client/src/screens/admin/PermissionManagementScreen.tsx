@@ -83,7 +83,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
       <div>
         <button
           onClick={() => onNavigate('admin')}
-          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Super Admin Dashboard</span>
@@ -91,7 +91,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Granular RBAC & Role Management
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
           Server-side role assignment scoped to individual commercial gyms or platform-wide Super Admin authorities.
         </p>
       </div>
@@ -104,7 +104,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
       )}
 
       {/* Grant Permissions Form */}
-      <form onSubmit={handleGrantPermission} className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-5">
+      <form onSubmit={handleGrantPermission} className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-5">
         <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
           <ShieldCheck size={18} className="text-primary" />
           <span>Assign Role Clearance & Scoped Authorities</span>
@@ -116,7 +116,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
             <select
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
             >
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -131,7 +131,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
             <select
               value={selectedRole}
               onChange={(e: any) => setSelectedRole(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
             >
               <option value="individual">Individual Athlete</option>
               <option value="gym_member">Gym Member</option>
@@ -148,7 +148,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
             <select
               value={selectedGymId}
               onChange={(e) => setSelectedGymId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
             >
               {gyms.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -172,12 +172,12 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
                   className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-start space-x-3 ${
                     isChecked
                       ? 'border-primary bg-primary/10 shadow-sm'
-                      : 'border-surface-borderLight dark:border-surface-borderDark'
+                      : 'border-surface-borderLight dark:border-[#1E3459]'
                   }`}
                 >
                   <div
                     className={`w-5 h-5 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      isChecked ? 'border-primary bg-primary text-white' : 'border-surface-borderLight dark:border-surface-borderDark'
+                      isChecked ? 'border-primary bg-primary text-white' : 'border-surface-borderLight dark:border-[#1E3459]'
                     }`}
                   >
                     {isChecked && <Check size={12} strokeWidth={3} />}
@@ -186,7 +186,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
                     <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                       {sub.label}
                     </h4>
-                    <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+                    <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                       {sub.desc}
                     </p>
                   </div>

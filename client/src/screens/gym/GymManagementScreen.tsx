@@ -66,7 +66,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Gym Administration Portal
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Manage facility operations for {gym?.name || 'Apex Performance Athletic Club'}.
           </p>
         </div>
@@ -74,7 +74,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
         <div className="flex items-center space-x-2">
           <button
             onClick={() => onNavigate('gym-payment-management')}
-            className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:border-primary"
+            className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:border-primary"
           >
             Payment Management
           </button>
@@ -89,20 +89,20 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
       {/* KPI Overview Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Active Members
           </span>
           <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
             {gym?.memberCount || 88} Athletes
           </span>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5 block">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
             Capacity: {gym?.capacity || 250} ({Math.round(((gym?.memberCount || 88) / (gym?.capacity || 250)) * 100)}%)
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Join Code Voucher
           </span>
           <span className="text-xl font-black tracking-widest text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
@@ -113,11 +113,11 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Staff Trainers
           </span>
-          <span className="text-2xl font-black text-indigo-500 mt-1 block">
+          <span className="text-2xl font-black text-primary-hover mt-1 block">
             2 CSCS Coaches
           </span>
           <button onClick={() => onNavigate('gym-trainers')} className="text-[11px] text-primary hover:underline font-bold mt-0.5 block">
@@ -125,14 +125,14 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Facility Status
           </span>
           <span className="text-base font-black uppercase text-emerald-500 mt-1 block">
             {gym?.status || 'Approved'}
           </span>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5 block">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
             Tier: {gym?.partnershipTier}
           </span>
         </div>
@@ -142,7 +142,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div
           onClick={() => onNavigate('gym-members')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center">
@@ -152,7 +152,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Member Management
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Profiles, start/expiries & progress
               </p>
             </div>
@@ -162,7 +162,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-billing')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
@@ -172,7 +172,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Monthly Billing Management
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Invoices, Cash/UPI receipts & dues
               </p>
             </div>
@@ -182,17 +182,17 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-financials')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-primary-hover/10 text-primary flex items-center justify-center">
               <TrendingUp size={20} />
             </div>
             <div>
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Financial Analytics
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Revenue, collections & expenses CSV
               </p>
             </div>
@@ -202,17 +202,17 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-operations')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-primary-hover/10 text-primary-hover flex items-center justify-center">
               <Layers size={20} />
             </div>
             <div>
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Gym Operations Suite
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Profile, attendance logs & plans
               </p>
             </div>
@@ -222,7 +222,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-trainers')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
@@ -232,7 +232,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Trainer Roster Management
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Staff coaches and client assignments
               </p>
             </div>
@@ -242,7 +242,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-competitions')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
@@ -252,7 +252,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Gym Tournaments & Challenges
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Inter-gym competitions and verified boards
               </p>
             </div>
@@ -262,7 +262,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-pt')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
@@ -272,7 +272,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Personal Training Module
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 PT packages, sessions & trainer management
               </p>
             </div>
@@ -282,7 +282,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-branding')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-pink-500/10 text-pink-400 flex items-center justify-center">
@@ -292,7 +292,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Gym Branding & Gallery
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 White-label colors, logo & photo gallery
               </p>
             </div>
@@ -302,7 +302,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
         <div
           onClick={() => onNavigate('gym-whatsapp')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-emerald-500 cursor-pointer transition-all shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-emerald-500 cursor-pointer transition-all shadow-sm flex items-center justify-between"
         >
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
@@ -312,7 +312,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 WhatsApp Communication & Follow-ups
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Meta Cloud API, AI posters & festival campaigns
               </p>
             </div>
@@ -323,14 +323,14 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
       {/* Broadcast Announcement Form & List */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form onSubmit={handlePostAnnouncement} className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <form onSubmit={handlePostAnnouncement} className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex items-center space-x-2">
             <Bell size={18} className="text-primary" />
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Broadcast Facility Announcement
             </h3>
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
             Deliver an official notice to all connected members' home dashboards.
           </p>
 
@@ -341,7 +341,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               value={annTitle}
               onChange={(e) => setAnnTitle(e.target.value)}
               placeholder="e.g., Scheduled Maintenance on Squat Racks"
-              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
               required
             />
           </div>
@@ -353,7 +353,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
               value={annContent}
               onChange={(e) => setAnnContent(e.target.value)}
               placeholder="Describe the update, timeline, or instruction..."
-              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs"
+              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
               required
             />
           </div>
@@ -381,7 +381,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
         </form>
 
         {/* Existing Announcements List */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Recent Facility Broadcasts
           </h3>
@@ -390,17 +390,17 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
             {announcements.map((ann) => (
               <div
                 key={ann.id}
-                className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-1"
+                className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-1"
               >
                 <div className="flex justify-between items-center">
                   <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                     {ann.title}
                   </h4>
-                  <span className="text-[9px] text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-[9px] text-surface-mutedLight dark:text-[#94A6C2]">
                     {new Date(ann.createdAt).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark line-clamp-2">
+                <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] line-clamp-2">
                   {ann.content}
                 </p>
               </div>

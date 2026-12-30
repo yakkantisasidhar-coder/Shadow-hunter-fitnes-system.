@@ -93,7 +93,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
   const [designerBadge, setDesignerBadge] = useState('');
   const [designerBgUrl, setDesignerBgUrl] = useState('');
   const [designerTextColor, setDesignerTextColor] = useState('#FFFFFF');
-  const [designerAccentColor, setDesignerAccentColor] = useState('#7651D5');
+  const [designerAccentColor, setDesignerAccentColor] = useState('#0878F9');
   const [designerShowLogo, setDesignerShowLogo] = useState(true);
   const [designerShowContact, setDesignerShowContact] = useState(true);
   const [aiPromptInput, setAiPromptInput] = useState('');
@@ -185,7 +185,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
     setDesignerBadge(p.badgeText || '');
     setDesignerBgUrl(p.backgroundUrl);
     setDesignerTextColor(p.textColor || '#FFFFFF');
-    setDesignerAccentColor(p.accentColor || '#7651D5');
+    setDesignerAccentColor(p.accentColor || '#0878F9');
     setDesignerShowLogo(p.showLogo);
     setDesignerShowContact(p.showContactInfo);
   };
@@ -201,7 +201,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
     const height = canvas.height;
 
     // Fill background
-    ctx.fillStyle = '#17151F';
+    ctx.fillStyle = '#0C1628';
     ctx.fillRect(0, 0, width, height);
 
     // Draw background image
@@ -221,7 +221,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
 
       // Top Gym Brand Badge
       if (designerShowLogo) {
-        ctx.fillStyle = designerAccentColor || '#7651D5';
+        ctx.fillStyle = designerAccentColor || '#0878F9';
         ctx.beginPath();
         ctx.roundRect(40, 40, 240, 48, 12);
         ctx.fill();
@@ -235,14 +235,14 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       // Middle Badge / Tag
       if (designerBadge) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.strokeStyle = designerAccentColor || '#7651D5';
+        ctx.strokeStyle = designerAccentColor || '#0878F9';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(40, 200, 280, 40, 20);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = designerAccentColor || '#7651D5';
+        ctx.fillStyle = designerAccentColor || '#0878F9';
         ctx.font = 'bold 14px Montserrat, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(designerBadge.toUpperCase(), 180, 226);
@@ -396,7 +396,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#17151F] via-[#231e33] to-primary p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C1628] via-[#162947] to-primary p-6 md:p-8 text-white shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-wider mb-2 border border-emerald-500/30">
@@ -432,7 +432,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       </div>
 
       {/* Navigation Tabs Pill Bar */}
-      <div className="flex items-center space-x-1.5 overflow-x-auto pb-2 border-b border-surface-borderLight dark:border-surface-borderDark text-xs font-bold scrollbar-none">
+      <div className="flex items-center space-x-1.5 overflow-x-auto pb-2 border-b border-surface-borderLight dark:border-[#1E3459] text-xs font-bold scrollbar-none">
         {[
           { id: 'overview', label: 'Overview', icon: Sliders },
           { id: 'composer', label: 'Message Composer', icon: Send },
@@ -454,7 +454,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
               className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl whitespace-nowrap transition-all cursor-pointer ${
                 isActive 
                   ? 'bg-primary text-white shadow-md shadow-primary/30 font-black' 
-                  : 'bg-white dark:bg-[#252330] text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark border border-surface-borderLight dark:border-surface-borderDark'
+                  : 'bg-white dark:bg-[#11203A] text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark border border-surface-borderLight dark:border-[#1E3459]'
               }`}
             >
               <Icon size={15} />
@@ -471,8 +471,8 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
         <div className="space-y-6">
           {/* Key Metric Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
                 Messages Dispatched (Month)
               </span>
               <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
@@ -486,23 +486,23 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
               </div>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
                 Delivery Success Rate
               </span>
               <span className="text-2xl font-black text-emerald-500 mt-1 block">
                 98.8%
               </span>
-              <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 block">
+              <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">
                 Verified Meta Cloud API Webhooks
               </span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
                 Consented Member Roster
               </span>
-              <span className="text-2xl font-black text-indigo-500 mt-1 block">
+              <span className="text-2xl font-black text-primary-hover mt-1 block">
                 {members.filter(m => m.whatsappConsent && !m.whatsappOptOut).length || 85} Athletes
               </span>
               <span className="text-[11px] text-emerald-500 font-bold mt-1 block">
@@ -510,14 +510,14 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
               </span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+              <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
                 Active Auto Follow-ups
               </span>
-              <span className="text-2xl font-black text-purple-400 mt-1 block">
+              <span className="text-2xl font-black text-primary mt-1 block">
                 {automations ? Object.values(automations.triggers).filter(t => t.enabled).length : 12} / 15 Triggers
               </span>
-              <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 block">
+              <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">
                 Quiet hours: {automations?.quietHours.start} - {automations?.quietHours.end}
               </span>
             </div>
@@ -536,7 +536,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Festival Greeting Campaigns
                 </h4>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
                   Schedule customized greetings for Diwali, Sankranti, Ugadi, Eid, and New Year with attached festive posters.
                 </p>
               </div>
@@ -557,7 +557,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Branded Poster Designer
                 </h4>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
                   Generate high-impact posters with gym colors, custom fonts, and AI-assisted creative layouts.
                 </p>
               </div>
@@ -578,7 +578,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Automatic Follow-up Engine
                 </h4>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
                   Automate renewal warnings (7 days prior), welcome onboarding, PT session reminders, and birthday greetings.
                 </p>
               </div>
@@ -590,13 +590,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
           </div>
 
           {/* Recent Campaigns Table */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Recent WhatsApp Campaigns
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                   Broadcasts dispatched through verified Meta Cloud API
                 </p>
               </div>
@@ -611,7 +611,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                  <tr className="border-b border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                     <th className="py-2.5">Campaign Name</th>
                     <th className="py-2.5">Category</th>
                     <th className="py-2.5">Audience</th>
@@ -629,10 +629,10 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                           {c.type}
                         </span>
                       </td>
-                      <td className="py-3 text-surface-mutedLight dark:text-surface-mutedDark capitalize">{c.targetAudience.replace('_', ' ')}</td>
+                      <td className="py-3 text-surface-mutedLight dark:text-[#94A6C2] capitalize">{c.targetAudience.replace('_', ' ')}</td>
                       <td className="py-3 font-bold">{c.stats.submitted}</td>
                       <td className="py-3">
-                        <span className="text-emerald-500 font-bold">{c.stats.delivered}</span> / <span className="text-indigo-400 font-bold">{c.stats.read}</span>
+                        <span className="text-emerald-500 font-bold">{c.stats.delivered}</span> / <span className="text-primary font-bold">{c.stats.read}</span>
                       </td>
                       <td className="py-3">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -657,13 +657,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {activeTab === 'composer' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Form: Message Composition */}
-          <form onSubmit={handleDispatchCampaign} className="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <form onSubmit={handleDispatchCampaign} className="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <div className="flex justify-between items-start">
               <div>
                 <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Personalized Message Composer
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                   Dispatch personalized 1-on-1 WhatsApp communications with attached gym posters.
                 </p>
               </div>
@@ -680,14 +680,14 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 <Sparkles size={14} />
                 <span>AI Message Assistant</span>
               </div>
-              <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                 Type an instruction in plain language (e.g. &quot;Tomorrow our gym will be closed for maintenance. Inform all members&quot;) and let AI extract key details, audience, and compose the draft.
               </p>
               <div className="flex items-center space-x-2">
                 <input
                   type="text"
                   placeholder="e.g. Tomorrow gym closed for maintenance. Tell all athletes..."
-                  className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                  className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
                   onKeyDown={async (e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -736,7 +736,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 value={compName}
                 onChange={(e) => setCompName(e.target.value)}
                 placeholder="e.g. November Squat PR & Membership Renewal Notice"
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 required
               />
             </div>
@@ -747,7 +747,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 <select
                   value={compType}
                   onChange={(e: any) => setCompType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 >
                   <option value="general">General Member Message</option>
                   <option value="renewal_reminder">Membership Renewal Notice</option>
@@ -762,7 +762,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 <select
                   value={compAudience}
                   onChange={(e: any) => setCompAudience(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 >
                   <option value="all_consented">All Consented Members ({members.filter(m => m.whatsappConsent && !m.whatsappOptOut).length})</option>
                   <option value="active">Active Members Only</option>
@@ -809,7 +809,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 rows={5}
                 value={compBody}
                 onChange={(e) => setCompBody(e.target.value)}
-                className="w-full p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs leading-relaxed"
+                className="w-full p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs leading-relaxed"
                 required
               />
             </div>
@@ -820,7 +820,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
               <select
                 value={compPosterUrl}
                 onChange={(e) => setCompPosterUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
               >
                 <option value="">No Image Attachment (Text Only)</option>
                 {posters.map(p => (
@@ -839,7 +839,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   type="datetime-local"
                   value={compScheduledAt}
                   onChange={(e) => setCompScheduledAt(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
                 />
               </div>
 
@@ -857,8 +857,8 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
             </div>
 
             {/* Submit Dispatch */}
-            <div className="pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center">
-              <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark font-medium">
+            <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center">
+              <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] font-medium">
                 Targeting: <strong className="text-textPrimary-light dark:text-textPrimary-dark">{compPreview?.eligibleConsentedCount || 0}</strong> consented athletes (Skipping {compPreview?.skippedUnconsentedCount || 0} unconsented)
               </span>
 
@@ -875,7 +875,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
 
           {/* Right: Realistic WhatsApp Mobile Simulation Preview */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-widest mb-3 flex items-center space-x-1.5">
+            <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest mb-3 flex items-center space-x-1.5">
               <Smartphone size={14} />
               <span>Recipient Live Smartphone Preview</span>
             </span>
@@ -941,13 +941,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* 3. CAMPAIGNS TAB */}
       {/* ========================================================================= */}
       {activeTab === 'campaigns' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Campaign Management & Delivery Tracking
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Full delivery lifecycle: Scheduled, Running, Completed, Delivered, Read, and Skipped.
               </p>
             </div>
@@ -963,7 +963,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
             {campaigns.map(c => (
               <div
                 key={c.id}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex flex-col md:flex-row justify-between md:items-center gap-4"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex flex-col md:flex-row justify-between md:items-center gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2">
@@ -979,10 +979,10 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark line-clamp-1 max-w-xl">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] line-clamp-1 max-w-xl">
                     {c.messageBody}
                   </p>
-                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">
                     Created: {new Date(c.createdAt).toLocaleString()} &bull; Target: {c.targetAudience.replace('_', ' ')}
                   </span>
                 </div>
@@ -990,7 +990,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 {/* Delivery Stats Grid */}
                 <div className="flex items-center space-x-6 text-center text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Submitted</span>
+                    <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Submitted</span>
                     <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{c.stats.submitted}</span>
                   </div>
                   <div>
@@ -998,8 +998,8 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                     <span className="font-bold text-emerald-500">{c.stats.delivered}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-indigo-400 block">Read</span>
-                    <span className="font-bold text-indigo-400">{c.stats.read}</span>
+                    <span className="text-[10px] uppercase font-bold text-primary block">Read</span>
+                    <span className="font-bold text-primary">{c.stats.read}</span>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-bold text-amber-500 block">Skipped</span>
@@ -1025,12 +1025,12 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* ========================================================================= */}
       {activeTab === 'festivals' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Indian & Global Festival Calendar Campaigns
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Ready-to-dispatch festive greetings with authentic culture-specific greeting posters.
               </p>
             </div>
@@ -1082,7 +1082,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
               ].map((fest, idx) => (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-surface-borderLight dark:border-surface-borderDark overflow-hidden bg-surface-light dark:bg-[#1b1926] shadow-sm flex flex-col justify-between"
+                  className="rounded-3xl border border-surface-borderLight dark:border-[#1E3459] overflow-hidden bg-surface-light dark:bg-[#10294D] shadow-sm flex flex-col justify-between"
                 >
                   <div className="relative h-32">
                     <img src={fest.bg} alt={fest.name} className="w-full h-full object-cover" />
@@ -1100,7 +1100,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                       <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                         {fest.name}
                       </h4>
-                      <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 leading-relaxed">
+                      <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
                         {fest.desc}
                       </p>
                     </div>
@@ -1141,7 +1141,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   AI Fitness Poster Generator
                 </h4>
               </div>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Describe your desired poster (e.g. &ldquo;Premium Diwali poster with golden lighting and barbell theme&rdquo; or &ldquo;New Year transformation banner with purple neon vibes&rdquo;).
               </p>
               <div className="flex space-x-2">
@@ -1150,7 +1150,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   value={aiPromptInput}
                   onChange={(e) => setAiPromptInput(e.target.value)}
                   placeholder="Enter creative prompt..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
                 />
                 <button
                   type="submit"
@@ -1164,7 +1164,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
             </form>
 
             {/* Manual Customization Editor */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Poster Customization Studio
               </h3>
@@ -1175,7 +1175,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   type="text"
                   value={designerHeadline}
                   onChange={(e) => setDesignerHeadline(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 />
               </div>
 
@@ -1185,7 +1185,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   type="text"
                   value={designerSubheadline}
                   onChange={(e) => setDesignerSubheadline(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
                 />
               </div>
 
@@ -1196,7 +1196,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   value={designerBadge}
                   onChange={(e) => setDesignerBadge(e.target.value)}
                   placeholder="e.g. OFFICIAL CLUB ADVISORY"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
                 />
               </div>
 
@@ -1263,10 +1263,10 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
 
           {/* Right: Interactive Canvas Output */}
           <div className="lg:col-span-6 flex flex-col items-center">
-            <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-widest mb-3">
+            <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest mb-3">
               Live WhatsApp-Ready Canvas (600 × 600)
             </span>
-            <div className="p-3 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-xl">
+            <div className="p-3 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-xl">
               <canvas
                 ref={canvasRef}
                 width={600}
@@ -1282,13 +1282,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* 6. ANNOUNCEMENTS TAB */}
       {/* ========================================================================= */}
       {activeTab === 'announcements' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Official Facility Announcements
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Dispatch urgent maintenance, opening-hours updates, or tournament notices.
               </p>
             </div>
@@ -1320,12 +1320,12 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 badge: 'NEW AMENITY'
               }
             ].map((ann, i) => (
-              <div key={i} className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-2">
+              <div key={i} className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2">
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-primary/10 text-primary dark:text-primary-light uppercase">
                   {ann.badge}
                 </span>
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{ann.title}</h4>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">{ann.text}</p>
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">{ann.text}</p>
               </div>
             ))}
           </div>
@@ -1336,20 +1336,20 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* 7. AUTOMATIC FOLLOW-UPS TAB (15 TRIGGERS) */}
       {/* ========================================================================= */}
       {activeTab === 'automations' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-6">
-          <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-surface-borderLight dark:border-surface-borderDark pb-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-6">
+          <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-surface-borderLight dark:border-[#1E3459] pb-4">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Event-Based Automatic Follow-up Engine
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 15 automated triggers integrated with member lifecycles, attendance, PT sessions, and billing renewals.
               </p>
             </div>
 
             <div className="flex items-center space-x-3 text-xs">
-              <span className="font-bold text-surface-mutedLight dark:text-surface-mutedDark">Quiet Hours:</span>
-              <span className="px-3 py-1 rounded-xl bg-surface-light dark:bg-[#1b1926] font-mono font-bold">
+              <span className="font-bold text-surface-mutedLight dark:text-[#94A6C2]">Quiet Hours:</span>
+              <span className="px-3 py-1 rounded-xl bg-surface-light dark:bg-[#10294D] font-mono font-bold">
                 {automations?.quietHours.start} - {automations?.quietHours.end} (Asia/Kolkata)
               </span>
             </div>
@@ -1360,7 +1360,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
             {automations && Object.entries(automations.triggers).map(([key, trig]) => (
               <div
                 key={key}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex flex-col justify-between space-y-3"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex flex-col justify-between space-y-3"
               >
                 <div>
                   <div className="flex justify-between items-start">
@@ -1381,13 +1381,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   <h4 className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark mt-2">
                     {trig.name}
                   </h4>
-                  <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 leading-relaxed">
+                  <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
                     {trig.description}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center text-[10px]">
-                  <span className="text-surface-mutedLight dark:text-surface-mutedDark">
+                <div className="pt-2 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center text-[10px]">
+                  <span className="text-surface-mutedLight dark:text-[#94A6C2]">
                     Timing: {trig.timingHoursBeforeOrAfter === 0 ? 'Instant' : `${trig.timingHoursBeforeOrAfter}h offset`}
                   </span>
                   {trig.requireApproval && (
@@ -1404,13 +1404,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* 8. MESSAGE HISTORY & DELIVERY REPORTS */}
       {/* ========================================================================= */}
       {activeTab === 'history' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Immutable WhatsApp Message Logs
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Delivery timestamps, provider message IDs, and member consent audit trail.
               </p>
             </div>
@@ -1421,7 +1421,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 value={histSearch}
                 onChange={(e) => setHistSearch(e.target.value)}
                 placeholder="Search athlete or number..."
-                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
               />
             </div>
           </div>
@@ -1429,7 +1429,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-2.5">Athlete</th>
                   <th className="py-2.5">Masked Number</th>
                   <th className="py-2.5">Category</th>
@@ -1448,8 +1448,8 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                         {l.category}
                       </span>
                     </td>
-                    <td className="py-3 text-surface-mutedLight dark:text-surface-mutedDark max-w-xs truncate">{l.messageContentSnippet}</td>
-                    <td className="py-3 text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                    <td className="py-3 text-surface-mutedLight dark:text-[#94A6C2] max-w-xs truncate">{l.messageContentSnippet}</td>
+                    <td className="py-3 text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                       {new Date(l.submittedAt).toLocaleTimeString()}
                     </td>
                     <td className="py-3">
@@ -1472,13 +1472,13 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* 9. META TEMPLATES TAB */}
       {/* ========================================================================= */}
       {activeTab === 'templates' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Approved Meta Business Templates
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Official templates registered with Meta for marketing and utility messages.
               </p>
             </div>
@@ -1486,17 +1486,17 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {templates.map(tpl => (
-              <div key={tpl.id} className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-2">
+              <div key={tpl.id} className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2">
                 <div className="flex justify-between items-start">
                   <div>
                     <h4 className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">{tpl.name}</h4>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">Language: {tpl.language.toUpperCase()} &bull; Category: {tpl.category}</span>
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">Language: {tpl.language.toUpperCase()} &bull; Category: {tpl.category}</span>
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-500 uppercase">
                     {tpl.metaStatus}
                   </span>
                 </div>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed p-3 rounded-xl bg-white dark:bg-[#252330]">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed p-3 rounded-xl bg-white dark:bg-[#11203A]">
                   {tpl.bodyText}
                 </p>
               </div>
@@ -1510,12 +1510,12 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
       {/* ========================================================================= */}
       {activeTab === 'connection' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onSubmit={handleConnectWhatsApp} className="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <form onSubmit={handleConnectWhatsApp} className="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Connect Meta WhatsApp Business Cloud API
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Configure your verified WhatsApp Business Account (WABA) credentials.
               </p>
             </div>
@@ -1527,7 +1527,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 value={connPhoneId}
                 onChange={(e) => setConnPhoneId(e.target.value)}
                 placeholder="e.g. 108492048593021"
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono"
                 required
               />
             </div>
@@ -1539,7 +1539,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 value={connWabaId}
                 onChange={(e) => setConnWabaId(e.target.value)}
                 placeholder="e.g. 294029485029485"
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono"
                 required
               />
             </div>
@@ -1551,7 +1551,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                 value={connToken}
                 onChange={(e) => setConnToken(e.target.value)}
                 placeholder="EAAGxxxxxxxxxxxxxxx"
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono"
                 required
               />
             </div>
@@ -1563,7 +1563,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   type="text"
                   value={connPhone}
                   onChange={(e) => setConnPhone(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 />
               </div>
 
@@ -1573,7 +1573,7 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
                   type="text"
                   value={connName}
                   onChange={(e) => setConnName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 />
               </div>
             </div>
@@ -1600,11 +1600,11 @@ export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationSc
           </form>
 
           {/* Setup Guide Box */}
-          <div className="lg:col-span-5 p-6 rounded-3xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+          <div className="lg:col-span-5 p-6 rounded-3xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-4">
             <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Meta Cloud API Setup Guide
             </h4>
-            <ol className="list-decimal list-inside space-y-2 text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+            <ol className="list-decimal list-inside space-y-2 text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
               <li>Log in to the <strong>Meta for Developers</strong> portal.</li>
               <li>Create a Business App with the <strong>WhatsApp</strong> product enabled.</li>
               <li>Retrieve your <strong>Phone Number ID</strong> and <strong>WABA ID</strong>.</li>

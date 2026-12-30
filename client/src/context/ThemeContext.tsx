@@ -12,9 +12,9 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('shadow_theme');
+    const saved = localStorage.getItem('shadow_theme_v2');
     if (saved === 'light' || saved === 'dark') return saved;
-    return 'dark'; // Default premium dark commercial fitness mode
+    return 'light'; // Default White & Electric Blue commercial fitness theme
   });
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.add('light');
       root.classList.remove('dark');
     }
-    localStorage.setItem('shadow_theme', theme);
+    localStorage.setItem('shadow_theme_v2', theme);
   }, [theme]);
 
   const toggleTheme = () => {

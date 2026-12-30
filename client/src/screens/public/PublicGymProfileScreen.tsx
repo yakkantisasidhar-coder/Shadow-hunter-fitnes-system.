@@ -51,7 +51,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
     return (
       <div className="min-h-[500px] flex flex-col items-center justify-center space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-secondary animate-pulse" />
-        <p className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-widest">
+        <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest">
           Loading Public Facility Record...
         </p>
       </div>
@@ -60,10 +60,10 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
 
   if (error || !gym) {
     return (
-      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-center space-y-4">
+      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-4">
         <Building2 className="w-12 h-12 text-rose-500 mx-auto" />
         <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">Facility Not Found</h3>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
           {error || 'This gym facility profile is not publicly available or pending verification.'}
         </p>
         <button
@@ -93,7 +93,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
       <div className="flex items-center justify-between">
         <button
           onClick={() => onNavigate('leaderboards')}
-          className="flex items-center space-x-2 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors"
+          className="flex items-center space-x-2 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Rankings</span>
@@ -108,14 +108,14 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
       </div>
 
       {/* Hero Banner & Logo Header */}
-      <div className="relative rounded-3xl overflow-hidden bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-xl">
+      <div className="relative rounded-3xl overflow-hidden bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-xl">
         <div className="h-56 md:h-72 w-full relative bg-surface-dark">
           <img
             src={gym.coverImageUrl || 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80'}
             alt={gym.name}
             className="w-full h-full object-cover opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#17151f] via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0C1628] via-transparent to-black/30" />
         </div>
 
         <div className="relative p-6 md:p-8 -mt-20 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
@@ -123,7 +123,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
             <img
               src={gym.logoUrl || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=200&q=80'}
               alt={gym.name}
-              className="w-28 h-28 rounded-3xl object-cover ring-4 ring-white dark:ring-[#252330] shadow-2xl bg-white"
+              className="w-28 h-28 rounded-3xl object-cover ring-4 ring-white dark:ring-[#11203A] shadow-2xl bg-white"
             />
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
@@ -132,7 +132,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                 </h1>
                 <CheckCircle className="text-primary fill-primary/20 w-6 h-6" />
               </div>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark flex items-center justify-center md:justify-start space-x-1">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] flex items-center justify-center md:justify-start space-x-1">
                 <MapPin size={14} className="text-primary" />
                 <span>{gym.locality}, {gym.city}, {gym.district}, {gym.state}</span>
               </p>
@@ -169,7 +169,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                 href={gym.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                className="px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-all"
               >
                 <MapPin size={15} />
                 <span>Directions</span>
@@ -179,25 +179,25 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
         </div>
 
         {/* Triple Ranking Pill Ribbon */}
-        <div className="px-6 md:px-8 py-4 bg-surface-light/60 dark:bg-[#1b1926]/70 border-t border-surface-borderLight dark:border-surface-borderDark grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="px-6 md:px-8 py-4 bg-surface-light/60 dark:bg-[#10294D]/70 border-t border-surface-borderLight dark:border-[#1E3459] grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center md:text-left">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">District Rank ({gym.district})</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">District Rank ({gym.district})</span>
             <span className="text-xl font-black text-primary dark:text-primary-light">#{gym.districtRank || 1}</span>
           </div>
           <div className="text-center md:text-left">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">State Rank ({gym.state})</span>
-            <span className="text-xl font-black text-indigo-500">#{gym.stateRank || 2}</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">State Rank ({gym.state})</span>
+            <span className="text-xl font-black text-primary-hover">#{gym.stateRank || 2}</span>
           </div>
           <div className="text-center md:text-left">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">National Standing</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">National Standing</span>
             <span className="text-xl font-black text-amber-500">#{gym.nationalRank || 5}</span>
           </div>
           <div className="text-center md:text-left">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Verified Rating</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Verified Rating</span>
             <div className="flex items-center justify-center md:justify-start space-x-1 text-xl font-black text-emerald-500">
               <Star size={16} className="fill-emerald-500 text-emerald-500" />
               <span>{gym.verifiedRating || 4.9}</span>
-              <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">({gym.reviewCount || 128})</span>
+              <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">({gym.reviewCount || 128})</span>
             </div>
           </div>
         </div>
@@ -208,21 +208,21 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
         {/* Left Column (2 Cols): Description, Facilities, Trainers, Gallery */}
         <div className="lg:col-span-2 space-y-6">
           {/* Facility Bio & Schedule */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
               Facility Overview
             </h3>
-            <p className="text-xs leading-relaxed text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs leading-relaxed text-surface-mutedLight dark:text-[#94A6C2]">
               {gym.description}
             </p>
 
-            <div className="pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex flex-wrap items-center gap-4 text-xs">
-              <div className="flex items-center space-x-2 text-surface-mutedLight dark:text-surface-mutedDark">
+            <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex flex-wrap items-center gap-4 text-xs">
+              <div className="flex items-center space-x-2 text-surface-mutedLight dark:text-[#94A6C2]">
                 <Clock size={16} className="text-primary" />
                 <span><strong>Hours:</strong> {gym.openingHours || 'Open Mon-Sun 5:00 AM - 11:00 PM'}</span>
               </div>
-              <div className="flex items-center space-x-2 text-surface-mutedLight dark:text-surface-mutedDark">
-                <Users size={16} className="text-indigo-500" />
+              <div className="flex items-center space-x-2 text-surface-mutedLight dark:text-[#94A6C2]">
+                <Users size={16} className="text-primary-hover" />
                 <span><strong>Active Community:</strong> {gym.memberCount || 88} Verified Athletes</span>
               </div>
             </div>
@@ -230,14 +230,14 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
 
           {/* Verified Equipment & Training Services */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
               <div className="flex items-center space-x-2">
                 <Dumbbell className="text-primary w-4 h-4" />
                 <h4 className="text-xs font-black uppercase text-textPrimary-light dark:text-textPrimary-dark">
                   Certified Equipment
                 </h4>
               </div>
-              <ul className="space-y-1.5 text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <ul className="space-y-1.5 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 {(gym.equipmentList || gym.facilities || []).map((eq: string, idx: number) => (
                   <li key={idx} className="flex items-center space-x-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -247,14 +247,14 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
               </ul>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
               <div className="flex items-center space-x-2">
                 <Award className="text-amber-500 w-4 h-4" />
                 <h4 className="text-xs font-black uppercase text-textPrimary-light dark:text-textPrimary-dark">
                   Specialized Services
                 </h4>
               </div>
-              <ul className="space-y-1.5 text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <ul className="space-y-1.5 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 {(gym.trainingServices || ['1-on-1 Certified Personal Coaching', 'Strength & Hypertrophy Periodization', 'Athletic Conditioning']).map((srv: string, idx: number) => (
                   <li key={idx} className="flex items-center space-x-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
@@ -266,13 +266,13 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
           </div>
 
           {/* Available Trainers (Clickable to Public Trainer Profile) */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
                   Accredited Coaching Staff
                 </h3>
-                <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                   Select any trainer to inspect their verified certifications and student reviews.
                 </p>
               </div>
@@ -283,7 +283,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                 <div
                   key={t.id}
                   onClick={() => onNavigate('public-trainer', t.id)}
-                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all flex items-center space-x-4 group"
+                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all flex items-center space-x-4 group"
                 >
                   <img
                     src={t.profilePhotoUrl || 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=150&q=80'}
@@ -297,7 +297,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                     <span className="text-[10px] text-primary font-bold block truncate">
                       {t.specialty}
                     </span>
-                    <div className="flex items-center space-x-2 mt-1 text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                    <div className="flex items-center space-x-2 mt-1 text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                       <span className="flex items-center text-amber-500 font-bold">
                         <Star size={11} className="fill-amber-500 mr-0.5" />
                         {t.averageRating || 4.9}
@@ -306,7 +306,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                       <span>{t.experienceYears} yrs exp</span>
                     </div>
                   </div>
-                  <ChevronRight size={16} className="text-surface-mutedLight dark:text-surface-mutedDark group-hover:text-primary transition-colors" />
+                  <ChevronRight size={16} className="text-surface-mutedLight dark:text-[#94A6C2] group-hover:text-primary transition-colors" />
                 </div>
               ))}
             </div>
@@ -314,7 +314,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
 
           {/* Public Photo Gallery */}
           {gym.gallery && gym.gallery.length > 0 && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
                 Facility Gallery & Athletic Grounds
               </h3>
@@ -323,7 +323,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                   <div
                     key={img.id}
                     onClick={() => setSelectedGalleryImg(img.imageUrl)}
-                    className="h-32 rounded-2xl overflow-hidden cursor-pointer relative group border border-surface-borderLight dark:border-surface-borderDark"
+                    className="h-32 rounded-2xl overflow-hidden cursor-pointer relative group border border-surface-borderLight dark:border-[#1E3459]"
                   >
                     <img
                       src={img.imageUrl}
@@ -342,7 +342,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
           )}
 
           {/* Verified Public Reviews */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider flex items-center space-x-2">
               <span>Verified Public Reviews</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-500 font-bold">
@@ -354,7 +354,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
               {(gym.publicReviews || []).map((rev: any) => (
                 <div
                   key={rev.id}
-                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-2"
+                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2"
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex items-center space-x-2">
@@ -372,10 +372,10 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                       ))}
                     </div>
                   </div>
-                  <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
                     "{rev.comment}"
                   </p>
-                  <span className="text-[9px] text-surface-mutedLight dark:text-surface-mutedDark block">
+                  <span className="text-[9px] text-surface-mutedLight dark:text-[#94A6C2] block">
                     {new Date(rev.date).toLocaleDateString()}
                   </span>
                 </div>
@@ -387,7 +387,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
         {/* Right Column (1 Col): Official Contact, Membership Plans, Location Map */}
         <div className="space-y-6">
           {/* Public Membership Plans */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
               Membership Tiers & Approved Pricing
             </h3>
@@ -396,14 +396,14 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
               {(gym.plans || []).map((plan: any) => (
                 <div
                   key={plan.id}
-                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-2"
+                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2"
                 >
                   <div className="flex justify-between items-start">
                     <div>
                       <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                         {plan.name}
                       </h4>
-                      <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold">
                         {plan.durationMonths} Month Duration
                       </span>
                     </div>
@@ -411,7 +411,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                       ₹{plan.monthlyFee.toLocaleString()}
                     </span>
                   </div>
-                  <ul className="space-y-1 text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                  <ul className="space-y-1 text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                     {(plan.features || []).map((f: string, i: number) => (
                       <li key={i} className="flex items-center space-x-1.5">
                         <CheckCircle size={12} className="text-emerald-500 flex-shrink-0" />
@@ -425,7 +425,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
           </div>
 
           {/* Official Contact Card */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
               Facility Contact Information
             </h3>
@@ -435,7 +435,7 @@ export const PublicGymProfileScreen: React.FC<PublicGymProfileScreenProps> = ({ 
                 <MapPin size={16} className="text-primary flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark block">Address</span>
-                  <span className="text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-surface-mutedLight dark:text-[#94A6C2]">
                     {gym.address}, {gym.city}, {gym.state}
                   </span>
                 </div>

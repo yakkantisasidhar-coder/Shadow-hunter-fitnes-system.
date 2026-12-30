@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { TiltCard, AnimatedCounter } from '../../components/ui/MotionPrimitives';
+import { FITNESS_PHOTOS, FitnessImage } from '../../components/ui/BrandLogo';
 
 interface HomeScreenProps {
   onNavigate: (screen: string) => void;
@@ -65,44 +67,48 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-[#6c48c7] to-[#8d6ee6] text-white p-6 md:p-8 shadow-xl shadow-primary/20">
-        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
-          <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold tracking-wide uppercase mb-2">
+      {/* Featured Hero Banner — Deep Navy Athletic Card matching White & Electric Blue reference */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#10294D] text-white p-5 sm:p-7 md:p-8 shadow-elevated">
+        <FitnessImage
+          src={FITNESS_PHOTOS.heroAthlete}
+          alt="Athletic training"
+          className="absolute right-0 top-0 h-full w-3/5 sm:w-1/2 object-cover opacity-35 sm:opacity-50"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#10294D] via-[#10294D]/90 to-[#10294D]/25" />
+
+        <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-5">
+          <div className="space-y-2 max-w-lg">
+            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#0878F9]/25 border border-[#559BFF]/35 text-white text-[10px] font-bold tracking-widest uppercase">
               <Crown size={12} className="text-amber-300" />
               <span>{user?.subscriptionTier ? `${user.subscriptionTier.toUpperCase()} MEMBER` : 'ACTIVE ATHLETE'}</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-black">
-              Welcome back, {user?.fullName?.split(' ')[0] || 'Athlete'}!
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+              Stronger Than Yesterday
             </h2>
-            <p className="text-xs md:text-sm text-white/80 mt-1 max-w-xl">
-              Consistency is your competitive advantage. You are only {weightDifference} kg away from your target goal.
+            <p className="text-xs md:text-sm text-[#C4D1E6]">
+              Welcome back, {user?.fullName?.split(' ')[0] || 'Athlete'}. You are {weightDifference} kg away from your target goal.
             </p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center">
             <button
               onClick={() => onNavigate('workout-player')}
-              className="px-5 py-3 rounded-2xl bg-white text-primary font-bold text-xs md:text-sm flex items-center space-x-2 hover:bg-white/90 shadow-lg active:scale-95 transition-all"
+              className="sh-press px-5 py-3 rounded-xl bg-[#0878F9] hover:bg-[#0666D6] text-white font-bold text-xs md:text-sm flex items-center justify-center space-x-2 shadow-blue transition-all"
             >
-              <Play size={16} fill="currentColor" />
-              <span>Start Today's Workout</span>
+              <Play size={15} fill="currentColor" />
+              <span>Start Workout</span>
             </button>
           </div>
         </div>
-
-        {/* Subtle decorative circles */}
-        <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
       </div>
 
       {/* Quick Action Dock */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
         {[
-          { label: 'Start Workout', icon: Dumbbell, screen: 'workout-player', color: 'text-primary' },
-          { label: 'Log Food', icon: Plus, screen: 'food-log', color: 'text-emerald-500' },
-          { label: 'Record Weight', icon: Scale, screen: 'measurements', color: 'text-blue-500' },
-          { label: 'View Progress', icon: TrendingUp, screen: 'progress', color: 'text-purple-500' },
+          { label: 'Start Workout', icon: Dumbbell, screen: 'workout-player', color: 'text-[#0878F9]' },
+          { label: 'Log Food', icon: Plus, screen: 'food-log', color: 'text-emerald-600' },
+          { label: 'Record Weight', icon: Scale, screen: 'measurements', color: 'text-[#10294D]' },
+          { label: 'View Progress', icon: TrendingUp, screen: 'progress', color: 'text-[#0878F9]' },
           { label: 'Ask AI Coach', icon: Sparkles, screen: 'ai-coach', color: 'text-amber-500' }
         ].map((action, idx) => {
           const Icon = action.icon;
@@ -110,12 +116,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
             <button
               key={idx}
               onClick={() => onNavigate(action.screen)}
-              className="p-3.5 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary/50 flex flex-col items-center justify-center space-y-1.5 shadow-sm active:scale-95 transition-all text-center group"
+              className="sh-press p-3.5 rounded-2xl bg-white dark:bg-[#11203A] border border-[#E2E8F5] dark:border-[#1E3459] shadow-card hover:border-[#0878F9]/45 flex flex-col items-center justify-center space-y-1.5 transition-all text-center group"
             >
-              <div className={`p-2 rounded-xl bg-surface-light dark:bg-[#1b1926] group-hover:bg-primary/10 transition-colors ${action.color}`}>
+              <div className={`p-2 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] group-hover:bg-[#0878F9]/15 transition-colors ${action.color}`}>
                 <Icon size={18} />
               </div>
-              <span className="text-[11px] font-bold text-textPrimary-light dark:text-textPrimary-dark">
+              <span className="text-[11px] font-bold text-[#101C32] dark:text-white">
                 {action.label}
               </span>
             </button>
@@ -123,12 +129,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
         })}
       </div>
 
-      {/* Core Vitals Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Core Vitals Grid — Selective CSS 3D Tilt Cards */}
+      <div className="sh-perspective grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         {/* Calories Card */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <TiltCard className="p-5 flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Calorie Balance
             </span>
             <div className="p-2 rounded-xl bg-orange-500/10 text-orange-500">
@@ -137,24 +143,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
-              {caloriesConsumed} <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">/ {calorieGoal} kcal</span>
+              <AnimatedCounter value={caloriesConsumed} /> <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">/ {calorieGoal} kcal</span>
             </div>
-            <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden mt-2">
               <div
                 className="bg-orange-500 h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, (caloriesConsumed / calorieGoal) * 100)}%` }}
               />
             </div>
           </div>
-          <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             Burned ~{caloriesBurnedToday} kcal in physical output
           </p>
-        </div>
+        </TiltCard>
 
         {/* Water Tracker Card */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <TiltCard className="p-5 flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Hydration Intake
             </span>
             <div className="p-2 rounded-xl bg-blue-500/10 text-blue-500">
@@ -163,9 +169,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
-              {(waterAmount / 1000).toFixed(2)} <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">/ 3.00 L</span>
+              <AnimatedCounter value={waterAmount / 1000} decimals={2} /> <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">/ 3.00 L</span>
             </div>
-            <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden mt-2">
               <div
                 className="bg-blue-500 h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, (waterAmount / 3000) * 100)}%` }}
@@ -186,21 +192,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
               +500 ml
             </button>
           </div>
-        </div>
+        </TiltCard>
 
         {/* Body Weight Progress Card */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Current Weight
             </span>
-            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-500">
+            <div className="p-2 rounded-xl bg-primary-hover/10 text-primary-hover">
               <Scale size={16} />
             </div>
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
-              {currentWeight} <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">kg</span>
+              {currentWeight} <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">kg</span>
             </div>
             <div className="flex items-center space-x-1.5 text-xs text-emerald-500 font-bold mt-1">
               <span>Target: {targetWeight} kg</span>
@@ -216,9 +222,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
         </div>
 
         {/* Weekly Training Consistency */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Weekly Activity
             </span>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
@@ -227,7 +233,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
-              4 of 5 <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">Sessions</span>
+              4 of 5 <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">Sessions</span>
             </div>
             <div className="flex justify-between space-x-1 mt-2">
               {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
@@ -238,7 +244,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
                       ? 'bg-primary text-white'
                       : i === 4
                       ? 'border border-primary text-primary dark:text-primary-light'
-                      : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                      : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
                   }`}
                 >
                   {d}
@@ -246,7 +252,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
               ))}
             </div>
           </div>
-          <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             Next: Upper Body Hypertrophy Split
           </p>
         </div>
@@ -255,7 +261,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
       {/* Today's Workout Feature Card & Upcoming Challenges */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Today's Workout Module */}
-        <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <div className="flex justify-between items-center mb-4">
             <div>
               <span className="text-[10px] font-bold tracking-widest text-primary dark:text-primary-light uppercase">
@@ -279,7 +285,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
             ].map((ex, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] flex items-center justify-between"
+                className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] flex items-center justify-between"
               >
                 <div className="flex items-center space-x-3">
                   <span className="w-6 h-6 rounded-lg bg-primary/20 text-primary dark:text-primary-light text-xs font-black flex items-center justify-center">
@@ -287,10 +293,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
                   </span>
                   <div>
                     <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">{ex.name}</h4>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">{ex.muscle}</span>
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">{ex.muscle}</span>
                   </div>
                 </div>
-                <div className="text-right text-xs font-semibold text-surface-mutedLight dark:text-surface-mutedDark">
+                <div className="text-right text-xs font-semibold text-surface-mutedLight dark:text-[#94A6C2]">
                   {ex.sets} &bull; {ex.reps}
                 </div>
               </div>
@@ -309,9 +315,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
         {/* Active Challenges & Connected Gym */}
         <div className="space-y-4">
           {/* Active Challenge */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
             <div className="flex justify-between items-center mb-3">
-              <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+              <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
                 Active Challenge
               </h4>
               <Award size={18} className="text-amber-500" />
@@ -319,7 +325,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               30-Day Training Streak
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
               Log 20 verified sessions this month. Earn the Iron Consistency badge.
             </p>
             <div className="mt-3">
@@ -327,29 +333,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
                 <span>Progress: 13/20 Days</span>
                 <span className="text-primary dark:text-primary-light">65%</span>
               </div>
-              <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden">
                 <div className="bg-primary h-full rounded-full" style={{ width: '65%' }} />
               </div>
             </div>
             <button
               onClick={() => onNavigate('challenges')}
-              className="mt-4 w-full py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="mt-4 w-full py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
               View All Challenges
             </button>
           </div>
 
           {/* Connected Gym Quick Status */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-            <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark mb-2">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+            <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] mb-2">
               Facility Affiliation
             </h4>
-            <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] flex items-center justify-between">
+            <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                   {user?.gymName || 'Apex Performance Club'}
                 </p>
-                <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                   Status: Verified Member
                 </p>
               </div>

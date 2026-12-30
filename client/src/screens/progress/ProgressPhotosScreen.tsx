@@ -123,7 +123,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
         <div>
           <button
             onClick={() => onNavigate('progress')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Progress Dashboard</span>
@@ -131,7 +131,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Visual Transformation Gallery
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Private, secure side-by-side photo comparison documenting physical recomposition.
           </p>
         </div>
@@ -162,13 +162,13 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
 
       {/* Side-by-Side Comparison Feature Card */}
       {photos.length >= 2 && baselinePhoto && latestPhoto && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
             <div>
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Visual Transformation Comparison
               </h3>
-              <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                 Compare baseline physical conditioning vs target milestone follow-ups.
               </p>
             </div>
@@ -178,7 +178,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
               <select
                 value={baselinePhoto.id}
                 onChange={(e) => setBaselinePhotoId(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-[11px] font-bold"
+                className="px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-[11px] font-bold"
               >
                 {photos.map(p => (
                   <option key={p.id} value={p.id}>Baseline: {p.date} ({p.tag})</option>
@@ -190,7 +190,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
               <select
                 value={latestPhoto.id}
                 onChange={(e) => setCurrentPhotoId(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-[11px] font-bold text-emerald-500"
+                className="px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-[11px] font-bold text-emerald-500"
               >
                 {photos.map(p => (
                   <option key={p.id} value={p.id}>Follow-up: {p.date} ({p.tag})</option>
@@ -200,7 +200,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-black/5 dark:bg-black/30 border border-surface-borderLight dark:border-surface-borderDark">
+            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-black/5 dark:bg-black/30 border border-surface-borderLight dark:border-[#1E3459]">
               <img
                 src={baselinePhoto.imageUrl}
                 alt="Baseline"
@@ -213,7 +213,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
               </div>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-black/5 dark:bg-black/30 border border-surface-borderLight dark:border-surface-borderDark">
+            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-black/5 dark:bg-black/30 border border-surface-borderLight dark:border-[#1E3459]">
               <img
                 src={latestPhoto.imageUrl}
                 alt="Latest"
@@ -240,7 +240,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
                   selectedTag === t
                     ? 'bg-primary text-white shadow-sm'
-                    : 'bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark'
+                    : 'bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2]'
                 }`}
               >
                 {t}
@@ -248,18 +248,18 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
             ))}
           </div>
 
-          <div className="flex items-center space-x-1.5 text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="flex items-center space-x-1.5 text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             <Lock size={13} />
             <span>Encrypted & 100% Private</span>
           </div>
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="p-12 text-center text-xs text-surface-mutedLight dark:text-[#94A6C2]">
             Loading photo gallery...
           </div>
         ) : filteredPhotos.length === 0 ? (
-          <div className="p-12 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-center space-y-3">
+          <div className="p-12 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary mx-auto flex items-center justify-center">
               <Camera size={24} />
             </div>
@@ -267,7 +267,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 No transformation photos found
               </h4>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 {selectedTag !== 'all'
                   ? `No photos tagged "${selectedTag}". Switch filters or upload a new photo.`
                   : 'Start your timeline today. Visual progress reinforces discipline.'}
@@ -286,7 +286,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
             {filteredPhotos.map((photo) => (
               <div
                 key={photo.id}
-                className="rounded-2xl overflow-hidden bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col group"
+                className="rounded-2xl overflow-hidden bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col group"
               >
                 <div className="relative aspect-[3/4] bg-black/10">
                   <img
@@ -302,7 +302,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                   <span className="text-[10px] text-primary dark:text-primary-light font-bold block">{photo.date}</span>
                   <span className="text-xs font-extrabold text-textPrimary-light dark:text-textPrimary-dark">{photo.weightKg} kg</span>
                   {photo.notes && (
-                    <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark truncate mt-0.5">
+                    <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] truncate mt-0.5">
                       {photo.notes}
                     </p>
                   )}
@@ -316,11 +316,11 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
       {/* Add Photo Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
               Upload Progress Photo
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Add your secure progress photo link or file directly from your camera/device.
             </p>
 
@@ -333,7 +333,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                   className={`py-2 rounded-xl text-xs font-bold border transition-all ${
                     uploadMode === 'file'
                       ? 'border-primary bg-primary text-white shadow-sm'
-                      : 'border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight'
+                      : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight'
                   }`}
                 >
                   Device File / Camera
@@ -344,7 +344,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                   className={`py-2 rounded-xl text-xs font-bold border transition-all ${
                     uploadMode === 'url'
                       ? 'border-primary bg-primary text-white shadow-sm'
-                      : 'border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight'
+                      : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight'
                   }`}
                 >
                   Remote Image URL
@@ -374,7 +374,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
                     placeholder="https://images.unsplash.com/..."
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
                     required={uploadMode === 'url'}
                   />
                 </div>
@@ -386,7 +386,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                   <select
                     value={tag}
                     onChange={(e: any) => setTag(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   >
                     <option value="front">Front View</option>
                     <option value="side">Side View</option>
@@ -403,7 +403,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                     step="0.1"
                     value={weightKg}
                     onChange={(e) => setWeightKg(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                     required
                   />
                 </div>
@@ -416,7 +416,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g., Week 4 check-in, morning fasted"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
                 />
               </div>
 
@@ -424,7 +424,7 @@ export const ProgressPhotosScreen: React.FC<ProgressPhotosScreenProps> = ({ onNa
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 >
                   Cancel
                 </button>

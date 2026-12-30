@@ -32,7 +32,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({ onNa
         <div>
           <button
             onClick={() => onNavigate('subscriptions')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Membership Plans</span>
@@ -40,7 +40,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({ onNa
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Payment History & Invoices
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Certified Razorpay transaction receipts, invoice numbers, and active subscription cycles.
           </p>
         </div>
@@ -54,7 +54,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({ onNa
       </div>
 
       {/* Receipts Table */}
-      <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
+      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs">Loading billing receipts...</div>
         ) : payments.length === 0 ? (
@@ -63,7 +63,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({ onNa
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Invoice ID</th>
                   <th className="py-3 px-4">Plan Name</th>
@@ -79,7 +79,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({ onNa
                     <td className="py-3.5 px-4 font-bold text-textPrimary-light dark:text-textPrimary-dark">
                       {new Date(p.date).toLocaleDateString()}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                       {p.id}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-primary dark:text-primary-light">
@@ -125,7 +125,7 @@ Authorized Digital Receipt • Shadow Hunter Fitness System
                           a.click();
                           URL.revokeObjectURL(url);
                         }}
-                        className="p-1.5 rounded-lg border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors cursor-pointer"
                         title="Download Verified Tax Invoice"
                       >
                         <Download size={14} />

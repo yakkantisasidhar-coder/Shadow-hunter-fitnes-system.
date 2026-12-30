@@ -113,7 +113,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
       <div>
         <button
           onClick={() => onNavigate('progress')}
-          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors cursor-pointer"
+          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors cursor-pointer"
         >
           <ArrowLeft size={16} />
           <span>Back to Progress Dashboard</span>
@@ -123,7 +123,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
               Biomechanical 3D Anatomical Visualizer
             </h2>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
               Interactive anatomical physics simulation mapping circumference changes, hypertrophy targets, and exercise biomechanics.
             </p>
           </div>
@@ -137,16 +137,16 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
       </div>
 
       {/* Model Controls Bar */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
         {/* Gender Toggle */}
         <div className="flex items-center space-x-2">
-          <span className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark">Anatomy:</span>
+          <span className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">Anatomy:</span>
           <button
             onClick={() => setModelGender('male')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               modelGender === 'male'
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             Male Model
@@ -156,7 +156,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               modelGender === 'female'
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             Female Model
@@ -164,7 +164,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
         </div>
 
         {/* View Perspective Selector */}
-        <div className="flex items-center space-x-1 bg-surface-light dark:bg-[#1b1926] p-1 rounded-2xl border border-surface-borderLight dark:border-surface-borderDark">
+        <div className="flex items-center space-x-1 bg-surface-light dark:bg-[#10294D] p-1 rounded-2xl border border-surface-borderLight dark:border-[#1E3459]">
           {(['front', 'back', 'side'] as const).map((view) => (
             <button
               key={view}
@@ -175,7 +175,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               className={`px-3 py-1 rounded-xl text-xs font-bold capitalize transition-all ${
                 activeView === view
                   ? 'bg-primary text-white shadow-sm'
-                  : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light'
+                  : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light'
               }`}
             >
               {view} View
@@ -190,7 +190,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
               comparisonMode === 'current'
                 ? 'bg-primary/20 text-primary dark:text-primary-light border border-primary/30 font-black'
-                : 'text-surface-mutedLight dark:text-surface-mutedDark'
+                : 'text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             Current Baseline ({user?.currentWeight || 84} kg)
@@ -200,7 +200,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
               comparisonMode === 'target'
                 ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 font-black'
-                : 'text-surface-mutedLight dark:text-surface-mutedDark'
+                : 'text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             Target Goal ({user?.targetWeight || 80} kg)
@@ -211,33 +211,33 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
       {/* Visual Model Canvas & Zone Inspector */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* Interactive 3D Anatomy Canvas */}
-        <div className="md:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col items-center justify-center relative overflow-hidden min-h-[460px]">
+        <div className="md:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col items-center justify-center relative overflow-hidden min-h-[460px]">
           {/* Canvas Floating Action Controls */}
           <div className="absolute top-4 left-4 z-10 flex items-center space-x-2">
             <button
               onClick={() => setRotationAngle((prev) => (prev + 45) % 360)}
-              className="p-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight hover:text-primary transition-colors"
+              className="p-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight hover:text-primary transition-colors"
               title="Rotate Model +45°"
             >
               <RotateCw size={16} />
             </button>
             <button
               onClick={() => setZoomLevel((prev) => Math.min(prev + 0.15, 1.6))}
-              className="p-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight hover:text-primary transition-colors"
+              className="p-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight hover:text-primary transition-colors"
               title="Zoom In"
             >
               <ZoomIn size={16} />
             </button>
             <button
               onClick={() => setZoomLevel((prev) => Math.max(prev - 0.15, 0.8))}
-              className="p-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight hover:text-primary transition-colors"
+              className="p-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight hover:text-primary transition-colors"
               title="Zoom Out"
             >
               <ZoomOut size={16} />
             </button>
             <button
               onClick={() => { setRotationAngle(0); setZoomLevel(1); setActiveView('front'); }}
-              className="px-2.5 py-1 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-[11px] font-bold text-surface-mutedLight hover:text-primary transition-colors"
+              className="px-2.5 py-1 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-[11px] font-bold text-surface-mutedLight hover:text-primary transition-colors"
             >
               Reset
             </button>
@@ -260,8 +260,8 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             <svg viewBox="0 0 120 220" className="w-full h-full text-primary drop-shadow-2xl">
               <defs>
                 <linearGradient id="muscleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7651D5" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#A58AF5" stopOpacity="0.4" />
+                  <stop offset="0%" stopColor="#0878F9" stopOpacity="0.8" />
+                  <stop offset="100%" stopColor="#3B95FF" stopOpacity="0.4" />
                 </linearGradient>
                 <linearGradient id="targetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#10b981" stopOpacity="0.9" />
@@ -276,7 +276,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               {/* Trapezius */}
               <path
                 d="M45,38 L75,38 L84,48 L36,48 Z"
-                fill={selectedMuscleZone === 'Latissimus Dorsi' ? '#7651D5' : 'currentColor'}
+                fill={selectedMuscleZone === 'Latissimus Dorsi' ? '#0878F9' : 'currentColor'}
                 opacity={selectedMuscleZone === 'Latissimus Dorsi' ? '0.9' : '0.4'}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
                 onClick={() => setSelectedMuscleZone('Latissimus Dorsi')}
@@ -285,7 +285,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               {/* Shoulders / Deltoids */}
               <path
                 d="M30,48 Q40,44 48,46 L46,68 L26,62 Z M90,48 Q80,44 72,46 L74,68 L94,62 Z"
-                fill={selectedMuscleZone === 'Deltoids' ? '#7651D5' : 'currentColor'}
+                fill={selectedMuscleZone === 'Deltoids' ? '#0878F9' : 'currentColor'}
                 opacity={selectedMuscleZone === 'Deltoids' ? '0.95' : '0.4'}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
                 onClick={() => setSelectedMuscleZone('Deltoids')}
@@ -295,7 +295,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               {activeView === 'back' ? (
                 <path
                   d="M40,48 L80,48 L86,85 L34,85 Z"
-                  fill={selectedMuscleZone === 'Latissimus Dorsi' ? '#7651D5' : 'currentColor'}
+                  fill={selectedMuscleZone === 'Latissimus Dorsi' ? '#0878F9' : 'currentColor'}
                   opacity={selectedMuscleZone === 'Latissimus Dorsi' ? '0.9' : '0.45'}
                   className="cursor-pointer hover:opacity-100 transition-opacity"
                   onClick={() => setSelectedMuscleZone('Latissimus Dorsi')}
@@ -303,7 +303,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               ) : (
                 <path
                   d="M38,48 Q60,45 82,48 L80,78 Q60,82 40,78 Z"
-                  fill={selectedMuscleZone === 'Pectorals' ? (comparisonMode === 'target' ? 'url(#targetGrad)' : '#7651D5') : 'currentColor'}
+                  fill={selectedMuscleZone === 'Pectorals' ? (comparisonMode === 'target' ? 'url(#targetGrad)' : '#0878F9') : 'currentColor'}
                   opacity={selectedMuscleZone === 'Pectorals' ? '0.95' : '0.45'}
                   className="cursor-pointer hover:opacity-100 transition-opacity"
                   onClick={() => setSelectedMuscleZone('Pectorals')}
@@ -313,7 +313,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               {/* Arms (Biceps / Triceps) */}
               <path
                 d="M24,63 L34,67 L30,105 L20,100 Z M96,63 L86,67 L90,105 L100,100 Z"
-                fill={selectedMuscleZone === 'Biceps & Triceps' ? '#7651D5' : 'currentColor'}
+                fill={selectedMuscleZone === 'Biceps & Triceps' ? '#0878F9' : 'currentColor'}
                 opacity={selectedMuscleZone === 'Biceps & Triceps' ? '0.95' : '0.35'}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
                 onClick={() => setSelectedMuscleZone('Biceps & Triceps')}
@@ -338,7 +338,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               {/* Quadriceps / Hamstrings */}
               <path
                 d="M38,136 L57,136 L54,178 L36,178 Z M63,136 L82,136 L84,178 L66,178 Z"
-                fill={selectedMuscleZone === 'Quadriceps & Glutes' ? '#7651D5' : 'currentColor'}
+                fill={selectedMuscleZone === 'Quadriceps & Glutes' ? '#0878F9' : 'currentColor'}
                 opacity={selectedMuscleZone === 'Quadriceps & Glutes' ? '0.95' : '0.35'}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
                 onClick={() => setSelectedMuscleZone('Quadriceps & Glutes')}
@@ -353,7 +353,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             </svg>
           </div>
 
-          <div className="mt-4 flex items-center space-x-2 text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="mt-4 flex items-center space-x-2 text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
             <Compass size={14} className="text-primary" />
             <span>Click any muscle zone or use 3D rotation/zoom to examine density</span>
           </div>
@@ -361,7 +361,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
 
         {/* Muscular Zone Metric Details & Hypertrophy Protocols */}
         <div className="md:col-span-5 space-y-4">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
             <div className="flex justify-between items-center">
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary dark:text-primary-light">
                 Zone Telemetry Inspector
@@ -374,13 +374,13 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             <h3 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark">
               {selectedMuscleZone}
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
               {activeZoneData.desc}
             </p>
 
-            <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
+            <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
               <div>
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
                   Measured Baseline
                 </span>
                 <span className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
@@ -403,7 +403,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
                 <TrendingUp size={14} />
                 <span>Hypertrophy Physiology Insight</span>
               </div>
-              <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
                 {activeZoneData.projectionNote}
               </p>
             </div>
@@ -416,7 +416,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
               </span>
               <div className="space-y-1.5">
                 {activeZoneData.focusExercises.map((drill, idx) => (
-                  <div key={idx} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] text-xs font-semibold flex items-center justify-between border border-surface-borderLight dark:border-surface-borderDark">
+                  <div key={idx} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] text-xs font-semibold flex items-center justify-between border border-surface-borderLight dark:border-[#1E3459]">
                     <div className="flex items-center space-x-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       <span>{drill}</span>
@@ -430,7 +430,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             <div className="flex space-x-2 pt-2">
               <button
                 onClick={() => onNavigate('body-measurements')}
-                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center space-x-1.5"
+                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center space-x-1.5"
               >
                 <Ruler size={14} className="text-primary" />
                 <span>Log Metrics</span>

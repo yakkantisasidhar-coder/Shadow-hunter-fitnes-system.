@@ -1,5 +1,17 @@
 import React from 'react';
-import { Home, Dumbbell, TrendingUp, Apple, User } from 'lucide-react';
+import {
+  Home,
+  Dumbbell,
+  TrendingUp,
+  User,
+  Users,
+  Building2,
+  CreditCard,
+  LayoutDashboard,
+  GraduationCap,
+  UserCheck
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 interface MobileBottomNavProps {
   currentScreen: string;
@@ -7,16 +19,47 @@ interface MobileBottomNavProps {
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen, onNavigate }) => {
-  const items = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'workouts', label: 'Workouts', icon: Dumbbell },
-    { id: 'progress', label: 'Progress', icon: TrendingUp },
-    { id: 'nutrition', label: 'Nutrition', icon: Apple },
-    { id: 'profile', label: 'Profile', icon: User }
-  ];
+  const { user } = useAuth();
+  const role = user?.role;
+  const isTrainer = user?.subRoles?.includes('trainer');
+
+  const items =
+    role === 'super_admin'
+      ? [
+          { id: 'admin', label: 'Admin', icon: LayoutDashboard },
+          { id: 'admin-users', label: 'Users', icon: Users },
+          { id: 'admin-gyms', label: 'Gyms', icon: Building2 },
+          { id: 'subscriptions', label: 'Plans', icon: CreditCard },
+          { id: 'profile', label: 'Profile', icon: User }
+        ]
+      : role === 'gym_owner'
+      ? [
+          { id: 'gym-manage', label: 'Gym', icon: Building2 },
+          { id: 'gym-members', label: 'Members', icon: Users },
+          { id: 'gym-billing', label: 'Billing', icon: CreditCard },
+          { id: 'gym-trainers', label: 'Trainers', icon: UserCheck },
+          { id: 'profile', label: 'Profile', icon: User }
+        ]
+      : isTrainer
+      ? [
+          { id: 'home', label: 'Home', icon: Home },
+          { id: 'trainer-dashboard', label: 'Coach', icon: GraduationCap },
+          { id: 'workouts', label: 'Workouts', icon: Dumbbell },
+          { id: 'progress', label: 'Progress', icon: TrendingUp },
+          { id: 'profile', label: 'Profile', icon: User }
+        ]
+      : [
+          { id: 'home', label: 'Home', icon: Home },
+          { id: 'workouts', label: 'Workouts', icon: Dumbbell },
+          { id: 'progress', label: 'Progress', icon: TrendingUp },
+          { id: 'profile', label: 'Profile', icon: User }
+        ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#17151F]/95 backdrop-blur-md border-t border-surface-borderLight dark:border-surface-borderDark px-2 py-1 safe-area-pb">
+    <nav
+      aria-label="Primary mobile navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#11203A]/95 backdrop-blur-md border-t border-[#E2E8F5] dark:border-[#1E3459] px-2 pt-1.5 shadow-[0_-4px_20px_-6px_rgba(16,41,77,0.08)] safe-area-pb"
+    >
       <div className="flex items-center justify-around">
         {items.map((item) => {
           const Icon = item.icon;
@@ -24,17 +67,24 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
           return (
             <button
               key={item.id}
+              type="button"
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onNavigate(item.id)}
-              className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all duration-200 ${
+              className={`sh-press flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2.5 rounded-xl transition-all duration-150 ${
                 isActive
-                  ? 'text-primary dark:text-primary-light font-semibold scale-105'
-                  : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+                  ? 'text-[#0878F9] font-bold'
+                  : 'text-[#5B6B82] dark:text-[#94A6C2] hover:text-[#10294D] dark:hover:text-white'
               }`}
             >
-              <div className={`p-1 rounded-lg ${isActive ? 'bg-primary/10 dark:bg-primary/20' : ''}`}>
-                <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+              <div
+                className={`p-1.5 rounded-xl transition-all duration-150 ${
+                  isActive ? 'bg-[#0878F9]/10 text-[#0878F9]' : ''
+                }`}
+              >
+                <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} />
               </div>
-              <span className="text-[10px] mt-0.5 tracking-tight">{item.label}</span>
+              <span className="text-[10px] mt-0.5 tracking-tight leading-none">{item.label}</span>
             </button>
           );
         })}

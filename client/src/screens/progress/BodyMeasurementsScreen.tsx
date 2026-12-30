@@ -103,7 +103,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
         <div>
           <button
             onClick={() => onNavigate('progress')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Progress Dashboard</span>
@@ -111,20 +111,20 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Body Circumference Tracking
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Centimeter-accurate physical measurement logs across anatomical landmarks.
           </p>
         </div>
 
         <div className="flex items-center space-x-3">
           {/* Unit Toggle */}
-          <div className="flex rounded-xl bg-surface-light dark:bg-[#1b1926] p-1 border border-surface-borderLight dark:border-surface-borderDark text-xs font-extrabold">
+          <div className="flex rounded-xl bg-surface-light dark:bg-[#10294D] p-1 border border-surface-borderLight dark:border-[#1E3459] text-xs font-extrabold">
             <button
               onClick={() => setUnitSystem('metric')}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 unitSystem === 'metric'
                   ? 'bg-primary text-white shadow-sm'
-                  : 'text-surface-mutedLight dark:text-surface-mutedDark'
+                  : 'text-surface-mutedLight dark:text-[#94A6C2]'
               }`}
             >
               Metric (cm/kg)
@@ -134,7 +134,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 unitSystem === 'imperial'
                   ? 'bg-primary text-white shadow-sm'
-                  : 'text-surface-mutedLight dark:text-surface-mutedDark'
+                  : 'text-surface-mutedLight dark:text-[#94A6C2]'
               }`}
             >
               Imperial (in/lbs)
@@ -167,29 +167,29 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
       )}
 
       {/* Historical Comparison Table */}
-      <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center">
+      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+        <div className="p-5 border-b border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center">
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Historical Measurement Logs
           </h3>
-          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase">
+          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase">
             Showing in {unitSystem.toUpperCase()}
           </span>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="p-8 text-center text-xs text-surface-mutedLight dark:text-[#94A6C2]">
             Loading measurement records...
           </div>
         ) : measurements.length === 0 ? (
-          <div className="p-8 text-center text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="p-8 text-center text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
             No measurements recorded yet. Click "Record New Measurements" above to log your baseline.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Weight</th>
                   <th className="py-3 px-4">Chest</th>
@@ -233,7 +233,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                       <td className="py-3 px-4">{formatLength(log.thighsCm)}</td>
                       <td className="py-3 px-4">{formatLength(log.hipsCm)}</td>
                       <td className="py-3 px-4">{formatLength(log.calvesCm)}</td>
-                      <td className="py-3 px-4 text-surface-mutedLight dark:text-surface-mutedDark max-w-xs truncate">
+                      <td className="py-3 px-4 text-surface-mutedLight dark:text-[#94A6C2] max-w-xs truncate">
                         {log.notes || '—'}
                       </td>
                     </tr>
@@ -248,11 +248,11 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
       {/* Record Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
               Record Body Circumference
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Use a standard flexible measuring tape. Ensure measurements are recorded in metric (cm / kg) before training.
             </p>
 
@@ -267,7 +267,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.1"
                     value={weightKg}
                     onChange={(e) => setWeightKg(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                     required
                   />
                 </div>
@@ -280,7 +280,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.5"
                     value={waistCm}
                     onChange={(e) => setWaistCm(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                     required
                   />
                 </div>
@@ -296,7 +296,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.5"
                     value={chestCm}
                     onChange={(e) => setChestCm(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
                 <div>
@@ -308,7 +308,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.5"
                     value={armsCm}
                     onChange={(e) => setArmsCm(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
               </div>
@@ -323,7 +323,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.5"
                     value={thighsCm}
                     onChange={(e) => setThighsCm(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
                 <div>
@@ -335,7 +335,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.5"
                     value={hipsCm}
                     onChange={(e) => setHipsCm(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
                 <div>
@@ -347,7 +347,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                     step="0.5"
                     value={calvesCm}
                     onChange={(e) => setCalvesCm(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
               </div>
@@ -359,7 +359,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g., Morning fasted measurement"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
                 />
               </div>
 
@@ -367,7 +367,7 @@ export const BodyMeasurementsScreen: React.FC<BodyMeasurementsScreenProps> = ({ 
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 >
                   Cancel
                 </button>

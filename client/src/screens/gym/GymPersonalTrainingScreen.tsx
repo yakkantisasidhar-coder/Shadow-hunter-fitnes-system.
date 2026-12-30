@@ -178,14 +178,14 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
             <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-wider">
               FACILITY MODULE &bull; PERSONAL TRAINING
             </span>
-            <span className="text-xs text-surface-mutedLight dark:text-surface-mutedDark font-medium">
+            <span className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-medium">
               Multi-Service Management
             </span>
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
             Personal Training Command Center
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
             Manage packages, coach availability, 1-on-1 session check-ins, client remaining quotas, and segregated PT revenue.
           </p>
         </div>
@@ -193,7 +193,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setShowScheduleModal(true)}
-            className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors flex items-center space-x-1.5 cursor-pointer shadow-sm"
+            className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors flex items-center space-x-1.5 cursor-pointer shadow-sm"
           >
             <Calendar size={14} className="text-primary" />
             <span>Schedule Session</span>
@@ -210,9 +210,9 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
 
       {/* Segregated Financial Overview Banner */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               PT Billed Volume
             </span>
             <DollarSign size={16} className="text-primary" />
@@ -220,14 +220,14 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
           <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
             ₹{(reports?.revenue?.ptBilled || 30500).toLocaleString()}
           </span>
-          <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5 block">
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
             Segregated from general dues
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               PT Realized Collections
             </span>
             <TrendingUp size={16} className="text-emerald-500" />
@@ -240,24 +240,24 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               Sessions Completed
             </span>
-            <CheckCircle size={16} className="text-indigo-400" />
+            <CheckCircle size={16} className="text-primary" />
           </div>
           <span className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
             {reports?.sessions?.completedSessionsCount || 18} Sessions
           </span>
-          <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5 block">
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
             {reports?.sessions?.scheduledSessionsCount || 6} Upcoming Queued
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               Active PT Roster
             </span>
             <Users size={16} className="text-amber-500" />
@@ -275,7 +275,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
       </div>
 
       {/* Module Navigation Tabs */}
-      <div className="flex items-center space-x-2 border-b border-surface-borderLight dark:border-surface-borderDark pb-2 overflow-x-auto">
+      <div className="flex items-center space-x-2 border-b border-surface-borderLight dark:border-[#1E3459] pb-2 overflow-x-auto">
         {[
           { id: 'packages', label: 'PT Packages & Pricing', count: packages.length },
           { id: 'sessions', label: 'Session Scheduling & History', count: sessions.length },
@@ -288,7 +288,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
             className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center space-x-1.5 ${
               activeTab === t.id
                 ? 'bg-primary text-white shadow-sm'
-                : 'bg-white dark:bg-[#252330] text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+                : 'bg-white dark:bg-[#11203A] text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
             }`}
           >
             <span>{t.label}</span>
@@ -310,45 +310,45 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
             {packages.map(pkg => (
               <div
                 key={pkg.id}
-                className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between hover:border-primary/50 transition-all"
+                className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between hover:border-primary/50 transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                      pkg.type === 'one_on_one' ? 'bg-primary/10 text-primary' : 'bg-indigo-500/10 text-indigo-400'
+                      pkg.type === 'one_on_one' ? 'bg-primary/10 text-primary' : 'bg-primary-hover/10 text-primary'
                     }`}>
                       {pkg.type === 'one_on_one' ? '1-on-1 Private' : 'Small Group'}
                     </span>
-                    <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+                    <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
                       {pkg.validityDays} Days Validity
                     </span>
                   </div>
                   <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                     {pkg.name}
                   </h3>
-                  <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 leading-relaxed">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
                     {pkg.description || 'Custom personal training routine with biometric tracking.'}
                   </p>
 
-                  <div className="mt-4 p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-2">
+                  <div className="mt-4 p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-surface-mutedLight dark:text-surface-mutedDark">Session Quota:</span>
+                      <span className="text-surface-mutedLight dark:text-[#94A6C2]">Session Quota:</span>
                       <span className="text-textPrimary-light dark:text-textPrimary-dark font-black">{pkg.totalSessions} Sessions</span>
                     </div>
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-surface-mutedLight dark:text-surface-mutedDark">Rate Per Session:</span>
+                      <span className="text-surface-mutedLight dark:text-[#94A6C2]">Rate Per Session:</span>
                       <span className="text-textPrimary-light dark:text-textPrimary-dark font-black">
                         ₹{Math.round(pkg.priceInr / pkg.totalSessions).toLocaleString()} / session
                       </span>
                     </div>
-                    <div className="flex justify-between text-xs font-semibold pt-2 border-t border-surface-borderLight dark:border-surface-borderDark">
-                      <span className="text-surface-mutedLight dark:text-surface-mutedDark">Total Package:</span>
+                    <div className="flex justify-between text-xs font-semibold pt-2 border-t border-surface-borderLight dark:border-[#1E3459]">
+                      <span className="text-surface-mutedLight dark:text-[#94A6C2]">Total Package:</span>
                       <span className="text-base font-black text-primary dark:text-primary-light">₹{pkg.priceInr.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between">
+                <div className="mt-4 pt-4 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between">
                   <span className={`inline-flex items-center text-xs font-bold ${pkg.isActive ? 'text-emerald-500' : 'text-rose-500'}`}>
                     <span className={`w-2 h-2 rounded-full mr-1.5 ${pkg.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                     {pkg.isActive ? 'Active Package' : 'Archived'}
@@ -371,13 +371,13 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
 
       {/* TAB 2: SESSIONS & SCHEDULING */}
       {activeTab === 'sessions' && (
-        <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-surface-borderLight dark:border-surface-borderDark flex flex-col md:flex-row justify-between md:items-center gap-3">
+        <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+          <div className="p-5 border-b border-surface-borderLight dark:border-[#1E3459] flex flex-col md:flex-row justify-between md:items-center gap-3">
             <div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Personal Training Sessions & Completion Logs
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                 Each completed session auto-deducts 1 remaining quota from the member's active package.
               </p>
             </div>
@@ -393,7 +393,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3 px-4">Date & Time</th>
                   <th className="py-3 px-4">Client Athlete</th>
                   <th className="py-3 px-4">Trainer Coach</th>
@@ -412,7 +412,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                     <td className="py-3.5 px-4 font-bold text-textPrimary-light dark:text-textPrimary-dark">
                       {s.memberName}
                     </td>
-                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-surface-mutedDark">
+                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#94A6C2]">
                       {s.trainerName}
                     </td>
                     <td className="py-3.5 px-4 text-primary dark:text-primary-light font-medium">
@@ -442,7 +442,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                         </button>
                       )}
                       {s.status === 'completed' && s.sessionNotes && (
-                        <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark italic">
+                        <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] italic">
                           "{s.sessionNotes}"
                         </span>
                       )}
@@ -461,7 +461,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
           {trainers.map(tr => (
             <div
               key={tr.id}
-              className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4"
+              className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -478,28 +478,28 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                 </div>
               </div>
 
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark leading-relaxed">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
                 {tr.bio}
               </p>
 
-              <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs">
+              <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs">
                 <div>
-                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold block">Active Clients</span>
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold block">Active Clients</span>
                   <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{tr.activeClients} / {tr.maxClients} max</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark uppercase font-bold block">Completed Sessions</span>
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold block">Completed Sessions</span>
                   <span className="text-sm font-black text-emerald-500">{tr.completedSessionsCount}</span>
                 </div>
               </div>
 
               <div>
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">
                   Weekly Availability
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {(tr.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']).map((d: string) => (
-                    <span key={d} className="px-2 py-0.5 rounded-lg bg-surface-light dark:bg-[#1b1926] text-[10px] font-bold text-textPrimary-light dark:text-textPrimary-dark border border-surface-borderLight dark:border-surface-borderDark">
+                    <span key={d} className="px-2 py-0.5 rounded-lg bg-surface-light dark:bg-[#10294D] text-[10px] font-bold text-textPrimary-light dark:text-textPrimary-dark border border-surface-borderLight dark:border-[#1E3459]">
                       {d}
                     </span>
                   ))}
@@ -513,7 +513,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
       {/* TAB 4: PT REPORTS */}
       {activeTab === 'reports' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
             <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark mb-4">
               Revenue Breakdown: General Membership vs Personal Training
             </h3>
@@ -521,17 +521,17 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
               <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20">
                 <span className="text-xs font-bold text-primary block">Total PT Billed Volume</span>
                 <span className="text-2xl font-black text-primary mt-1 block">₹{(reports?.revenue?.ptBilled || 30500).toLocaleString()}</span>
-                <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 block">Invoiced PT packages</span>
+                <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">Invoiced PT packages</span>
               </div>
               <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
                 <span className="text-xs font-bold text-emerald-500 block">Total PT Collected</span>
                 <span className="text-2xl font-black text-emerald-500 mt-1 block">₹{(reports?.revenue?.ptCollected || 24000).toLocaleString()}</span>
-                <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 block">Verified Cash/UPI receipts</span>
+                <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">Verified Cash/UPI receipts</span>
               </div>
               <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20">
                 <span className="text-xs font-bold text-amber-500 block">Total PT Outstanding</span>
                 <span className="text-2xl font-black text-amber-500 mt-1 block">₹{(reports?.revenue?.ptOutstanding || 6500).toLocaleString()}</span>
-                <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark mt-1 block">Uncollected PT package fees</span>
+                <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">Uncollected PT package fees</span>
               </div>
             </div>
           </div>
@@ -541,78 +541,78 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
       {/* MODAL 1: ADD PACKAGE */}
       {showAddPackageModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-surface-borderDark shadow-2xl">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark mb-4">
               Create Personal Training Package
             </h3>
             <form onSubmit={handleCreatePackage} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Package Name</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Package Name</label>
                 <input
                   type="text"
                   required
                   value={pkgName}
                   onChange={e => setPkgName(e.target.value)}
                   placeholder="e.g. 1-on-1 Hypertrophy Mastery"
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Package Type</label>
+                  <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Package Type</label>
                   <select
                     value={pkgType}
                     onChange={e => setPkgType(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                   >
                     <option value="one_on_one">1-on-1 Private</option>
                     <option value="group">Small Group</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Sessions Count</label>
+                  <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Sessions Count</label>
                   <input
                     type="number"
                     min="1"
                     required
                     value={pkgSessions}
                     onChange={e => setPkgSessions(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Price (₹ INR)</label>
+                  <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Price (₹ INR)</label>
                   <input
                     type="number"
                     min="100"
                     required
                     value={pkgPrice}
                     onChange={e => setPkgPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Validity (Days)</label>
+                  <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Validity (Days)</label>
                   <input
                     type="number"
                     min="7"
                     required
                     value={pkgValidity}
                     onChange={e => setPkgValidity(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Package Description</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Package Description</label>
                 <textarea
                   rows={2}
                   value={pkgDesc}
                   onChange={e => setPkgDesc(e.target.value)}
                   placeholder="Focus areas, equipment used, trainer qualification requirements..."
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -620,7 +620,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                 <button
                   type="button"
                   onClick={() => setShowAddPackageModal(false)}
-                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark"
+                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]"
                 >
                   Cancel
                 </button>
@@ -639,18 +639,18 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
       {/* MODAL 2: SCHEDULE SESSION */}
       {showScheduleModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-surface-borderDark shadow-2xl">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark mb-4">
               Schedule Personal Training Session
             </h3>
             <form onSubmit={handleScheduleSession} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Select Athlete</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Select Athlete</label>
                 <select
                   required
                   value={schedMemberId}
                   onChange={e => setSchedMemberId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                 >
                   <option value="">-- Choose Member --</option>
                   {members.map(m => (
@@ -660,12 +660,12 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Assigned Coach</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Assigned Coach</label>
                 <select
                   required
                   value={schedTrainerId}
                   onChange={e => setSchedTrainerId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                 >
                   <option value="">-- Choose Trainer --</option>
                   {trainers.map(t => (
@@ -676,36 +676,36 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Date & Time</label>
+                  <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Date & Time</label>
                   <input
                     type="datetime-local"
                     required
                     value={schedDateTime}
                     onChange={e => setSchedDateTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Duration (Mins)</label>
+                  <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Duration (Mins)</label>
                   <input
                     type="number"
                     min="15"
                     step="15"
                     value={schedDuration}
                     onChange={e => setSchedDuration(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Session Target / Notes</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Session Target / Notes</label>
                 <input
                   type="text"
                   value={schedNotes}
                   onChange={e => setSchedNotes(e.target.value)}
                   placeholder="e.g. Squat biomechanics & quad volume focus"
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -713,7 +713,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                 <button
                   type="button"
                   onClick={() => setShowScheduleModal(false)}
-                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark"
+                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]"
                 >
                   Cancel
                 </button>
@@ -732,18 +732,18 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
       {/* MODAL 3: ASSIGN TRAINER & PACKAGE */}
       {showAssignModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-surface-borderDark shadow-2xl">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark mb-4">
               Enroll Client in Personal Training
             </h3>
             <form onSubmit={handleAssignTrainer} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Select Member</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Select Member</label>
                 <select
                   required
                   value={assignMemberId}
                   onChange={e => setAssignMemberId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                 >
                   <option value="">-- Choose Athlete --</option>
                   {members.map(m => (
@@ -753,12 +753,12 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Assign Coach</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Assign Coach</label>
                 <select
                   required
                   value={assignTrainerId}
                   onChange={e => setAssignTrainerId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                 >
                   <option value="">-- Choose Coach --</option>
                   {trainers.map(t => (
@@ -768,12 +768,12 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Select PT Package</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Select PT Package</label>
                 <select
                   required
                   value={assignPackageId}
                   onChange={e => setAssignPackageId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
                 >
                   <option value="">-- Choose Package --</option>
                   {packages.map(p => (
@@ -786,7 +786,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                 <button
                   type="button"
                   onClick={() => setShowAssignModal(false)}
-                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark"
+                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]"
                 >
                   Cancel
                 </button>
@@ -805,23 +805,23 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
       {/* MODAL 4: COMPLETE SESSION CONFIRMATION */}
       {completeNotesModal.open && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-surface-borderDark shadow-2xl">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark mb-2">
               Mark Session Completed
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mb-4">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mb-4">
               Session for <strong>{completeNotesModal.session?.memberName}</strong> with <strong>{completeNotesModal.session?.trainerName}</strong>. This will deduct 1 remaining quota session.
             </p>
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark block mb-1">Coaching Form Notes</label>
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">Coaching Form Notes</label>
                 <textarea
                   rows={3}
                   value={completeNotesModal.notes}
                   onChange={e => setCompleteNotesModal({ ...completeNotesModal, notes: e.target.value })}
                   placeholder="Working weight used, form checks, recovery recommendations..."
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -829,7 +829,7 @@ export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps>
                 <button
                   type="button"
                   onClick={() => setCompleteNotesModal({ open: false, notes: '' })}
-                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark"
+                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]"
                 >
                   Cancel
                 </button>

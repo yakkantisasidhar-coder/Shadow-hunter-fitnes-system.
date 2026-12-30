@@ -42,7 +42,7 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
         <div>
           <button
             onClick={() => onNavigate('admin')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
@@ -50,7 +50,7 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Gym Facility Approvals & Licensing
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Authorizing partner facilities, commercial join codes, and partnership tier compliance.
           </p>
         </div>
@@ -64,14 +64,14 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
       </div>
 
       {/* Gym Table */}
-      <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
+      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs">Loading gym directories...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3 px-4">Facility Name</th>
                   <th className="py-3 px-4">Location</th>
                   <th className="py-3 px-4">Join Code</th>
@@ -89,11 +89,11 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
                       <div className="font-bold text-textPrimary-light dark:text-textPrimary-dark">
                         {g.name}
                       </div>
-                      <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                      <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                         Owner: {g.ownerName} ({g.ownerEmail})
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-surface-mutedDark font-medium">
+                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
                       {g.city} &bull; {g.address}
                     </td>
                     <td className="py-3.5 px-4 font-mono font-black text-primary dark:text-primary-light text-sm tracking-wider">
@@ -102,7 +102,7 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
                     <td className="py-3.5 px-4 font-semibold">
                       {g.memberCount} / {g.capacity}
                     </td>
-                    <td className="py-3.5 px-4 uppercase font-bold text-xs text-indigo-500">
+                    <td className="py-3.5 px-4 uppercase font-bold text-xs text-primary-hover">
                       {g.partnershipTier.replace('_', ' ')}
                     </td>
                     <td className="py-3.5 px-4">
@@ -115,7 +115,7 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
                             className="text-xs font-bold text-primary hover:underline flex items-center space-x-1"
                           >
                             <span>Visit</span>
-                            <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark truncate max-w-[120px]">
+                            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] truncate max-w-[120px]">
                               ({g.websiteUrl.replace('https://', '')})
                             </span>
                           </a>
@@ -152,7 +152,7 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
                           </div>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">No website submitted</span>
+                        <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">No website submitted</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-center">

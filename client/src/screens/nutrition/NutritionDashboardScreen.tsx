@@ -71,7 +71,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Daily Nutrition & Macros
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Track macronutrient compliance, caloric balance, and cellular hydration.
           </p>
         </div>
@@ -79,7 +79,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
         <div className="flex items-center space-x-2">
           <button
             onClick={() => onNavigate('meal-planner')}
-            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             Meal Planner
           </button>
@@ -96,104 +96,104 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
       {/* Macro Breakdown Strip */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Calories Ring */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Calorie Target
             </span>
             <Flame size={16} className="text-orange-500" />
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
-              {currentCalories} <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">/ {calorieTarget} kcal</span>
+              {currentCalories} <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">/ {calorieTarget} kcal</span>
             </div>
-            <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden mt-2">
               <div
                 className="bg-orange-500 h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, (currentCalories / calorieTarget) * 100)}%` }}
               />
             </div>
           </div>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             {calorieTarget - currentCalories > 0 ? `${calorieTarget - currentCalories} kcal remaining` : 'Calorie target reached'}
           </span>
         </div>
 
         {/* Protein */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Protein (30%)
             </span>
             <span className="text-[10px] font-bold text-primary dark:text-primary-light">Muscle Recovery</span>
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-primary dark:text-primary-light">
-              {proteinGrams}g <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">/ {proteinTargetGrams}g</span>
+              {proteinGrams}g <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">/ {proteinTargetGrams}g</span>
             </div>
-            <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden mt-2">
               <div
                 className="bg-primary h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, (proteinGrams / proteinTargetGrams) * 100)}%` }}
               />
             </div>
           </div>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             4 kcal / gram
           </span>
         </div>
 
         {/* Carbs */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Carbohydrates (45%)
             </span>
-            <span className="text-[10px] font-bold text-indigo-400">Energy Fuel</span>
+            <span className="text-[10px] font-bold text-primary">Energy Fuel</span>
           </div>
           <div className="my-3">
-            <div className="text-2xl font-black text-indigo-500">
-              {carbsGrams}g <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">/ {carbsTargetGrams}g</span>
+            <div className="text-2xl font-black text-primary-hover">
+              {carbsGrams}g <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">/ {carbsTargetGrams}g</span>
             </div>
-            <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden mt-2">
               <div
-                className="bg-indigo-500 h-full rounded-full transition-all"
+                className="bg-primary-hover h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, (carbsGrams / carbsTargetGrams) * 100)}%` }}
               />
             </div>
           </div>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             4 kcal / gram
           </span>
         </div>
 
         {/* Fats */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-wider">
               Healthy Fats (25%)
             </span>
             <span className="text-[10px] font-bold text-amber-500">Hormonal Health</span>
           </div>
           <div className="my-3">
             <div className="text-2xl font-black text-amber-500">
-              {fatGrams}g <span className="text-xs font-normal text-surface-mutedLight dark:text-surface-mutedDark">/ {fatTargetGrams}g</span>
+              {fatGrams}g <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">/ {fatTargetGrams}g</span>
             </div>
-            <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden mt-2">
               <div
                 className="bg-amber-500 h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, (fatGrams / fatTargetGrams) * 100)}%` }}
               />
             </div>
           </div>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
             9 kcal / gram
           </span>
         </div>
       </div>
 
       {/* Water Tracker Integration */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center space-x-4">
           <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center flex-shrink-0">
             <Droplet size={24} />
@@ -202,7 +202,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
             <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Hydration Volume
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Logged: {waterCurrentMl} ml / {waterTargetMl} ml
             </p>
           </div>
@@ -238,7 +238,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
             return (
               <div
                 key={key}
-                className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between"
+                className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="flex justify-between items-center mb-3">
@@ -246,7 +246,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
                       <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                         {label}
                       </h4>
-                      <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                         {items.length} items logged
                       </span>
                     </div>
@@ -256,7 +256,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
                   </div>
 
                   {items.length === 0 ? (
-                    <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark italic py-2">
+                    <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] italic py-2">
                       No foods logged for {label.toLowerCase()} yet.
                     </p>
                   ) : (
@@ -264,13 +264,13 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
                       {items.map((food) => (
                         <div
                           key={food.id}
-                          className="p-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] flex justify-between items-center text-xs"
+                          className="p-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] flex justify-between items-center text-xs"
                         >
                           <div>
                             <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                               {food.name}
                             </span>
-                            <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                               {food.servingSize} &bull; P: {food.proteinGrams}g, C: {food.carbsGrams}g, F: {food.fatGrams}g
                             </span>
                           </div>
@@ -283,7 +283,7 @@ export const NutritionDashboardScreen: React.FC<NutritionDashboardScreenProps> =
 
                 <button
                   onClick={() => onNavigate('food-log')}
-                  className="mt-4 pt-3 border-t border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-primary dark:text-primary-light hover:underline flex items-center justify-between"
+                  className="mt-4 pt-3 border-t border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-primary dark:text-primary-light hover:underline flex items-center justify-between"
                 >
                   <span>+ Add food to {label}</span>
                   <ArrowRight size={14} />

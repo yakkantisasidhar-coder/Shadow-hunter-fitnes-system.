@@ -17,8 +17,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-surface-light dark:bg-surface-dark text-textPrimary-light dark:text-textPrimary-dark">
-      {/* Collapsible Sidebar */}
+    <div className="flex h-screen w-full overflow-hidden bg-[#F3F7FF] dark:bg-[#0C1628] text-[#101C32] dark:text-white">
       <DesktopSidebar
         currentScreen={currentScreen}
         onNavigate={onNavigate}
@@ -26,8 +25,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         onToggleCollapse={() => setCollapsed(!collapsed)}
       />
 
-      {/* Main View Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <TopHeader
           currentScreen={currentScreen}
           onNavigate={onNavigate}
@@ -35,13 +33,12 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           onToggleCollapse={() => setCollapsed(!collapsed)}
         />
 
-        <main className="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-6 pb-20 md:pb-6">
-          <div className="max-w-7xl mx-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-4 sm:px-6 md:px-8 md:py-6 pb-24 md:pb-8">
+          <div key={currentScreen} className="max-w-7xl mx-auto animate-sh-enter">
             {children}
           </div>
         </main>
 
-        {/* Mobile Bottom Navigation Bar */}
         <MobileBottomNav
           currentScreen={currentScreen}
           onNavigate={onNavigate}

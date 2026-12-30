@@ -47,7 +47,7 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
         <div>
           <button
             onClick={() => onNavigate('admin')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
@@ -55,27 +55,27 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             User Administration & Moderation
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Search all registered platform athletes, gym leaders, and super administrators.
           </p>
         </div>
 
         <div className="flex items-center space-x-2">
           <div className="relative min-w-[240px]">
-            <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-surface-mutedDark" size={16} />
+            <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search user name or email..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+            className="px-3 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
           >
             <option value="All">All Roles</option>
             <option value="individual">Individual</option>
@@ -87,14 +87,14 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
       </div>
 
       {/* Users Table */}
-      <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
+      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs">Loading user directory...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3 px-4">User</th>
                   <th className="py-3 px-4">Role Clearance</th>
                   <th className="py-3 px-4">Facility Scope</th>
@@ -110,21 +110,21 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
                       <div className="font-bold text-textPrimary-light dark:text-textPrimary-dark">
                         {u.fullName}
                       </div>
-                      <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+                      <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                         {u.email}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 font-bold">
                       <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] uppercase font-black ${
                         u.role === 'super_admin' ? 'bg-rose-500/10 text-rose-500' :
-                        u.role === 'gym_owner' ? 'bg-indigo-500/10 text-indigo-500' :
+                        u.role === 'gym_owner' ? 'bg-primary-hover/10 text-primary-hover' :
                         u.role === 'gym_member' ? 'bg-amber-500/10 text-amber-500' :
                         'bg-primary/10 text-primary dark:text-primary-light'
                       }`}>
                         {u.role.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-surface-mutedDark font-medium">
+                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
                       {u.gymName || 'Global Platform'}
                     </td>
                     <td className="py-3.5 px-4 uppercase font-bold text-primary dark:text-primary-light">

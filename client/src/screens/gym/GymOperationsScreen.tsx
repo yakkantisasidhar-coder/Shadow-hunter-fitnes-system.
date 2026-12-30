@@ -179,7 +179,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
         <div>
           <button
             onClick={() => onNavigate('gym-manage')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Portal</span>
@@ -187,20 +187,20 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
           <h1 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Gym Operations & Facility Suite
           </h1>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Configure commercial gym profile, manage custom membership plans, supervise staff, and log athlete attendance.
           </p>
         </div>
       </div>
 
       {/* Operations Navigation Tabs */}
-      <div className="flex border-b border-surface-borderLight dark:border-surface-borderDark gap-4">
+      <div className="flex border-b border-surface-borderLight dark:border-[#1E3459] gap-4">
         <button
           onClick={() => setActiveTab('profile')}
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'profile'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <Building2 size={16} />
@@ -212,7 +212,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'attendance'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <Clock size={16} />
@@ -224,7 +224,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'plans'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <Layers size={16} />
@@ -236,7 +236,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'staff'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <UserCheck size={16} />
@@ -246,8 +246,8 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
 
       {/* TAB 1: FACILITY PROFILE */}
       {activeTab === 'profile' && (
-        <form onSubmit={handleUpdateProfile} className="max-w-2xl p-6 md:p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-surface-borderDark">
+        <form onSubmit={handleUpdateProfile} className="max-w-2xl p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
               <Building2 size={18} className="text-primary" />
               <span>Commercial Facility Specifications</span>
@@ -267,7 +267,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
               required
               value={profileForm.name}
               onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
             />
           </div>
 
@@ -278,7 +278,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 type="text"
                 value={profileForm.address}
                 onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
               />
             </div>
             <div>
@@ -287,7 +287,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 type="text"
                 value={profileForm.city}
                 onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
               />
             </div>
           </div>
@@ -299,7 +299,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 type="text"
                 value={profileForm.phone}
                 onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
               />
             </div>
             <div>
@@ -308,7 +308,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 type="number"
                 value={profileForm.capacity}
                 onChange={(e) => setProfileForm({ ...profileForm, capacity: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
               />
             </div>
           </div>
@@ -319,7 +319,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
               rows={2}
               value={profileForm.facilitiesText}
               onChange={(e) => setProfileForm({ ...profileForm, facilitiesText: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-medium"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium"
             />
           </div>
 
@@ -335,13 +335,13 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
 
       {/* TAB 2: ATTENDANCE TRACKING */}
       {activeTab === 'attendance' && (
-        <div className="bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark rounded-3xl shadow-sm p-6 space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-surface-borderDark">
+        <div className="bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] rounded-3xl shadow-sm p-6 space-y-4">
+          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
             <div>
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Daily Check-in & Attendance Ledger
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Monitor live floor presence, keycard entries, and training session duration.
               </p>
             </div>
@@ -357,7 +357,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light/50 dark:bg-[#1b1926]/50 text-surface-mutedLight dark:text-surface-mutedDark font-black uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light/50 dark:bg-[#10294D]/50 text-surface-mutedLight dark:text-[#94A6C2] font-black uppercase text-[10px]">
                   <th className="py-2.5 px-3">Athlete</th>
                   <th className="py-2.5 px-3">Date</th>
                   <th className="py-2.5 px-3">Check-in Time</th>
@@ -375,9 +375,9 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                   </tr>
                 ) : (
                   attendance.map(a => (
-                    <tr key={a.id} className="hover:bg-surface-light/30 dark:hover:bg-[#1b1926]/30">
+                    <tr key={a.id} className="hover:bg-surface-light/30 dark:hover:bg-[#10294D]/30">
                       <td className="py-2.5 px-3 font-bold text-textPrimary-light dark:text-textPrimary-dark">{a.memberName}</td>
-                      <td className="py-2.5 px-3 text-surface-mutedLight dark:text-surface-mutedDark">{a.date}</td>
+                      <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#94A6C2]">{a.date}</td>
                       <td className="py-2.5 px-3 font-mono">{new Date(a.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
                       <td className="py-2.5 px-3 font-mono">
                         {a.checkOutTime ? new Date(a.checkOutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}
@@ -393,7 +393,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                         {!a.checkOutTime && (
                           <button
                             onClick={() => handleCheckOut(a.id)}
-                            className="px-2.5 py-1 rounded-lg bg-surface-light dark:bg-[#1b1926] text-primary dark:text-primary-light font-bold text-[10px] hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-surface-light dark:bg-[#10294D] text-primary dark:text-primary-light font-bold text-[10px] hover:bg-primary hover:text-white transition-colors cursor-pointer"
                           >
                             Check Out
                           </button>
@@ -416,7 +416,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Configured Facility Membership Tiers
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Set monthly membership pricing, renewal cycles, and included facility amenities.
               </p>
             </div>
@@ -431,13 +431,13 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {plans.map(p => (
-              <div key={p.id} className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between">
+              <div key={p.id} className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-surface-mutedDark block">{p.billingCycle} Cycle</span>
+                  <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#94A6C2] block">{p.billingCycle} Cycle</span>
                   <h4 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">{p.name}</h4>
                   <p className="text-2xl font-black text-primary dark:text-primary-light my-3">₹{p.monthlyFee}<span className="text-xs font-normal text-surface-mutedLight"> / mo</span></p>
                   
-                  <ul className="space-y-1.5 text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+                  <ul className="space-y-1.5 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                     {p.features?.map((f, i) => (
                       <li key={i} className="flex items-center space-x-1.5">
                         <CheckCircle2 size={13} className="text-emerald-500 flex-shrink-0" />
@@ -447,7 +447,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                   </ul>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center text-xs">
+                <div className="pt-4 mt-4 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center text-xs">
                   <span className="text-[10px] text-emerald-400 font-bold">Active Public Plan</span>
                   <button className="text-primary hover:underline font-bold text-xs cursor-pointer">
                     Edit Plan
@@ -461,13 +461,13 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
 
       {/* TAB 4: STAFF & TRAINERS */}
       {activeTab === 'staff' && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-surface-borderDark">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
             <div>
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Certified Coaching & Operations Staff
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                 Facility coaches guiding member routines, split progressions, and safety cues.
               </p>
             </div>
@@ -482,17 +482,17 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {trainers.map(t => (
-              <div key={t.id} className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between">
+              <div key={t.id} className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">Coach {t.name}</h4>
                   <p className="text-[11px] font-bold text-primary dark:text-primary-light">{t.specialty}</p>
-                  <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">{t.bio}</p>
+                  <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">{t.bio}</p>
                 </div>
                 <div className="text-right whitespace-nowrap pl-2">
                   <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-surface-borderLight dark:bg-surface-borderDark text-surface-mutedLight block">
                     {t.experienceYears} Yrs CSCS
                   </span>
-                  <span className="text-[10px] font-bold text-indigo-400 mt-1 block">
+                  <span className="text-[10px] font-bold text-primary mt-1 block">
                     {t.assignedClientsCount || 0} Clients
                   </span>
                 </div>
@@ -505,8 +505,8 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
       {/* CHECK-IN MODAL */}
       {showCheckInModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
-            <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-surface-borderDark">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
+            <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Quick Member Check-in
               </h3>
@@ -521,7 +521,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 <select
                   value={selectedMemberId}
                   onChange={(e) => setSelectedMemberId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                 >
                   {members.filter(m => m.status === 'active').map(m => (
                     <option key={m.id} value={m.id}>{m.userName} ({m.planName})</option>
@@ -533,7 +533,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 <button
                   type="button"
                   onClick={() => setShowCheckInModal(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -552,8 +552,8 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
       {/* CREATE PLAN MODAL */}
       {showPlanModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
-            <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-surface-borderDark">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
+            <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Create Custom Membership Plan
               </h3>
@@ -571,7 +571,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                   value={planForm.name}
                   onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })}
                   placeholder="e.g. Off-Peak Powerlifter Access"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                 />
               </div>
 
@@ -583,7 +583,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                     required
                     value={planForm.monthlyFee}
                     onChange={(e) => setPlanForm({ ...planForm, monthlyFee: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                   />
                 </div>
                 <div>
@@ -591,7 +591,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                   <select
                     value={planForm.billingCycle}
                     onChange={(e: any) => setPlanForm({ ...planForm, billingCycle: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                   >
                     <option value="monthly">Monthly</option>
                     <option value="quarterly">Quarterly</option>
@@ -606,7 +606,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                   rows={3}
                   value={planForm.featuresText}
                   onChange={(e) => setPlanForm({ ...planForm, featuresText: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                 />
               </div>
 
@@ -614,7 +614,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
                 <button
                   type="button"
                   onClick={() => setShowPlanModal(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold cursor-pointer"
                 >
                   Cancel
                 </button>

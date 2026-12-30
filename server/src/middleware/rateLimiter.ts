@@ -38,8 +38,8 @@ export function rateLimiter(options: RateLimiterOptions) {
   } = options;
 
   return (req: Request, res: Response, next: NextFunction) => {
-    // Whitelist health check
-    if (req.path === '/api/health') {
+    // Whitelist health check (handles both root mount and /api sub-mount)
+    if (req.path === '/api/health' || req.path === '/health' || req.originalUrl?.startsWith('/api/health')) {
       return next();
     }
 

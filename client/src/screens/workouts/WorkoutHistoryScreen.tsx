@@ -40,7 +40,7 @@ export const WorkoutHistoryScreen: React.FC<WorkoutHistoryScreenProps> = ({ onNa
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Training Session History
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Permanent, verifiable record of all completed workouts, total volume tonnage, and duration.
           </p>
         </div>
@@ -55,8 +55,8 @@ export const WorkoutHistoryScreen: React.FC<WorkoutHistoryScreenProps> = ({ onNa
 
       {/* Aggregate Statistics Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Total Sessions
           </span>
           <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
@@ -67,38 +67,38 @@ export const WorkoutHistoryScreen: React.FC<WorkoutHistoryScreenProps> = ({ onNa
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Time Under Tension
           </span>
           <span className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
             {summary.totalMinutes} Mins
           </span>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark block mt-1">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] block mt-1">
             ~{(summary.totalMinutes / 60).toFixed(1)} Cumulative hours
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Estimated Calorie Burn
           </span>
           <span className="text-2xl font-black text-orange-500 mt-1 block">
             {summary.totalCalories} kcal
           </span>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark block mt-1">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] block mt-1">
             Metabolic energy output
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Total Cumulative Volume
           </span>
-          <span className="text-2xl font-black text-indigo-500 mt-1 block">
+          <span className="text-2xl font-black text-primary-hover mt-1 block">
             {summary.totalVolume.toLocaleString()} kg
           </span>
-          <span className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark block mt-1">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] block mt-1">
             Mass moved in compound sets
           </span>
         </div>
@@ -106,21 +106,21 @@ export const WorkoutHistoryScreen: React.FC<WorkoutHistoryScreenProps> = ({ onNa
 
       {/* History Log List */}
       <div className="space-y-3">
-        <h3 className="text-sm font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+        <h3 className="text-sm font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
           Completed Sessions
         </h3>
 
         {loading ? (
           <div className="text-center py-8 text-xs">Loading training logs...</div>
         ) : history.length === 0 ? (
-          <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold">
+          <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold">
             No completed sessions recorded yet. Launch the player to start your first workout!
           </div>
         ) : (
           history.map((item) => (
             <div
               key={item.id}
-              className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4 hover:border-primary/50 transition-colors"
+              className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4 hover:border-primary/50 transition-colors"
             >
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
@@ -132,14 +132,14 @@ export const WorkoutHistoryScreen: React.FC<WorkoutHistoryScreenProps> = ({ onNa
                       day: 'numeric'
                     })}
                   </span>
-                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                     &bull; {new Date(item.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
                 <h4 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                   {item.programTitle}
                 </h4>
-                <div className="flex items-center space-x-3 text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+                <div className="flex items-center space-x-3 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                   <span>{item.exercisesCount} Exercises</span>
                   <span>&bull;</span>
                   <span>{item.totalSets} Working Sets</span>
@@ -148,7 +148,7 @@ export const WorkoutHistoryScreen: React.FC<WorkoutHistoryScreenProps> = ({ onNa
                 </div>
               </div>
 
-              <div className="flex items-center space-x-4 border-t md:border-t-0 pt-3 md:pt-0 border-surface-borderLight dark:border-surface-borderDark">
+              <div className="flex items-center space-x-4 border-t md:border-t-0 pt-3 md:pt-0 border-surface-borderLight dark:border-[#1E3459]">
                 <div className="text-right">
                   <div className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                     {item.durationMinutes} Mins

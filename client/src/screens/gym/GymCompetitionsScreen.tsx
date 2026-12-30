@@ -36,7 +36,7 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
         <div>
           <button
             onClick={() => onNavigate('gym')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Hub</span>
@@ -44,14 +44,14 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Gym Competitions & Tournaments
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Fair competitive rankings based on verified workout attendance, time under tension, and cumulative compound volume.
           </p>
         </div>
 
         <button
           onClick={() => onNavigate('leaderboards')}
-          className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
         >
           Global Leaderboards
         </button>
@@ -62,7 +62,7 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
         {competitions.map((comp) => (
           <div
             key={comp.id}
-            className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-6"
+            className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-6"
           >
             <div className="flex flex-col md:flex-row justify-between md:items-center gap-3">
               <div>
@@ -70,14 +70,14 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 uppercase tracking-wider">
                     Active Tournament
                   </span>
-                  <span className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                     Ends Nov 30, 2026
                   </span>
                 </div>
                 <h3 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
                   {comp.title}
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                   {comp.description}
                 </p>
               </div>
@@ -89,10 +89,10 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
 
             {/* Standings Table */}
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark mb-3">
+              <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] mb-3">
                 Tournament Standings
               </h4>
-              <div className="divide-y divide-surface-borderLight dark:divide-surface-borderDark bg-surface-light dark:bg-[#1b1926] rounded-2xl overflow-hidden border border-surface-borderLight dark:border-surface-borderDark">
+              <div className="divide-y divide-surface-borderLight dark:divide-surface-borderDark bg-surface-light dark:bg-[#10294D] rounded-2xl overflow-hidden border border-surface-borderLight dark:border-[#1E3459]">
                 {comp.participants.map((p) => (
                   <div key={p.userId} className="p-4 flex items-center justify-between text-xs">
                     <div className="flex items-center space-x-3">
@@ -104,7 +104,7 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
                             ? 'bg-slate-400 text-white'
                             : p.rank === 3
                             ? 'bg-amber-700 text-white'
-                            : 'bg-black/10 dark:bg-white/10 text-surface-mutedLight dark:text-surface-mutedDark'
+                            : 'bg-black/10 dark:bg-white/10 text-surface-mutedLight dark:text-[#94A6C2]'
                         }`}
                       >
                         {p.rank}
@@ -118,7 +118,7 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
                       <span className="font-black text-primary dark:text-primary-light text-sm">
                         {p.score} Mins
                       </span>
-                      <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">
                         Verified Attendance
                       </span>
                     </div>

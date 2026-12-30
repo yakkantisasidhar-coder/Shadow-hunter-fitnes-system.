@@ -125,7 +125,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
               Live Verified
             </span>
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Certified daily routines, weekly consistency trials, and monthly volume crusades verified through real workout telemetry.
           </p>
         </div>
@@ -134,7 +134,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
           <div className="px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center space-x-2">
             <Zap size={16} className="text-amber-500 fill-amber-500" />
             <div>
-              <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark block leading-none">Verified Honor Points</span>
+              <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2] block leading-none">Verified Honor Points</span>
               <span className="text-sm font-black text-amber-500">{totalPoints.toLocaleString()} XP</span>
             </div>
           </div>
@@ -151,7 +151,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
 
           <button
             onClick={() => onNavigate('achievements')}
-            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <Award size={16} />
             <span>Badges</span>
@@ -168,7 +168,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-all whitespace-nowrap ${
               selectedFilter === cat
                 ? 'bg-primary text-white shadow-md shadow-primary/25 scale-105'
-                : 'bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark hover:border-primary/40'
+                : 'bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:border-primary/40'
             }`}
           >
             {cat === 'all' ? 'All Missions' : cat.replace('_', ' ') + ' Quests'}
@@ -185,19 +185,19 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
           return (
             <div
               key={m.id}
-              className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/40 transition-all"
+              className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/40 transition-all"
             >
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
                     m.frequency === 'daily' ? 'bg-blue-500/10 text-blue-500' :
-                    m.frequency === 'weekly' ? 'bg-purple-500/10 text-purple-500' :
+                    m.frequency === 'weekly' ? 'bg-primary-hover/10 text-primary-hover' :
                     m.frequency === 'monthly' ? 'bg-amber-500/10 text-amber-500' :
                     'bg-rose-500/10 text-rose-500'
                   }`}>
                     {m.frequency.replace('_', ' ')} • {m.discipline}
                   </span>
-                  <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark flex items-center space-x-1">
+                  <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2] flex items-center space-x-1">
                     <Users size={12} />
                     <span>{m.participantsCount || 0}</span>
                   </span>
@@ -206,19 +206,19 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                 <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                   {m.title}
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 leading-relaxed">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
                   {m.description}
                 </p>
 
-                <div className="mt-4 p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] flex justify-between items-center text-xs">
+                <div className="mt-4 p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] flex justify-between items-center text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Verification Protocol</span>
+                    <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Verification Protocol</span>
                     <span className="font-extrabold text-textPrimary-light dark:text-textPrimary-dark capitalize">
                       {m.verificationMethod.replace('_', ' ')}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Reward Bounty</span>
+                    <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Reward Bounty</span>
                     <span className="font-black text-amber-500">+{m.xpPoints} XP</span>
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                       <span>Telemetry Verification Progress</span>
                       <span className="text-primary dark:text-primary-light">{m.userProgressPercent || 0}%</span>
                     </div>
-                    <div className="w-full bg-surface-light dark:bg-[#1b1926] h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-surface-light dark:bg-[#10294D] h-2 rounded-full overflow-hidden">
                       <div
                         className="bg-primary h-full rounded-full transition-all"
                         style={{ width: `${m.userProgressPercent || 0}%` }}
@@ -267,19 +267,19 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
       </div>
 
       {/* Ledger Audit Trail */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
         <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
           <ShieldCheck size={16} className="text-primary" />
           <span>Immutable Points & Mission Verification Ledger</span>
         </h3>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
           Every reward point is calculated and verified server-side with unique cryptographically indexed audit references.
         </p>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark">
+              <tr className="border-b border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2]">
                 <th className="pb-2 font-bold">Transaction Reference</th>
                 <th className="pb-2 font-bold">Mission / Reason</th>
                 <th className="pb-2 font-bold">Points</th>
@@ -298,14 +298,14 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                       {tx.verificationStatus}
                     </span>
                   </td>
-                  <td className="py-2.5 text-surface-mutedLight dark:text-surface-mutedDark">
+                  <td className="py-2.5 text-surface-mutedLight dark:text-[#94A6C2]">
                     {new Date(tx.timestamp).toLocaleString()}
                   </td>
                 </tr>
               ))}
               {ledger.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center text-surface-mutedLight dark:text-surface-mutedDark">
+                  <td colSpan={5} className="py-4 text-center text-surface-mutedLight dark:text-[#94A6C2]">
                     No reward transactions recorded yet. Complete your first mission above!
                   </td>
                 </tr>
@@ -318,7 +318,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
       {/* Create Modal */}
       {createModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-lg w-full space-y-4 border border-surface-borderLight dark:border-surface-borderDark shadow-xl">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-lg w-full space-y-4 border border-surface-borderLight dark:border-[#1E3459] shadow-xl">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
               Create Dynamic Challenge Quest
             </h3>
@@ -331,7 +331,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                   value={newMission.title}
                   onChange={(e) => setNewMission({ ...newMission, title: e.target.value })}
                   placeholder="e.g. Iron Fortress Calisthenics Mastery"
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -343,7 +343,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                   value={newMission.description}
                   onChange={(e) => setNewMission({ ...newMission, description: e.target.value })}
                   placeholder="Requirements and execution guidelines..."
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                 />
               </div>
 
@@ -353,7 +353,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                   <select
                     value={newMission.frequency}
                     onChange={(e) => setNewMission({ ...newMission, frequency: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   >
                     <option value="daily">Daily Challenge</option>
                     <option value="weekly">Weekly Consistency</option>
@@ -367,7 +367,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                   <select
                     value={newMission.discipline}
                     onChange={(e) => setNewMission({ ...newMission, discipline: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   >
                     <option value="Strength">Strength</option>
                     <option value="Cardio">Cardio</option>
@@ -388,7 +388,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                     max={5000}
                     value={newMission.xpPoints}
                     onChange={(e) => setNewMission({ ...newMission, xpPoints: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   />
                 </div>
 
@@ -397,7 +397,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                   <select
                     value={newMission.verificationMethod}
                     onChange={(e) => setNewMission({ ...newMission, verificationMethod: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
                   >
                     <option value="workout_record">Workout History Telemetry</option>
                     <option value="attendance_checkin">Gym Attendance Check-in</option>
@@ -411,7 +411,7 @@ export const FitnessChallengesScreen: React.FC<FitnessChallengesScreenProps> = (
                 <button
                   type="button"
                   onClick={() => setCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold border border-surface-borderLight dark:border-surface-borderDark"
+                  className="px-4 py-2 rounded-xl text-xs font-bold border border-surface-borderLight dark:border-[#1E3459]"
                 >
                   Cancel
                 </button>

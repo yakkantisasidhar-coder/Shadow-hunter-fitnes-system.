@@ -65,7 +65,8 @@ test('P6-14, P6-20, P6-23, P6-24 (STATIC). Profile allowlist, no static JWT secr
 
 test('P6-18 & P6-19 (STATIC). subscriptions.ts generates server-side orderId and deterministic webhook eventId', () => {
   const src = fs.readFileSync(SUBSCRIPTIONS_PATH, 'utf8');
-  assert.match(src, /const orderId = `order_test_\$\{Date\.now\(\)\}_\$\{crypto\.randomBytes\(6\)\.toString\('hex'\)\}`;/);
+  assert.match(src, /orderId: `order_test_\$\{Date\.now\(\)\}_\$\{crypto\.randomBytes\(6\)\.toString\('hex'\)\}`/);
+  assert.match(src, /if \(status\.mode === 'unconfigured' && process\.env\.NODE_ENV === 'production'\)/);
   assert.match(src, /const eventId = \(req\.headers\['x-razorpay-event-id'\] as string\)\?\.trim\(\) \|\| `wh-sha256-\$\{rawHash\}`;/);
   assert.equal(/paymentEntity\?\.amount \? paymentEntity\.amount \/ 100 : 2999/.test(src), false);
 });

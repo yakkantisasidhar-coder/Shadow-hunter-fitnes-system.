@@ -128,7 +128,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
       <div className="flex items-center justify-between">
         <button
           onClick={() => onNavigate('nutrition')}
-          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors"
+          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Nutrition Tracker</span>
@@ -139,7 +139,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Log Food & Nutrition
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
           Select from the certified nutritional index or enter custom meal macros manually.
         </p>
       </div>
@@ -170,7 +170,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               className={`py-2.5 rounded-xl text-xs font-bold capitalize border transition-all ${
                 mealType === m
                   ? 'border-primary bg-primary text-white shadow-sm'
-                  : 'border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark hover:border-primary/40'
+                  : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:border-primary/40'
               }`}
             >
               {m}
@@ -180,24 +180,24 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
       </div>
 
       {/* Predefined Food Database Quick Selector */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+      <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
         <div className="flex justify-between items-center">
-          <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+          <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
             Verified Nutrition Database
           </h3>
-          <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
             {searchingDb ? 'Searching...' : 'Click item to auto-populate'}
           </span>
         </div>
 
         <div className="relative">
-          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-surface-mutedDark" size={16} />
+          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search whole foods, chicken, oats, eggs..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
 
@@ -207,13 +207,13 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               <div
                 key={i}
                 onClick={() => handleSelectPredefined(f)}
-                className="p-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] hover:border hover:border-primary/40 cursor-pointer flex justify-between items-center text-xs transition-colors"
+                className="p-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] hover:border hover:border-primary/40 cursor-pointer flex justify-between items-center text-xs transition-colors"
               >
                 <div>
                   <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                     {f.name}
                   </span>
-                  <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                     {f.servingSize} &bull; P: {f.proteinGrams}g, C: {f.carbsGrams}g, F: {f.fatGrams}g
                   </span>
                 </div>
@@ -221,7 +221,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               </div>
             ))
           ) : (
-            <div className="py-4 text-center text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <div className="py-4 text-center text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               No matching items found in verified database. Enter details manually below.
             </div>
           )}
@@ -229,8 +229,8 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
       </div>
 
       {/* Manual / Custom Food Entry Form */}
-      <form onSubmit={handleSubmit} className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+      <form onSubmit={handleSubmit} className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
           Food Entry Details
         </h3>
 
@@ -242,7 +242,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               value={foodName}
               onChange={(e) => setFoodName(e.target.value)}
               placeholder="e.g., Grilled Chicken Breast"
-              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
@@ -254,7 +254,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               value={servingSize}
               onChange={(e) => setServingSize(e.target.value)}
               placeholder="e.g., 200 grams, 1 plate"
-              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
@@ -269,7 +269,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               value={calories}
               onChange={(e) => setCalories(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))}
               placeholder="0"
-              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
@@ -283,12 +283,12 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               value={protein}
               onChange={(e) => setProtein(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))}
               placeholder="0"
-              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold mb-1 text-indigo-400">Carbs (g)</label>
+            <label className="block text-xs font-bold mb-1 text-primary">Carbs (g)</label>
             <input
               type="number"
               min="0"
@@ -296,7 +296,7 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               value={carbs}
               onChange={(e) => setCarbs(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))}
               placeholder="0"
-              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
 
@@ -309,21 +309,21 @@ export const FoodLoggingScreen: React.FC<FoodLoggingScreenProps> = ({ onNavigate
               value={fat}
               onChange={(e) => setFat(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))}
               placeholder="0"
-              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
 
         {/* Live Macro Distribution Preview */}
         {macroBreakdown.hasMacros && (
-          <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark space-y-1.5">
-            <div className="flex justify-between items-center text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-1.5">
+            <div className="flex justify-between items-center text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               <span>Macronutrient Ratio Split</span>
               <span>P: {macroBreakdown.pPct}% &bull; C: {macroBreakdown.cPct}% &bull; F: {macroBreakdown.fPct}%</span>
             </div>
             <div className="h-2 rounded-full overflow-hidden flex w-full">
               <div style={{ width: `${macroBreakdown.pPct}%` }} className="bg-primary" title="Protein" />
-              <div style={{ width: `${macroBreakdown.cPct}%` }} className="bg-indigo-400" title="Carbs" />
+              <div style={{ width: `${macroBreakdown.cPct}%` }} className="bg-primary" title="Carbs" />
               <div style={{ width: `${macroBreakdown.fPct}%` }} className="bg-amber-400" title="Fat" />
             </div>
           </div>

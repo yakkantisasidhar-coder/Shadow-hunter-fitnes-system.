@@ -98,19 +98,19 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Shadow Hunter Performance Rankings
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Verified competitive leaderboards with dedicated public profiles across Gyms, Members, and Trainers.
           </p>
         </div>
 
         {/* 3-Category Tabs */}
-        <div className="flex items-center space-x-1.5 p-1 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="flex items-center space-x-1.5 p-1 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <button
             onClick={() => setCategory('gyms')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
               category === 'gyms'
                 ? 'bg-primary text-white shadow-md'
-                : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary'
+                : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary'
             }`}
           >
             <Building2 size={14} />
@@ -121,7 +121,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
               category === 'members'
                 ? 'bg-primary text-white shadow-md'
-                : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary'
+                : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary'
             }`}
           >
             <Users size={14} />
@@ -132,7 +132,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
               category === 'trainers'
                 ? 'bg-primary text-white shadow-md'
-                : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary'
+                : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary'
             }`}
           >
             <Award size={14} />
@@ -142,18 +142,18 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
       </div>
 
       {/* Regional Scope & Filter Bar (District / State / National) */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Scope Selector: District, State, National */}
         <div className="flex items-center space-x-2 w-full md:w-auto">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark mr-1">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] mr-1">
             Regional Scope:
           </span>
           <button
             onClick={() => setScope('district')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               scope === 'district'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                ? 'bg-primary-hover text-white shadow-sm'
+                : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             District
@@ -162,8 +162,8 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
             onClick={() => setScope('state')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               scope === 'state'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                ? 'bg-primary-hover text-white shadow-sm'
+                : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             State
@@ -172,8 +172,8 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
             onClick={() => setScope('national')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               scope === 'national'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                ? 'bg-primary-hover text-white shadow-sm'
+                : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             National
@@ -184,11 +184,11 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
           {scope === 'district' && (
             <div className="flex items-center space-x-1.5">
-              <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">District:</span>
+              <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">District:</span>
               <select
                 value={selectedDistrict}
                 onChange={(e) => setSelectedDistrict(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark"
+                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark"
               >
                 {availableDistricts.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -199,11 +199,11 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
 
           {(scope === 'district' || scope === 'state') && (
             <div className="flex items-center space-x-1.5">
-              <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">State:</span>
+              <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">State:</span>
               <select
                 value={selectedState}
                 onChange={(e) => setSelectedState(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark"
+                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark"
               >
                 {availableStates.map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -214,11 +214,11 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
 
           {category === 'gyms' && (
             <div className="flex items-center space-x-1.5">
-              <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">Cycle:</span>
+              <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">Cycle:</span>
               <select
                 value={timeframe}
                 onChange={(e) => setTimeframe(e.target.value as any)}
-                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark"
+                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark"
               >
                 <option value="monthly">Monthly Cycle</option>
                 <option value="quarterly">Quarterly</option>
@@ -241,9 +241,9 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
       </div>
 
       {/* Leaderboard Table Content */}
-      <div className="rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm overflow-hidden">
+      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="p-12 text-center text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
             Calibrating regional performance rankings...
           </div>
         ) : category === 'gyms' ? (
@@ -253,7 +253,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3.5 px-4 w-12 text-center">Rank</th>
                   <th className="py-3.5 px-4">Gym Facility</th>
                   <th className="py-3.5 px-4">Location</th>
@@ -279,7 +279,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                             ? 'bg-slate-400 text-white'
                             : g.rank === 3
                             ? 'bg-amber-700 text-white'
-                            : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                            : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
                         }`}
                       >
                         {g.rank}
@@ -296,20 +296,20 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                           <div className="font-black text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors flex items-center space-x-1.5">
                             <span>{g.gymName}</span>
                           </div>
-                          <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">
+                          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">
                             Score: {g.score.toLocaleString()} pts &bull; Compliance: {g.complianceRate}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-surface-mutedLight dark:text-surface-mutedDark font-medium">
+                    <td className="py-4 px-4 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
                       {g.city}, {g.district}
                     </td>
                     <td className="py-4 px-4 text-center">
                       <span className="inline-flex items-center space-x-1 font-bold text-amber-500">
                         <Star size={13} className="fill-amber-500" />
                         <span>{g.verifiedRating || 4.9}</span>
-                        <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">({g.reviewCount || 120})</span>
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">({g.reviewCount || 120})</span>
                       </span>
                     </td>
                     <td className="py-4 px-4 text-center font-bold text-primary dark:text-primary-light">
@@ -319,14 +319,14 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                       {g.websiteUrl ? (
                         <button
                           onClick={(e) => handleOpenExternalWebsite(e, g.websiteUrl)}
-                          className="inline-flex items-center space-x-1 text-[11px] font-bold text-indigo-500 hover:text-indigo-400 hover:underline"
+                          className="inline-flex items-center space-x-1 text-[11px] font-bold text-primary-hover hover:text-primary hover:underline"
                         >
                           <Globe size={13} />
                           <span>Website</span>
                           <ExternalLink size={11} />
                         </button>
                       ) : (
-                        <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">None</span>
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">None</span>
                       )}
                     </td>
                     <td className="py-4 px-4 text-right">
@@ -353,7 +353,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3.5 px-4 w-12 text-center">Rank</th>
                   <th className="py-3.5 px-4">Athlete</th>
                   <th className="py-3.5 px-4">Affiliated Gym</th>
@@ -379,7 +379,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                             ? 'bg-slate-400 text-white'
                             : m.rank === 3
                             ? 'bg-amber-700 text-white'
-                            : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                            : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
                         }`}
                       >
                         {m.rank}
@@ -396,19 +396,19 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                           <div className="font-black text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
                             {m.username}
                           </div>
-                          <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block uppercase font-bold">
+                          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block uppercase font-bold">
                             Level: {m.fitnessLevel}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-4 font-medium text-surface-mutedLight dark:text-surface-mutedDark">
+                    <td className="py-4 px-4 font-medium text-surface-mutedLight dark:text-[#94A6C2]">
                       {m.gymName}
                     </td>
                     <td className="py-4 px-4 text-center font-bold text-primary dark:text-primary-light">
                       {m.workoutsCount} Workouts
                     </td>
-                    <td className="py-4 px-4 text-center font-bold text-indigo-500">
+                    <td className="py-4 px-4 text-center font-bold text-primary-hover">
                       {m.volumeKg.toLocaleString()} kg
                     </td>
                     <td className="py-4 px-4 text-center font-black text-emerald-500">
@@ -438,7 +438,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark font-bold uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
                   <th className="py-3.5 px-4 w-12 text-center">Rank</th>
                   <th className="py-3.5 px-4">Coach / Trainer</th>
                   <th className="py-3.5 px-4">Specialization</th>
@@ -464,7 +464,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                             ? 'bg-slate-400 text-white'
                             : t.rank === 3
                             ? 'bg-amber-700 text-white'
-                            : 'bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark'
+                            : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
                         }`}
                       >
                         {t.rank}
@@ -481,7 +481,7 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                           <div className="font-black text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
                             {t.name}
                           </div>
-                          <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block font-medium">
+                          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block font-medium">
                             {t.experienceYears} Years Exp &bull; {t.verifiedCertificationsCount} Accredited Certs
                           </span>
                         </div>
@@ -490,14 +490,14 @@ export const LeaderboardsScreen: React.FC<LeaderboardsScreenProps> = ({ onNaviga
                     <td className="py-4 px-4 font-bold text-primary dark:text-primary-light">
                       {t.specialty}
                     </td>
-                    <td className="py-4 px-4 font-medium text-surface-mutedLight dark:text-surface-mutedDark">
+                    <td className="py-4 px-4 font-medium text-surface-mutedLight dark:text-[#94A6C2]">
                       {t.gymName}
                     </td>
                     <td className="py-4 px-4 text-center">
                       <span className="inline-flex items-center space-x-1 font-bold text-amber-500">
                         <Star size={13} className="fill-amber-500" />
                         <span>{t.averageRating}</span>
-                        <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">({t.reviewCount})</span>
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">({t.reviewCount})</span>
                       </span>
                     </td>
                     <td className="py-4 px-4 text-center font-black text-emerald-500">

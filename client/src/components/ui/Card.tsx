@@ -8,9 +8,13 @@ interface CardProps {
 
 export const Card: React.FC<CardProps> = ({ title, children, className = '' }) => {
   return (
-    <div className={`p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm ${className}`}>
+    <div
+      className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#11203A] border border-[#E2E8F5] dark:border-[#1E3459] shadow-card transition-colors duration-200 hover:border-[#0878F9]/35 ${className}`}
+    >
       {title && (
-        <h3 className="text-sm font-semibold mb-2 text-textPrimary-light dark:text-textPrimary-dark">{title}</h3>
+        <h3 className="text-sm font-bold mb-2 text-[#101C32] dark:text-white tracking-tight">
+          {title}
+        </h3>
       )}
       {children}
     </div>

@@ -26,20 +26,26 @@ leaderboardsRouter.get('/gyms', (req: Request, res: Response) => {
 
   let gymRankings: GymRankingItem[] = gyms.map(gym => {
     const gymMemberList = members.filter(m => m.gymId === gym.id);
-    const activeAthletes = gymMemberList.filter(m => m.status === 'active').length || gym.memberCount || 10;
+    const activeAthletes = gymMemberList.filter(m => m.status === 'active').length;
 
-    // Calculate sessions belonging to this gym's members
+    // Calculate sessions belonging strictly to this gym's members
     const memberUserIds = new Set(gymMemberList.map(m => m.userId));
     const gymWorkouts = history.filter(h => memberUserIds.has(h.userId));
 
-    const totalVolumeKg = gymWorkouts.reduce((acc, w) => acc + (w.totalVolumeKg || 0), 0) + (gym.id === 'gym-apex-1' ? 84500 : 72000);
-    const totalMinutes = gymWorkouts.reduce((acc, w) => acc + (w.durationMinutes || 0), 0) + (gym.id === 'gym-apex-1' ? 4200 : 3800);
-    const avgWorkoutMinutes = activeAthletes > 0 ? Math.round(totalMinutes / activeAthletes) : 65;
+    const totalVolumeKg = gymWorkouts.reduce((acc, w) => acc + (w.totalVolumeKg || 0), 0);
+    const totalMinutes = gymWorkouts.reduce((acc, w) => acc + (w.durationMinutes || 0), 0);
+    const avgWorkoutMinutes = activeAthletes > 0 ? Math.round(totalMinutes / activeAthletes) : 0;
 
-    // Period multiplier
+    // Period multiplier applies only to derived period display, never fabricating baseline stats
     const multiplier = period === 'yearly' ? 12 : (period === 'quarterly' ? 3 : 1);
-    const complianceRate = gym.id === 'gym-apex-1' ? '94%' : (gym.id === 'gym-titan-2' ? '89%' : '86%');
-    const compNum = parseInt(complianceRate, 10);
+    const activeWithWorkouts = new Set(gymWorkouts.map(w => w.userId)).size;
+    const compNum = activeAthletes > 0 ? Math.min(100, Math.round((activeWithWorkouts / activeAthletes) * 100)) : 0;
+    const complianceRate = `${compNum}%`;
+
+    const achievements = dbStore.getData().achievements || [];
+    const verifiedAchievements = achievements.filter(
+      a => a.isUnlocked && memberUserIds.has((a as any).userId)
+    ).length;
 
     const score = Math.round(
       (avgWorkoutMinutes * 1.5 * multiplier) +
@@ -54,20 +60,20 @@ leaderboardsRouter.get('/gyms', (req: Request, res: Response) => {
       gymName: gym.name,
       logoUrl: gym.logoUrl,
       city: gym.city,
-      district: gym.district || 'Hyderabad',
-      state: gym.state || 'Telangana',
+      district: gym.district || '',
+      state: gym.state || '',
       activeAthletes,
       avgWorkoutMinutes: avgWorkoutMinutes * multiplier,
       totalVolumeKg: totalVolumeKg * multiplier,
-      verifiedAchievements: gym.id === 'gym-apex-1' ? 142 : 118,
+      verifiedAchievements,
       complianceRate,
       score,
       period,
-      movement: gym.id === 'gym-apex-1' ? 'up' : 'same',
-      verifiedRating: gym.verifiedRating || 4.9,
-      reviewCount: gym.reviewCount || 128,
+      movement: 'same',
+      verifiedRating: gym.verifiedRating ?? 0,
+      reviewCount: gym.reviewCount ?? 0,
       websiteUrl: gym.websiteUrl,
-      websiteStatus: gym.websiteStatus || 'verified'
+      websiteStatus: gym.websiteStatus || 'unverified'
     };
   });
 
@@ -109,9 +115,9 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
     .filter(profile => profile.publicProfileEnabled !== false && !profile.isSuspended)
     .map(profile => {
       const userWorkouts = workoutHistory.filter(w => w.userId === profile.id);
-      const workoutsCount = userWorkouts.length + (profile.id === 'user-athlete-1' ? 18 : (profile.id === 'user-member-1' ? 19 : 12));
-      const volumeKg = userWorkouts.reduce((sum, w) => sum + (w.totalVolumeKg || 0), 0) + (profile.id === 'user-athlete-1' ? 42000 : 28500);
-      const trainingMinutes = userWorkouts.reduce((sum, w) => sum + (w.durationMinutes || 0), 0) + (profile.id === 'user-athlete-1' ? 980 : 840);
+      const workoutsCount = userWorkouts.length;
+      const volumeKg = userWorkouts.reduce((sum, w) => sum + (w.totalVolumeKg || 0), 0);
+      const trainingMinutes = userWorkouts.reduce((sum, w) => sum + (w.durationMinutes || 0), 0);
       const verifiedAchievementsCount = achievements.filter(a => a.isUnlocked && (a as any).userId === profile.id).length;
 
       // Dynamically reflect verified dynamic mission points and ranking score
@@ -120,7 +126,7 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
         p => p.userId === profile.id && p.verificationStatus === 'verified'
       );
       const dynamicMissionPoints = userPointTxs.reduce((sum, p) => sum + (p.pointsEarned || 0), 0);
-      const baseRankingScore = (profile as any).rankingScore || 1000;
+      const baseRankingScore = (profile as any).rankingScore || 0;
 
       const progressScore = Math.round(
         (workoutsCount * 30) +
@@ -128,10 +134,10 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
         (volumeKg * 0.01) +
         (verifiedAchievementsCount * 50) +
         dynamicMissionPoints +
-        (baseRankingScore - 1000)
+        baseRankingScore
       );
 
-      const userGym = gyms.find(g => g.id === profile.gymId);
+      const userGym = profile.gymId ? gyms.find(g => g.id === profile.gymId) : undefined;
 
       return {
         rank: 0,
@@ -139,17 +145,17 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
         userId: profile.id,
         username: profile.publicDisplayName || profile.fullName,
         avatarUrl: profile.avatarUrl,
-        gymId: profile.gymId || 'gym-apex-1',
-        gymName: userGym ? userGym.name : (profile.gymName || 'Apex Performance Athletic Club'),
-        district: userGym?.district || 'Hyderabad',
-        state: userGym?.state || 'Telangana',
-        fitnessLevel: profile.fitnessExperience ? profile.fitnessExperience.toUpperCase() : 'INTERMEDIATE',
+        gymId: profile.gymId || '',
+        gymName: userGym ? userGym.name : (profile.gymName || ''),
+        district: userGym?.district || '',
+        state: userGym?.state || '',
+        fitnessLevel: profile.fitnessExperience ? profile.fitnessExperience.toUpperCase() : 'BEGINNER',
         workoutsCount,
         volumeKg,
         trainingMinutes,
         verifiedAchievementsCount,
         progressScore,
-        movement: profile.id === 'user-athlete-1' ? 'up' : (profile.id === 'user-member-1' ? 'same' : 'down')
+        movement: 'same'
       };
     });
 
@@ -166,9 +172,10 @@ leaderboardsRouter.get('/members', (req: Request, res: Response) => {
     item.rank = idx + 1;
   });
 
-  // Calculate Gym-specific Ranks
+  // Calculate Gym-specific Ranks (only for members linked to a real gymId)
   const gymGroups: Record<string, MemberRankingItem[]> = {};
   memberRankings.forEach(item => {
+    if (!item.gymId) return;
     if (!gymGroups[item.gymId]) gymGroups[item.gymId] = [];
     gymGroups[item.gymId].push(item);
   });

@@ -168,7 +168,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Weekly Meal Planner
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Structured meal prep strategy to hit exact protein, carbohydrate, and caloric budgets.
           </p>
         </div>
@@ -176,7 +176,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setShowAddCustomModal(true)}
-            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             + Customize Plan
           </button>
@@ -205,10 +205,10 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
       )}
 
       {/* Daily Macro Budget Comparison Bar */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+      <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark block">
+            <span className="text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] block">
               {selectedDay} &bull; Daily Macro Allocation
             </span>
             <span className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
@@ -217,7 +217,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
           </div>
           <div className="flex items-center space-x-4 text-xs font-extrabold">
             <span className="text-primary dark:text-primary-light">Protein: {dayTotals.totalProtein}g / {targetProtein}g</span>
-            <span className="text-indigo-400">Carbs: {dayTotals.totalCarbs}g</span>
+            <span className="text-primary">Carbs: {dayTotals.totalCarbs}g</span>
             <span className="text-amber-500">Fat: {dayTotals.totalFat}g</span>
           </div>
         </div>
@@ -244,7 +244,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
               className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 isSelected
                   ? 'bg-primary text-white shadow-md shadow-primary/25 scale-105'
-                  : 'bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark hover:border-primary/40'
+                  : 'bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:border-primary/40'
               }`}
             >
               {day}
@@ -258,7 +258,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
         {Object.entries(currentDayMeals).map(([catKey, meal]) => (
           <div
             key={catKey}
-            className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between"
+            className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between"
           >
             <div>
               <div className="flex justify-between items-center mb-2">
@@ -274,7 +274,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                 {meal.name}
               </h4>
 
-              <div className="flex items-center space-x-3 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+              <div className="flex items-center space-x-3 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] mt-1">
                 <span>P: {meal.protein}g</span>
                 <span>&bull;</span>
                 <span>C: {meal.carbs}g</span>
@@ -282,8 +282,8 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                 <span>F: {meal.fat}g</span>
               </div>
 
-              <div className="mt-3 p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926] space-y-1">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">
+              <div className="mt-3 p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] space-y-1">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
                   Ingredients / Portions:
                 </span>
                 {meal.items.map((item, idx) => (
@@ -295,7 +295,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center">
+            <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center">
               <span className="text-[11px] font-semibold text-emerald-500 flex items-center space-x-1">
                 <Check size={14} />
                 <span>Macro Aligned</span>
@@ -315,11 +315,11 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
       {/* Customize Plan Modal */}
       {showAddCustomModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
             <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
               Customize Meal for {selectedDay}
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Replace or customize your planned meal macros for this specific training day.
             </p>
 
@@ -329,7 +329,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                 <select
                   value={customCategory}
                   onChange={(e: any) => setCustomCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold capitalize"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold capitalize"
                 >
                   <option value="breakfast">Breakfast</option>
                   <option value="lunch">Lunch</option>
@@ -345,7 +345,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="e.g., Lean Turkey Meatballs & Rice"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-semibold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold"
                   required
                 />
               </div>
@@ -358,7 +358,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                     min="0"
                     value={customCals}
                     onChange={(e) => setCustomCals(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                     required
                   />
                 </div>
@@ -369,17 +369,17 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                     min="0"
                     value={customProtein}
                     onChange={(e) => setCustomProtein(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold mb-1 text-indigo-400">Carbs</label>
+                  <label className="block text-[10px] font-bold mb-1 text-primary">Carbs</label>
                   <input
                     type="number"
                     min="0"
                     value={customCarbs}
                     onChange={(e) => setCustomCarbs(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
                 <div>
@@ -389,7 +389,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                     min="0"
                     value={customFat}
                     onChange={(e) => setCustomFat(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                   />
                 </div>
               </div>
@@ -401,7 +401,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                   value={customIngredients}
                   onChange={(e) => setCustomIngredients(e.target.value)}
                   placeholder="Lean Ground Turkey (200g), Jasmine Rice (150g), Broccoli"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
                 />
               </div>
 
@@ -409,7 +409,7 @@ export const MealPlannerScreen: React.FC<MealPlannerScreenProps> = ({ onNavigate
                 <button
                   type="button"
                   onClick={() => setShowAddCustomModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold"
+                  className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
                 >
                   Cancel
                 </button>

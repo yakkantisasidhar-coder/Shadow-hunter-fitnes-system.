@@ -47,14 +47,14 @@ export const ExerciseDetailsScreen: React.FC<ExerciseDetailsScreenProps> = ({ ex
       {/* Top back navigation */}
       <button
         onClick={() => onNavigate('exercises')}
-        className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary transition-colors"
+        className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors"
       >
         <ArrowLeft size={16} />
         <span>Return to Exercise Library</span>
       </button>
 
       {/* Hero Visual Demo Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1e1a2f] to-[#121019] text-white p-6 md:p-8 border border-primary/20 shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#11203A] to-[#121019] text-white p-6 md:p-8 border border-primary/20 shadow-xl">
         <div className="flex flex-col md:flex-row justify-between md:items-center gap-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
@@ -100,13 +100,13 @@ export const ExerciseDetailsScreen: React.FC<ExerciseDetailsScreenProps> = ({ ex
       {/* Step by Step Execution & Safety Tips */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Step Instructions */}
-        <div className="md:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="md:col-span-2 p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
             Step-by-Step Movement Execution
           </h3>
           <div className="space-y-3">
             {exercise.instructions.map((inst, idx) => (
-              <div key={idx} className="flex items-start space-x-3 p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926]">
+              <div key={idx} className="flex items-start space-x-3 p-3 rounded-2xl bg-surface-light dark:bg-[#10294D]">
                 <span className="w-6 h-6 rounded-lg bg-primary text-white text-xs font-black flex items-center justify-center flex-shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
@@ -130,8 +130,8 @@ export const ExerciseDetailsScreen: React.FC<ExerciseDetailsScreenProps> = ({ ex
 
         {/* Muscular Focus & Safety Guidelines */}
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
+            <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
               Target Muscle Focus
             </h4>
             <div className="space-y-2">
@@ -140,8 +140,8 @@ export const ExerciseDetailsScreen: React.FC<ExerciseDetailsScreenProps> = ({ ex
                 <span className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">{exercise.muscleGroup}</span>
               </div>
               {exercise.secondaryMuscles && exercise.secondaryMuscles.length > 0 && (
-                <div className="p-3 rounded-xl bg-surface-light dark:bg-[#1b1926]">
-                  <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Synergist / Secondary</span>
+                <div className="p-3 rounded-xl bg-surface-light dark:bg-[#10294D]">
+                  <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Synergist / Secondary</span>
                   <span className="text-xs font-semibold text-textPrimary-light dark:text-textPrimary-dark">
                     {exercise.secondaryMuscles.join(', ')}
                   </span>
@@ -150,7 +150,7 @@ export const ExerciseDetailsScreen: React.FC<ExerciseDetailsScreenProps> = ({ ex
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
             <div className="flex items-center space-x-2 text-rose-500">
               <ShieldAlert size={18} />
               <h4 className="text-xs font-black uppercase tracking-wider">
@@ -159,7 +159,7 @@ export const ExerciseDetailsScreen: React.FC<ExerciseDetailsScreenProps> = ({ ex
             </div>
             <ul className="space-y-2">
               {exercise.safetyTips.map((tip, idx) => (
-                <li key={idx} className="text-xs text-surface-mutedLight dark:text-surface-mutedDark flex items-start space-x-2">
+                <li key={idx} className="text-xs text-surface-mutedLight dark:text-[#94A6C2] flex items-start space-x-2">
                   <span className="text-rose-500 font-bold">&bull;</span>
                   <span>{tip}</span>
                 </li>

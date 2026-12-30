@@ -38,7 +38,7 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Workout Training Hub
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Personalized periodized training splits, interactive exercise demonstrations, and session tracking.
           </p>
         </div>
@@ -57,7 +57,7 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div
           onClick={() => onNavigate('exercises')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm group"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm group"
         >
           <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
             <Library size={20} />
@@ -65,29 +65,29 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Exercise Library
           </h3>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Browse {exercises.length}+ muscle-targeted exercises with form cues and safety tips.
           </p>
         </div>
 
         <div
           onClick={() => onNavigate('programs')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm group"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm group"
         >
-          <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-2xl bg-primary-hover/10 text-primary-hover flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
             <Flame size={20} />
           </div>
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Training Programs
           </h3>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Structured 4 to 12-week splits for Hypertrophy, Strength, and Fat Loss.
           </p>
         </div>
 
         <div
           onClick={() => onNavigate('workout-history')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary cursor-pointer transition-all shadow-sm group"
+          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-all shadow-sm group"
         >
           <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
             <History size={20} />
@@ -95,7 +95,7 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Workout History
           </h3>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Review completed workouts, tonnage volume, and duration trends.
           </p>
         </div>
@@ -120,27 +120,27 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
           {programs.slice(0, 3).map((p) => (
             <div
               key={p.id}
-              className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm flex flex-col justify-between"
+              className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between"
             >
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary dark:text-primary-light uppercase">
                     {p.category}
                   </span>
-                  <span className="text-[11px] font-semibold text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-[11px] font-semibold text-surface-mutedLight dark:text-[#94A6C2]">
                     {p.durationWeeks} Weeks
                   </span>
                 </div>
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                   {p.title}
                 </h4>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 line-clamp-2">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 line-clamp-2">
                   {p.description}
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between">
-                <span className="text-[11px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+              <div className="mt-5 pt-4 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between">
+                <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
                   {p.daysPerWeek} Days / Week
                 </span>
                 <button

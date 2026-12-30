@@ -233,7 +233,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4">
           <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin mx-auto" />
-          <p className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+          <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
             Loading your dashboard…
           </p>
         </div>
@@ -246,7 +246,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
       {/* ═══════════════════════════════════════
           HEADER BANNER
          ═══════════════════════════════════════ */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#1e1b2e] to-primary p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#11203A] to-primary p-6 md:p-8 text-white shadow-xl">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMCAyMGg0ME0yMCAwdjQwIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+')] opacity-40" />
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
@@ -314,13 +314,13 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
             label: 'Revenue Generated',
             value: `₹${(revenueGenerated / 1000).toFixed(0)}K`,
             icon: <IndianRupee size={18} />,
-            color: 'text-purple-400',
-            bg: 'bg-purple-500/10'
+            color: 'text-primary',
+            bg: 'bg-primary-hover/10'
           }
         ].map((kpi, idx) => (
           <div
             key={idx}
-            className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm"
+            className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm"
           >
             <div className={`inline-flex items-center justify-center w-9 h-9 rounded-xl ${kpi.bg} ${kpi.color} mb-3`}>
               {kpi.icon}
@@ -328,7 +328,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
             <p className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
               {kpi.value}
             </p>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark font-semibold mt-0.5">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-semibold mt-0.5">
               {kpi.label}
             </p>
           </div>
@@ -348,14 +348,14 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
         </button>
         <button
           onClick={() => onNavigate('gym-pt')}
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-textPrimary-light dark:text-textPrimary-dark text-xs font-bold hover:border-primary transition-colors"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-textPrimary-light dark:text-textPrimary-dark text-xs font-bold hover:border-primary transition-colors"
         >
           <ClipboardCheck size={14} />
           <span>Log Completed Session</span>
         </button>
         <button
           onClick={() => onNavigate('gym-pt')}
-          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-textPrimary-light dark:text-textPrimary-dark text-xs font-bold hover:border-primary transition-colors"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-textPrimary-light dark:text-textPrimary-dark text-xs font-bold hover:border-primary transition-colors"
         >
           <Settings2 size={14} />
           <span>Update Availability</span>
@@ -367,7 +367,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
          ═══════════════════════════════════════ */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* ── My Clients ── */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-2">
               <Users size={18} className="text-primary" />
@@ -375,7 +375,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                 My Clients
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               {clients.length} Assigned
             </span>
           </div>
@@ -384,7 +384,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
             {clients.map((client) => (
               <div
                 key={client.id}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary/40 transition-colors cursor-pointer group"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary/40 transition-colors cursor-pointer group"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-3">
@@ -398,16 +398,16 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                       <p className="text-[10px] text-primary dark:text-primary-light font-bold">
                         {client.membershipType}
                       </p>
-                      <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+                      <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                         Goal: {client.goal}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight size={14} className="text-surface-mutedLight dark:text-surface-mutedDark opacity-0 group-hover:opacity-100 transition-opacity mt-1" />
+                  <ChevronRight size={14} className="text-surface-mutedLight dark:text-[#94A6C2] opacity-0 group-hover:opacity-100 transition-opacity mt-1" />
                 </div>
 
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-surface-borderLight dark:border-surface-borderDark">
-                  <div className="flex items-center space-x-1.5 text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-surface-borderLight dark:border-[#1E3459]">
+                  <div className="flex items-center space-x-1.5 text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                     <Calendar size={11} />
                     <span>{formatSessionDate(client.nextSession)}</span>
                   </div>
@@ -429,7 +429,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
         </div>
 
         {/* ── Today's Schedule ── */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-2">
               <CalendarDays size={18} className="text-primary" />
@@ -437,7 +437,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                 Today's Schedule
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
               {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
             </span>
           </div>
@@ -451,7 +451,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                     ? 'bg-emerald-500/5 border-emerald-500/20 dark:bg-emerald-900/10 dark:border-emerald-500/15'
                     : entry.status === 'cancelled'
                     ? 'bg-red-500/5 border-red-500/20 dark:bg-red-900/10 dark:border-red-500/15'
-                    : 'bg-surface-light dark:bg-[#1b1926] border-surface-borderLight dark:border-surface-borderDark'
+                    : 'bg-surface-light dark:bg-[#10294D] border-surface-borderLight dark:border-[#1E3459]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -468,12 +468,12 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                       </h4>
                       <div className="flex items-center space-x-2 mt-0.5">
                         <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[9px] font-bold ${
-                          entry.type === '1-on-1' ? 'bg-blue-500/10 text-blue-400' : 'bg-purple-500/10 text-purple-400'
+                          entry.type === '1-on-1' ? 'bg-blue-500/10 text-blue-400' : 'bg-primary-hover/10 text-primary'
                         }`}>
                           {entry.type === '1-on-1' ? <User size={9} /> : <Users size={9} />}
                           <span>{entry.type}</span>
                         </span>
-                        <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                           {entry.durationMinutes} min
                         </span>
                       </div>
@@ -494,7 +494,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
       {/* ═══════════════════════════════════════
           SESSION HISTORY
          ═══════════════════════════════════════ */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-2">
             <Activity size={18} className="text-primary" />
@@ -502,7 +502,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
               Session History
             </h3>
           </div>
-          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-surface-mutedDark">
+          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
             Recent Completed Sessions
           </span>
         </div>
@@ -510,17 +510,17 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-surface-borderLight dark:border-surface-borderDark">
-                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+              <tr className="border-b border-surface-borderLight dark:border-[#1E3459]">
+                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
                   Date
                 </th>
-                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
                   Client
                 </th>
-                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
                   Duration
                 </th>
-                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-surface-mutedDark">
+                <th className="pb-3 text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
                   Session Notes
                 </th>
               </tr>
@@ -529,7 +529,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
               {sessionHistory.map((item) => (
                 <tr
                   key={item.id}
-                  className="border-b border-surface-borderLight/50 dark:border-surface-borderDark/50 last:border-0"
+                  className="border-b border-surface-borderLight/50 dark:border-[#1E3459]/50 last:border-0"
                 >
                   <td className="py-3 pr-4">
                     <span className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
@@ -548,7 +548,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                     </div>
                   </td>
                   <td className="py-3">
-                    <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark max-w-md leading-relaxed line-clamp-2">
+                    <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] max-w-md leading-relaxed line-clamp-2">
                       {item.notes}
                     </p>
                   </td>
@@ -562,7 +562,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
       {/* ═══════════════════════════════════════
           MY AVAILABILITY
          ═══════════════════════════════════════ */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-2">
             <Clock size={18} className="text-primary" />
@@ -587,7 +587,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                 className={`p-3 rounded-2xl border text-center transition-colors ${
                   isOff
                     ? 'bg-red-500/5 border-red-500/15 dark:bg-red-900/10 dark:border-red-500/10'
-                    : 'bg-surface-light dark:bg-[#1b1926] border-surface-borderLight dark:border-surface-borderDark'
+                    : 'bg-surface-light dark:bg-[#10294D] border-surface-borderLight dark:border-[#1E3459]'
                 }`}
               >
                 <p className={`text-xs font-black mb-2 ${
@@ -604,7 +604,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
                     {day.slots.map((slot, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-center space-x-1 text-[9px] font-bold text-surface-mutedLight dark:text-surface-mutedDark"
+                        className="flex items-center justify-center space-x-1 text-[9px] font-bold text-surface-mutedLight dark:text-[#94A6C2]"
                       >
                         {idx === 0 ? <Sun size={9} className="text-amber-400" /> : <Moon size={9} className="text-blue-400" />}
                         <span>{slot}</span>
@@ -621,7 +621,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
       {/* ═══════════════════════════════════════
           PERFORMANCE SNAPSHOT (bonus)
          ═══════════════════════════════════════ */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#1e1b2e] to-[#252330] border border-surface-borderDark shadow-sm">
+      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#11203A] to-[#11203A] border border-surface-borderDark shadow-sm">
         <div className="flex items-center space-x-2 mb-4">
           <TrendingUp size={18} className="text-primary-light" />
           <h3 className="text-sm font-black text-white">
@@ -634,7 +634,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
             { label: 'Client Retention', value: '92%', icon: <Star size={14} />, color: 'text-amber-400' },
             { label: 'Avg Session Rating', value: '4.8', icon: <Star size={14} />, color: 'text-emerald-400' },
             { label: 'Sessions This Week', value: '18', icon: <Dumbbell size={14} />, color: 'text-blue-400' },
-            { label: 'Total Hours Trained', value: '156', icon: <Timer size={14} />, color: 'text-purple-400' }
+            { label: 'Total Hours Trained', value: '156', icon: <Timer size={14} />, color: 'text-primary' }
           ].map((stat, idx) => (
             <div key={idx} className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
               <div className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 ${stat.color} mb-2`}>

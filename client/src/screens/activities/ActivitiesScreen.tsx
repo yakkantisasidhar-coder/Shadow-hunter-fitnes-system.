@@ -85,14 +85,14 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Activities &amp; Progress Feed
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Real-time log of your completed workouts, unlocked achievements, XP, and rank progression.
           </p>
         </div>
         <button
           onClick={loadActivities}
           disabled={loading}
-          className="px-4 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs font-bold flex items-center space-x-1.5 hover:border-primary"
+          className="px-4 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center space-x-1.5 hover:border-primary"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin text-primary' : 'text-primary'} />
           <span>Refresh</span>
@@ -102,8 +102,8 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
       {/* XP & Rank Summary */}
       {xpSummary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark">
-            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]">
+            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
               Current Rank
             </span>
             <span className="text-lg font-black text-primary flex items-center space-x-1.5 mt-1">
@@ -111,8 +111,8 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
               <span>{xpSummary.rank}</span>
             </span>
           </div>
-          <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark">
-            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]">
+            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
               Verified XP
             </span>
             <span className="text-xl font-black text-amber-500 flex items-center space-x-1 mt-1">
@@ -120,19 +120,19 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
               <span>{xpSummary.totalXp.toLocaleString()} XP</span>
             </span>
           </div>
-          <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark">
-            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]">
+            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
               Workouts Logged
             </span>
             <span className="text-xl font-black text-emerald-500 mt-1 block">
               {xpSummary.totalWorkouts}
             </span>
           </div>
-          <div className="p-4 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark">
-            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark block">
+          <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]">
+            <span className="text-[10px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2] block">
               Active Training Days
             </span>
-            <span className="text-xl font-black text-indigo-500 flex items-center space-x-1 mt-1">
+            <span className="text-xl font-black text-primary-hover flex items-center space-x-1 mt-1">
               <Flame size={18} />
               <span>{xpSummary.uniqueDays}</span>
             </span>
@@ -142,11 +142,11 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
 
       {/* Tabs & Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark">
+        <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]">
           <button
             onClick={() => setTab('personal')}
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              tab === 'personal' ? 'bg-primary text-white' : 'text-surface-mutedLight dark:text-surface-mutedDark'
+              tab === 'personal' ? 'bg-primary text-white' : 'text-surface-mutedLight dark:text-[#94A6C2]'
             }`}
           >
             My Activities
@@ -155,7 +155,7 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
             <button
               onClick={() => setTab('gym')}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 ${
-                tab === 'gym' ? 'bg-primary text-white' : 'text-surface-mutedLight dark:text-surface-mutedDark'
+                tab === 'gym' ? 'bg-primary text-white' : 'text-surface-mutedLight dark:text-[#94A6C2]'
               }`}
             >
               <Building2 size={13} />
@@ -173,7 +173,7 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize border transition-all ${
                   filter === f
                     ? 'bg-primary/10 text-primary border-primary/30'
-                    : 'bg-white dark:bg-[#252330] border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight'
+                    : 'bg-white dark:bg-[#11203A] border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight'
                 }`}
               >
                 {f}
@@ -192,16 +192,16 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
       {/* Feed List */}
       <div className="space-y-3">
         {loading ? (
-          <div className="p-10 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-center text-xs text-surface-mutedLight">
+          <div className="p-10 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center text-xs text-surface-mutedLight">
             Loading activities...
           </div>
         ) : visibleActivities.length === 0 ? (
-          <div className="p-10 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-center space-y-3">
+          <div className="p-10 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-3">
             <Activity size={32} className="mx-auto text-surface-mutedLight opacity-50" />
             <p className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               No activities recorded yet
             </p>
-            <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               Complete a workout to earn verified XP, unlock achievements, and populate your activity feed.
             </p>
             <button
@@ -229,7 +229,7 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
             return (
               <div
                 key={item.id}
-                className="p-4 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark flex items-start justify-between gap-4"
+                className="p-4 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] flex items-start justify-between gap-4"
               >
                 <div className="flex items-start space-x-3">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
@@ -239,10 +239,10 @@ export const ActivitiesScreen: React.FC<ActivitiesScreenProps> = ({ onNavigate }
                     <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                       {item.title}
                     </h4>
-                    <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-0.5">
+                    <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
                       {item.description}
                     </p>
-                    <div className="flex items-center space-x-2 text-[10px] text-surface-mutedLight dark:text-surface-mutedDark mt-1.5">
+                    <div className="flex items-center space-x-2 text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-1.5">
                       <Clock size={11} />
                       <span>{new Date(item.timestamp).toLocaleString()}</span>
                       {item.actorEmail && <span>• {item.actorEmail}</span>}

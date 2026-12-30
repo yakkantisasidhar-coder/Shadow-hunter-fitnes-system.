@@ -112,14 +112,16 @@ publicProfilesRouter.get('/trainers/:id', async (req: Request, res: Response, ne
     return res.status(404).json({ error: 'Trainer profile not found.' });
   }
 
-  // Associated Gyms details
+  // Associated Gyms details (never fabricate a fallback gym)
   const gyms = dbStore.getData().gyms;
   const associatedGyms = (trainer.associatedGyms && trainer.associatedGyms.length > 0)
     ? trainer.associatedGyms
-    : [{
-        gymId: trainer.gymId || 'gym-apex-1',
-        gymName: gyms.find(g => g.id === trainer.gymId)?.name || 'Apex Performance Athletic Club'
-      }];
+    : trainer.gymId
+    ? [{
+        gymId: trainer.gymId,
+        gymName: gyms.find(g => g.id === trainer.gymId)?.name || 'Gym information unavailable'
+      }]
+    : [];
 
   const publicTrainer = {
     id: trainer.id,

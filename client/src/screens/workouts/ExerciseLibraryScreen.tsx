@@ -53,20 +53,20 @@ export const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ on
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Exercise Library
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Master exercise technique with biomechanical cues, target muscle breakdowns, and safety tips.
           </p>
         </div>
 
         {/* Search Bar */}
         <div className="relative min-w-[280px]">
-          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-surface-mutedDark" size={17} />
+          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={17} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search exercise, muscle, equipment..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
           />
         </div>
       </div>
@@ -82,7 +82,7 @@ export const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ on
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 isSelected
                   ? 'bg-primary text-white shadow-md shadow-primary/25 scale-105'
-                  : 'bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-surface-mutedLight dark:text-surface-mutedDark hover:border-primary/40'
+                  : 'bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:border-primary/40'
               }`}
             >
               {muscle}
@@ -93,12 +93,12 @@ export const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ on
 
       {/* Exercises Grid */}
       {loading ? (
-        <div className="text-center py-12 text-surface-mutedLight dark:text-surface-mutedDark text-xs">
+        <div className="text-center py-12 text-surface-mutedLight dark:text-[#94A6C2] text-xs">
           Loading exercise catalogue...
         </div>
       ) : exercises.length === 0 ? (
-        <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark">
-          <Dumbbell className="mx-auto mb-2 text-surface-mutedLight dark:text-surface-mutedDark" size={32} />
+        <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]">
+          <Dumbbell className="mx-auto mb-2 text-surface-mutedLight dark:text-[#94A6C2]" size={32} />
           <p className="text-xs font-bold">No exercises found matching your filter.</p>
         </div>
       ) : (
@@ -107,7 +107,7 @@ export const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ on
             <div
               key={ex.id}
               onClick={() => onNavigate('exercise-details', ex.id)}
-              className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark hover:border-primary/60 cursor-pointer transition-all shadow-sm flex flex-col justify-between group"
+              className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary/60 cursor-pointer transition-all shadow-sm flex flex-col justify-between group"
             >
               <div>
                 <div className="flex justify-between items-center mb-2.5">
@@ -126,23 +126,23 @@ export const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ on
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
                   {ex.name}
                 </h4>
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1 line-clamp-2">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 line-clamp-2">
                   {ex.description}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]">
                     {ex.equipment}
                   </span>
                   {ex.secondaryMuscles?.slice(0, 2).map((m, i) => (
-                    <span key={i} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-surface-light dark:bg-[#1b1926] text-surface-mutedLight dark:text-surface-mutedDark">
+                    <span key={i} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]">
                       +{m}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between text-xs text-primary dark:text-primary-light font-bold">
+              <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between text-xs text-primary dark:text-primary-light font-bold">
                 <span>{ex.defaultSets} Sets &bull; {ex.defaultReps} Reps</span>
                 <div className="flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
                   <span>View Technique</span>

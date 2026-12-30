@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { BrandLogo, FITNESS_PHOTOS } from '../ui/BrandLogo';
 
 interface DesktopSidebarProps {
   currentScreen: string;
@@ -195,33 +196,34 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
   return (
     <aside
-      className={`hidden md:flex flex-col flex-shrink-0 bg-white dark:bg-[#1a1824] border-r border-surface-borderLight dark:border-surface-borderDark transition-all duration-300 ${
+      aria-label="Desktop navigation"
+      className={`hidden md:flex flex-col flex-shrink-0 bg-white dark:bg-[#11203A] border-r border-[#E2E8F5] dark:border-[#1E3459] transition-all duration-300 ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Brand logo */}
-      <div className="h-16 flex items-center px-5 border-b border-surface-borderLight dark:border-surface-borderDark justify-between">
-        <div 
+      <div className="h-16 flex items-center px-4 border-b border-[#E2E8F5] dark:border-[#1E3459] justify-between">
+        <div
           onClick={() => onNavigate('home')}
-          className="flex items-center space-x-3 cursor-pointer group"
+          className="flex items-center space-x-2.5 cursor-pointer group min-w-0"
         >
           {gymBrand?.logoUrl ? (
             <img
               src={gymBrand.logoUrl}
               alt={gymBrand.name}
-              className="w-10 h-10 rounded-xl object-cover shadow-lg flex-shrink-0"
+              className="w-10 h-10 rounded-xl object-cover ring-1 ring-[#E2E8F5] flex-shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-black shadow-lg shadow-primary/30 group-hover:scale-105 transition-transform flex-shrink-0">
-              {gymBrand?.name ? gymBrand.name.slice(0, 2).toUpperCase() : 'SH'}
+            <div className="w-10 h-10 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+              <BrandLogo size={30} />
             </div>
           )}
           {!collapsed && (
             <div className="leading-tight overflow-hidden">
-              <span className="font-extrabold text-sm tracking-wider text-textPrimary-light dark:text-textPrimary-dark block truncate">
+              <span className="font-extrabold text-sm tracking-wide text-[#10294D] dark:text-white block truncate">
                 {gymBrand?.name ? gymBrand.name.toUpperCase() : 'SHADOW HUNTER'}
               </span>
-              <span className="text-[10px] font-semibold text-primary dark:text-primary-light uppercase tracking-widest block truncate">
+              <span className="text-[10px] font-bold text-[#0878F9] uppercase tracking-widest block truncate">
                 {gymBrand?.name ? 'GYM PORTAL' : 'FITNESS SYSTEM'}
               </span>
             </div>
@@ -234,7 +236,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         {navSections.map((sec, idx) => (
           <div key={idx} className="space-y-1">
             {!collapsed && (
-              <h4 className="px-3 text-[10px] font-bold tracking-wider text-surface-mutedLight dark:text-surface-mutedDark uppercase">
+              <h4 className="px-3 text-[10px] font-bold tracking-wider text-[#7C8CA4] uppercase">
                 {sec.title}
               </h4>
             )}
@@ -246,13 +248,14 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                   key={item.id}
                   onClick={() => onNavigate(item.id)}
                   title={collapsed ? item.label : undefined}
-                  className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`sh-press w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-150 ${
                     isActive
-                      ? 'bg-primary text-white shadow-md shadow-primary/25 font-semibold'
-                      : 'text-surface-mutedLight dark:text-surface-mutedDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark hover:bg-black/5 dark:hover:bg-white/5'
+                      ? 'bg-[#0878F9] text-white font-bold shadow-blue-sm'
+                      : 'font-medium text-[#5B6B82] dark:text-[#C4D1E6] hover:text-[#10294D] dark:hover:text-white hover:bg-[#F3F7FF] dark:hover:bg-[#162947]'
                   } ${collapsed ? 'justify-center px-0' : ''}`}
                 >
-                  <Icon size={18} className={isActive ? 'text-white' : 'text-primary dark:text-primary-light'} />
+                  <Icon size={17} className={isActive ? 'text-white' : 'text-[#0878F9]'} />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </button>
               );
@@ -262,22 +265,22 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       </div>
 
       {/* User profile compact banner at bottom */}
-      <div className="p-3 border-t border-surface-borderLight dark:border-surface-borderDark bg-surface-light dark:bg-[#15131e]">
-        <div 
+      <div className="p-3 border-t border-[#E2E8F5] dark:border-[#1E3459] bg-[#F3F7FF] dark:bg-[#0C1628]">
+        <div
           onClick={() => onNavigate('profile')}
-          className="flex items-center space-x-3 p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+          className="flex items-center space-x-3 p-2 rounded-xl hover:bg-white dark:hover:bg-[#11203A] cursor-pointer transition-colors"
         >
           <img
-            src={user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'}
+            src={user?.avatarUrl || FITNESS_PHOTOS.defaultAvatar}
             alt="User avatar"
-            className="w-9 h-9 rounded-full object-cover ring-2 ring-primary/40 flex-shrink-0"
+            className="w-9 h-9 rounded-full object-cover ring-2 ring-[#0878F9]/30 flex-shrink-0"
           />
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark truncate">
+              <p className="text-xs font-bold text-[#101C32] dark:text-white truncate">
                 {user?.fullName || 'Fitness Athlete'}
               </p>
-              <span className="inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider rounded bg-primary/10 text-primary dark:text-primary-light">
+              <span className="inline-block px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[#0878F9]/10 text-[#0878F9]">
                 {user?.role?.replace('_', ' ') || 'Athlete'}
               </span>
             </div>

@@ -139,7 +139,7 @@ function AppContent() {
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white text-xl font-black shadow-xl animate-pulse">
           SH
         </div>
-        <p className="text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark uppercase tracking-widest">
+        <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest">
           Calibrating Shadow Hunter Fitness System...
         </p>
       </div>

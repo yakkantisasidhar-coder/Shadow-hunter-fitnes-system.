@@ -251,7 +251,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
       case 'active':
         return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Active</span>;
       case 'pending':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">Pending Review</span>;
+        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-primary-hover/10 text-primary border border-primary-hover/20">Pending Review</span>;
       case 'expired':
         return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">Expired</span>;
       case 'suspended':
@@ -264,14 +264,14 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
   return (
     <div className="space-y-6">
       {/* Invite Registered User by 10-Digit SH ID */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#252330] border border-violet-500/20 shadow-sm space-y-4">
+      <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-primary-hover/20 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
-              <ShieldCheck size={16} className="text-violet-500" />
+              <ShieldCheck size={16} className="text-primary-hover" />
               <span>Invite Member by 10-Digit SH ID</span>
             </h3>
-            <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+            <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
               Search a registered Shadow Hunter user by their permanent 10-digit SH ID and send a gym membership invitation.
             </p>
           </div>
@@ -285,7 +285,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
             value={inviteShId}
             onChange={(e) => setInviteShId(e.target.value.replace(/\D/g, '').slice(0, 10))}
             placeholder="Enter 10-digit SH ID (e.g. 5829417360)"
-            className="flex-1 px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <button
             type="submit"
@@ -306,12 +306,12 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
         )}
 
         {lookupResult && (
-          <div className="p-4 rounded-2xl bg-violet-500/5 border border-violet-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-primary-hover/5 border border-primary-hover/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">
-                {lookupResult.fullName} <span className="font-mono text-violet-400">({lookupResult.shId})</span>
+                {lookupResult.fullName} <span className="font-mono text-primary">({lookupResult.shId})</span>
               </p>
-              <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">
+              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
                 {lookupResult.email} &bull; Verified: {lookupResult.isVerified ? 'Yes' : 'Pending'}
               </p>
             </div>
@@ -319,7 +319,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
               type="button"
               disabled={inviteLoading}
               onClick={handleSendShInvitation}
-              className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-primary-hover hover:bg-primary-hover text-white text-xs font-bold disabled:opacity-50"
             >
               Send Gym Invitation
             </button>
@@ -327,20 +327,20 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
         )}
 
         {invitations.length > 0 && (
-          <div className="pt-2 border-t border-surface-borderLight dark:border-surface-borderDark space-y-2">
-            <p className="text-[11px] font-bold uppercase text-surface-mutedLight dark:text-surface-mutedDark">
+          <div className="pt-2 border-t border-surface-borderLight dark:border-[#1E3459] space-y-2">
+            <p className="text-[11px] font-bold uppercase text-surface-mutedLight dark:text-[#94A6C2]">
               Sent Invitations ({invitations.length})
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {invitations.slice(0, 6).map((inv) => (
-                <div key={inv.id} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex items-center justify-between text-xs">
+                <div key={inv.id} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between text-xs">
                   <div className="min-w-0">
                     <p className="font-bold truncate">{inv.invitedUserName || inv.invited_user_name || 'User'}</p>
-                    <p className="text-[10px] font-mono text-surface-mutedLight dark:text-surface-mutedDark">
+                    <p className="text-[10px] font-mono text-surface-mutedLight dark:text-[#94A6C2]">
                       SH ID: {inv.invitedShId || inv.invited_sh_id}
                     </p>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-violet-500/10 text-violet-400">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-primary-hover/10 text-primary">
                     {inv.status}
                   </span>
                 </div>
@@ -355,7 +355,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
         <div>
           <button
             onClick={() => onNavigate('gym-manage')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-surface-mutedDark hover:text-primary mb-2 transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Portal</span>
@@ -363,7 +363,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
           <h1 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Member Management & Rosters
           </h1>
-          <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
             Complete lifecycle oversight: Track active athletes, renewal expiries, attendance progress, and custom memberships.
           </p>
         </div>
@@ -381,19 +381,19 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
       {/* KPI Stats Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
-          <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-surface-mutedDark">Total Enrolled</span>
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+          <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#94A6C2]">Total Enrolled</span>
           <p className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-0.5">{members.length} Athletes</p>
         </div>
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <span className="text-[10px] font-black uppercase text-emerald-500">Active Good Standing</span>
           <p className="text-xl font-black text-emerald-500 mt-0.5">{activeCount} Members</p>
         </div>
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <span className="text-[10px] font-black uppercase text-rose-500">Expired Memberships</span>
           <p className="text-xl font-black text-rose-500 mt-0.5">{expiredCount} Expired</p>
         </div>
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
           <span className="text-[10px] font-black uppercase text-amber-500">Suspended / Pending</span>
           <p className="text-xl font-black text-amber-500 mt-0.5">{suspendedCount + pendingCount} Accounts</p>
         </div>
@@ -410,7 +410,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
               className={`px-3 py-1.5 rounded-xl font-bold capitalize transition-all whitespace-nowrap cursor-pointer ${
                 statusFilter === tab
                   ? 'bg-primary text-white shadow-sm'
-                  : 'bg-white dark:bg-[#252330] text-surface-mutedLight dark:text-surface-mutedDark border border-surface-borderLight dark:border-surface-borderDark hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+                  : 'bg-white dark:bg-[#11203A] text-surface-mutedLight dark:text-[#94A6C2] border border-surface-borderLight dark:border-[#1E3459] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
               }`}
             >
               {tab} {tab === 'pending' && pendingCount > 0 ? `(${pendingCount})` : ''}
@@ -420,23 +420,23 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
         {/* Search */}
         <div className="relative min-w-[260px]">
-          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-surface-mutedDark" size={16} />
+          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search member by name, email, phone..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
           />
         </div>
       </div>
 
       {/* Members Roster Table */}
-      <div className="bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark rounded-3xl shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] rounded-3xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-surface-borderLight dark:border-surface-borderDark bg-surface-light/50 dark:bg-[#1b1926]/50 text-surface-mutedLight dark:text-surface-mutedDark font-black uppercase text-[10px] tracking-wider">
+              <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light/50 dark:bg-[#10294D]/50 text-surface-mutedLight dark:text-[#94A6C2] font-black uppercase text-[10px] tracking-wider">
                 <th className="py-3.5 px-4">Member Info</th>
                 <th className="py-3.5 px-4">Membership Plan</th>
                 <th className="py-3.5 px-4">Start / Expiry Date</th>
@@ -449,20 +449,20 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
             <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-surface-mutedLight dark:text-surface-mutedDark font-medium">
+                  <td colSpan={7} className="text-center py-10 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
                     Loading facility member roster...
                   </td>
                 </tr>
               ) : filteredMembers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-surface-mutedLight dark:text-surface-mutedDark">
+                  <td colSpan={7} className="text-center py-12 text-surface-mutedLight dark:text-[#94A6C2]">
                     <Users className="mx-auto mb-2 opacity-40" size={32} />
                     <p className="font-bold">No members found matching your search or filter criteria.</p>
                   </td>
                 </tr>
               ) : (
                 filteredMembers.map((m) => (
-                  <tr key={m.id} className="hover:bg-surface-light/30 dark:hover:bg-[#1b1926]/30 transition-colors">
+                  <tr key={m.id} className="hover:bg-surface-light/30 dark:hover:bg-[#10294D]/30 transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-center space-x-3">
                         <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-bold text-xs">
@@ -470,8 +470,8 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                         </div>
                         <div>
                           <p className="font-black text-textPrimary-light dark:text-textPrimary-dark">{m.userName}</p>
-                          <p className="text-[11px] text-surface-mutedLight dark:text-surface-mutedDark">{m.userEmail}</p>
-                          {m.phone && <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">{m.phone}</p>}
+                          <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">{m.userEmail}</p>
+                          {m.phone && <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">{m.phone}</p>}
                         </div>
                       </div>
                     </td>
@@ -487,11 +487,11 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     <td className="py-3 px-4">
                       <div className="space-y-0.5">
                         <p className="text-[11px]">
-                          <span className="text-surface-mutedLight dark:text-surface-mutedDark">Start:</span>{' '}
+                          <span className="text-surface-mutedLight dark:text-[#94A6C2]">Start:</span>{' '}
                           <span className="font-medium">{m.startDate || '2026-09-01'}</span>
                         </p>
                         <p className="text-[11px]">
-                          <span className="text-surface-mutedLight dark:text-surface-mutedDark">Expires:</span>{' '}
+                          <span className="text-surface-mutedLight dark:text-[#94A6C2]">Expires:</span>{' '}
                           <span className={`font-bold ${m.status === 'expired' ? 'text-rose-500' : 'text-textPrimary-light dark:text-textPrimary-dark'}`}>
                             {m.expiryDate || '2026-12-01'}
                           </span>
@@ -503,18 +503,18 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                       <p className="font-bold text-textPrimary-light dark:text-textPrimary-dark">
                         {m.assignedTrainerName ? `Coach ${m.assignedTrainerName}` : 'Unassigned'}
                       </p>
-                      <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                         {m.fitnessGoal || 'General Fitness'}
                       </span>
                     </td>
 
                     <td className="py-3 px-4">
                       <div className="space-y-0.5">
-                        <div className="flex items-center space-x-1.5 text-[11px] font-bold text-indigo-400">
+                        <div className="flex items-center space-x-1.5 text-[11px] font-bold text-primary">
                           <Flame size={12} />
                           <span>{m.workoutsCompleted || 0} Sessions Logged</span>
                         </div>
-                        <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">
                           Last: {m.lastActive ? new Date(m.lastActive).toLocaleDateString() : 'Recent'}
                         </span>
                       </div>
@@ -547,14 +547,14 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                           <button
                             onClick={() => handleViewProfile(m.id)}
                             title="View Full Member Profile & Progress"
-                            className="p-1.5 rounded-lg bg-surface-light dark:bg-[#1b1926] hover:bg-primary hover:text-white text-surface-mutedLight dark:text-surface-mutedDark transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-surface-light dark:bg-[#10294D] hover:bg-primary hover:text-white text-surface-mutedLight dark:text-[#94A6C2] transition-colors cursor-pointer"
                           >
                             <Eye size={14} />
                           </button>
                           <button
                             onClick={() => setEditingMember(m)}
                             title="Edit Membership Plan & Dates"
-                            className="p-1.5 rounded-lg bg-surface-light dark:bg-[#1b1926] hover:bg-primary hover:text-white text-surface-mutedLight dark:text-surface-mutedDark transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-surface-light dark:bg-[#10294D] hover:bg-primary hover:text-white text-surface-mutedLight dark:text-[#94A6C2] transition-colors cursor-pointer"
                           >
                             <Edit size={14} />
                           </button>
@@ -564,7 +564,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                               m.status === 'suspended' 
                                 ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-white' 
-                                : 'bg-surface-light dark:bg-[#1b1926] hover:bg-amber-500 hover:text-white text-surface-mutedLight dark:text-surface-mutedDark'
+                                : 'bg-surface-light dark:bg-[#10294D] hover:bg-amber-500 hover:text-white text-surface-mutedLight dark:text-[#94A6C2]'
                             }`}
                           >
                             <UserX size={14} />
@@ -583,8 +583,8 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
       {/* MODAL 1: ADD NEW MEMBER */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-surface-borderDark">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#1E3459]">
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
                 <Users size={18} className="text-primary" />
                 <span>Register New Member</span>
@@ -603,7 +603,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                   value={addForm.userName}
                   onChange={(e) => setAddForm({ ...addForm, userName: e.target.value })}
                   placeholder="e.g. Brandon Stark"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                 />
               </div>
 
@@ -616,7 +616,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     value={addForm.userEmail}
                     onChange={(e) => setAddForm({ ...addForm, userEmail: e.target.value })}
                     placeholder="brandon@athlete.com"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
                 <div>
@@ -633,13 +633,13 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                       }));
                     }}
                     placeholder="+91 98765 43210"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
               </div>
 
               {/* WhatsApp Contact & Explicit Consent Section */}
-              <div className="p-3.5 rounded-2xl bg-primary/5 dark:bg-[#1b1926] border border-primary/20 space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-primary/5 dark:bg-[#10294D] border border-primary/20 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[11px] text-primary dark:text-primary-light flex items-center space-x-1.5">
                     <span>📱 WhatsApp Communication</span>
@@ -657,21 +657,21 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                   <div>
-                    <label className="block font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-0.5">WhatsApp Number</label>
+                    <label className="block font-bold text-surface-mutedLight dark:text-[#94A6C2] mb-0.5">WhatsApp Number</label>
                     <input
                       type="tel"
                       value={addForm.whatsappNumber}
                       onChange={(e) => setAddForm({ ...addForm, whatsappNumber: e.target.value })}
                       placeholder="e.g. +91 98765 43210"
-                      className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark"
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459]"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-surface-mutedLight dark:text-surface-mutedDark mb-0.5">Consent Source</label>
+                    <label className="block font-bold text-surface-mutedLight dark:text-[#94A6C2] mb-0.5">Consent Source</label>
                     <select
                       value={addForm.consentSource}
                       onChange={(e: any) => setAddForm({ ...addForm, consentSource: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#252330] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                     >
                       <option value="in_person">In-Person Form</option>
                       <option value="digital_form">Digital Form</option>
@@ -679,7 +679,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     </select>
                   </div>
                 </div>
-                <p className="text-[9px] text-surface-mutedLight dark:text-surface-mutedDark italic">
+                <p className="text-[9px] text-surface-mutedLight dark:text-[#94A6C2] italic">
                   * Explicit member consent is mandated by Meta Policy before dispatching automated WhatsApp greetings or renewals.
                 </p>
               </div>
@@ -697,7 +697,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                         monthlyFee: p?.monthlyFee || 2500
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                   >
                     {plans.map(p => (
                       <option key={p.id} value={p.id}>{p.name} (₹{p.monthlyFee}/mo)</option>
@@ -710,7 +710,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="number"
                     value={addForm.monthlyFee}
                     onChange={(e) => setAddForm({ ...addForm, monthlyFee: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                   />
                 </div>
               </div>
@@ -722,7 +722,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="date"
                     value={addForm.startDate}
                     onChange={(e) => setAddForm({ ...addForm, startDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
                 <div>
@@ -731,7 +731,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="date"
                     value={addForm.expiryDate}
                     onChange={(e) => setAddForm({ ...addForm, expiryDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
               </div>
@@ -742,7 +742,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                   <select
                     value={addForm.assignedTrainerId}
                     onChange={(e) => setAddForm({ ...addForm, assignedTrainerId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   >
                     <option value="">Unassigned</option>
                     {trainers.map(t => (
@@ -756,7 +756,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="text"
                     value={addForm.fitnessGoal}
                     onChange={(e) => setAddForm({ ...addForm, fitnessGoal: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
               </div>
@@ -765,7 +765,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -784,8 +784,8 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
       {/* MODAL 2: EDIT MEMBERSHIP */}
       {editingMember && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-surface-borderDark">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#1E3459]">
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Edit Membership: {editingMember.userName}
               </h3>
@@ -801,7 +801,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                   <select
                     value={editingMember.status}
                     onChange={(e: any) => setEditingMember({ ...editingMember, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                   >
                     <option value="active">Active</option>
                     <option value="expired">Expired</option>
@@ -815,7 +815,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="number"
                     value={editingMember.monthlyFee || 2500}
                     onChange={(e) => setEditingMember({ ...editingMember, monthlyFee: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
                   />
                 </div>
               </div>
@@ -827,7 +827,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="date"
                     value={editingMember.startDate || ''}
                     onChange={(e) => setEditingMember({ ...editingMember, startDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
                 <div>
@@ -836,7 +836,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                     type="date"
                     value={editingMember.expiryDate || ''}
                     onChange={(e) => setEditingMember({ ...editingMember, expiryDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                   />
                 </div>
               </div>
@@ -846,7 +846,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                 <select
                   value={editingMember.assignedTrainerId || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, assignedTrainerId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
                 >
                   <option value="">Unassigned</option>
                   {trainers.map(t => (
@@ -859,7 +859,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                 <button
                   type="button"
                   onClick={() => setEditingMember(null)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#1b1926] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -878,8 +878,8 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
       {/* MODAL 3: VIEW MEMBER PROFILE & PROGRESS */}
       {selectedMemberDetails && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#252330] rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-surface-borderLight dark:border-surface-borderDark space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-start pb-3 border-b border-surface-borderLight dark:border-surface-borderDark">
+          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-start pb-3 border-b border-surface-borderLight dark:border-[#1E3459]">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-black text-lg">
                   {selectedMemberDetails.member.userName.charAt(0)}
@@ -888,7 +888,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                   <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
                     {selectedMemberDetails.member.userName}
                   </h3>
-                  <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
                     {selectedMemberDetails.member.userEmail} &bull; {selectedMemberDetails.member.phone || 'No phone'}
                   </p>
                 </div>
@@ -900,20 +900,20 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
             {/* Membership Overview Pill Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926]">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Status</span>
+              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Status</span>
                 <span className="font-bold text-emerald-400 capitalize">{selectedMemberDetails.member.status}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926]">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Plan</span>
+              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Plan</span>
                 <span className="font-bold text-primary dark:text-primary-light">{selectedMemberDetails.member.planName}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926]">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Expiry</span>
+              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Expiry</span>
                 <span className="font-bold">{selectedMemberDetails.member.expiryDate || 'N/A'}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#1b1926]">
-                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-surface-mutedDark block">Balance Due</span>
+              <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D]">
+                <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Balance Due</span>
                 <span className="font-bold text-rose-500">₹{selectedMemberDetails.member.outstandingBalance || 0}</span>
               </div>
             </div>
@@ -926,20 +926,20 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
               </h4>
 
               {selectedMemberDetails.workoutLogs?.length === 0 ? (
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark italic">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] italic">
                   No verified workout sessions recorded yet by this member.
                 </p>
               ) : (
                 <div className="space-y-2">
                   {selectedMemberDetails.workoutLogs?.map((w: any) => (
-                    <div key={w.id} className="p-3 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center text-xs">
+                    <div key={w.id} className="p-3 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center text-xs">
                       <div>
                         <p className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{w.programTitle || 'Gym Training Session'}</p>
-                        <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">{new Date(w.completedAt).toLocaleDateString()} &bull; {w.durationMinutes} mins</p>
+                        <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">{new Date(w.completedAt).toLocaleDateString()} &bull; {w.durationMinutes} mins</p>
                       </div>
                       <div className="text-right">
                         <span className="font-bold text-primary dark:text-primary-light">{w.caloriesBurned} kcal</span>
-                        <span className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark block">{w.totalVolumeKg} kg volume</span>
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">{w.totalVolumeKg} kg volume</span>
                       </div>
                     </div>
                   ))}
@@ -955,15 +955,15 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
               </h4>
 
               {selectedMemberDetails.attendance?.length === 0 ? (
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark italic">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] italic">
                   No check-ins recorded this month.
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   {selectedMemberDetails.attendance?.slice(0, 4).map((att: any) => (
-                    <div key={att.id} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark">
+                    <div key={att.id} className="p-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
                       <p className="font-bold">{att.date}</p>
-                      <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">
+                      <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
                         In: {new Date(att.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         {att.checkOutTime ? ` • Out: ${new Date(att.checkOutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ' • Active'}
                       </p>
@@ -981,16 +981,16 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
               </h4>
 
               {selectedMemberDetails.invoices?.length === 0 ? (
-                <p className="text-xs text-surface-mutedLight dark:text-surface-mutedDark italic">
+                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] italic">
                   No invoices generated.
                 </p>
               ) : (
                 <div className="space-y-2 text-xs">
                   {selectedMemberDetails.invoices?.map((inv: any) => (
-                    <div key={inv.id} className="p-3 rounded-xl bg-surface-light dark:bg-[#1b1926] border border-surface-borderLight dark:border-surface-borderDark flex justify-between items-center">
+                    <div key={inv.id} className="p-3 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center">
                       <div>
                         <p className="font-bold">{inv.billingMonth}</p>
-                        <p className="text-[10px] text-surface-mutedLight dark:text-surface-mutedDark">Due: {inv.dueDate}</p>
+                        <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">Due: {inv.dueDate}</p>
                       </div>
                       <div className="text-right">
                         <span className="font-bold">₹{inv.amount}</span>
