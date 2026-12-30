@@ -16,6 +16,7 @@ import {
   Timer
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { RoleBadge } from '../../components/common/RoleBadge';
 
 interface PublicMemberProfileScreenProps {
   memberId: string;
@@ -133,6 +134,9 @@ export const PublicMemberProfileScreen: React.FC<PublicMemberProfileScreenProps>
                   {member.displayName}
                 </h1>
                 <CheckCircle className="text-primary fill-primary/20 w-6 h-6" />
+                {member.verifiedBadgeRole && (
+                  <RoleBadge role={member.verifiedBadgeRole} size="sm" />
+                )}
               </div>
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs">
                 <span className="px-2.5 py-0.5 rounded-full bg-primary text-white font-extrabold text-[10px] uppercase">

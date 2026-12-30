@@ -37,6 +37,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { BrandLogo, FITNESS_PHOTOS } from '../ui/BrandLogo';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../common/RoleBadge';
 
 interface DesktopSidebarProps {
   currentScreen: string;
@@ -285,9 +286,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               <p className="text-xs font-bold text-[#101C32] dark:text-white truncate">
                 {user?.fullName || 'Fitness Athlete'}
               </p>
-              <span className="inline-block px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[#0878F9]/10 text-[#0878F9]">
-                {user?.role?.replace('_', ' ') || 'Athlete'}
-              </span>
+              <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" className="mt-1" />
             </div>
           )}
         </div>

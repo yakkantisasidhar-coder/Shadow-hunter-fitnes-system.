@@ -3,6 +3,7 @@ import { Sun, Moon, Bell, Menu, Shield } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { BrandLogo, FITNESS_PHOTOS } from '../ui/BrandLogo';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../common/RoleBadge';
 
 interface TopHeaderProps {
   currentScreen: string;
@@ -91,7 +92,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {getScreenTitle(currentScreen)}
           </h1>
           <p className="text-[10px] text-[#5B6B82] dark:text-[#94A6C2] hidden sm:block truncate">
-            {user?.gymName && user.role !== 'super_admin' && user.role !== 'individual'
+            {user?.gymName && (resolveVerifiedBadgeRole(user) === 'gym_owner' || (user.role !== 'super_admin' && user.role !== 'individual'))
               ? `${user.gymName} • Powered by Shadow Hunter`
               : 'SHADOW HUNTER FITNESS SYSTEM'}
           </p>
@@ -106,10 +107,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <span>SH ID: {user.shId}</span>
           </div>
         )}
-        {user?.role && (
-          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] text-[10px] font-bold uppercase tracking-wider text-[#10294D] dark:text-[#C4D1E6]">
-            {user.role.replace('_', ' ')}
-          </span>
+        {user && (
+          <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" className="hidden sm:inline-flex" />
         )}
 
         {/* Theme Toggle Button */}
