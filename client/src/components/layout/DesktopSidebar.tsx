@@ -51,10 +51,13 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   collapsed
 }) => {
   const { user } = useAuth();
-  const isGymOwner = user?.role === 'gym_owner' || user?.role === 'super_admin';
+  const hasActiveGymOwnerAccess = Object.values(user?.gymAccess || {}).some(
+    (g) => g.status === 'active' && g.role === 'gym_owner'
+  );
+  const isGymOwner = user?.role === 'gym_owner' || user?.role === 'super_admin' || hasActiveGymOwnerAccess;
   const isSuperAdmin = user?.role === 'super_admin';
   const shouldApplyGymBranding = Boolean(
-    user?.gymId && user.role !== 'super_admin' && user.role !== 'individual'
+    user?.gymId && user.role !== 'super_admin' && (user.role !== 'individual' || hasActiveGymOwnerAccess)
   );
   const [gymBrand, setGymBrand] = useState<{ name: string; logoUrl?: string } | null>(null);
 

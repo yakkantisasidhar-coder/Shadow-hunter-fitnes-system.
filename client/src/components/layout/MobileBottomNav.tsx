@@ -22,6 +22,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
   const { user } = useAuth();
   const role = user?.role;
   const isTrainer = user?.subRoles?.includes('trainer');
+  const hasGymOwnerAccess =
+    role === 'gym_owner' ||
+    Object.values(user?.gymAccess || {}).some((g) => g.status === 'active' && g.role === 'gym_owner');
 
   const items =
     role === 'super_admin'
@@ -32,7 +35,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
           { id: 'subscriptions', label: 'Plans', icon: CreditCard },
           { id: 'profile', label: 'Profile', icon: User }
         ]
-      : role === 'gym_owner'
+      : hasGymOwnerAccess
       ? [
           { id: 'gym-manage', label: 'Gym', icon: Building2 },
           { id: 'gym-members', label: 'Members', icon: Users },

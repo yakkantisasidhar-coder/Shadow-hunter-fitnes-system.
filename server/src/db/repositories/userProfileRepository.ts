@@ -87,7 +87,51 @@ export const userProfileRepository = {
          LIMIT 1`,
         [ctx.userId]
       );
-      return res.rows[0] ? mapProfileRow(res.rows[0]) : null;
+      if (!res.rows[0]) return null;
+      const profile = mapProfileRow(res.rows[0]);
+
+      // Load active/revoked gym-scoped access records strictly for the authenticated user.
+      // Never overwrites super_admin role, SH ID, email, or Firebase UID.
+      try {
+        const accessRes = await db.query(
+          `SELECT uga.gym_id, uga.role, uga.status, uga.permissions, uga.granted_by, uga.created_at,
+                  g.name AS gym_name
+           FROM public.user_gym_access uga
+           LEFT JOIN public.gyms g ON g.id = uga.gym_id
+           WHERE uga.user_id = $1
+           ORDER BY CASE WHEN uga.role = 'gym_owner' THEN 0 ELSE 1 END, uga.created_at ASC`,
+          [ctx.userId]
+        );
+        if (accessRes.rows.length > 0) {
+          const gymAccess: Record<string, any> = {};
+          let primaryActive: any = null;
+          for (const row of accessRes.rows) {
+            const rec = {
+              gymId: row.gym_id,
+              gymName: row.gym_name || row.gym_id,
+              role: row.role,
+              status: row.status,
+              permissions: Array.isArray(row.permissions) ? row.permissions : [],
+              assignedAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+              assignedBy: row.granted_by || undefined
+            };
+            gymAccess[row.gym_id] = rec;
+            if (!primaryActive && row.status === 'active') {
+              primaryActive = rec;
+            }
+          }
+          profile.gymAccess = gymAccess;
+          if (primaryActive) {
+            profile.gymId = primaryActive.gymId;
+            profile.gymName = primaryActive.gymName;
+            profile.gymStatus = 'approved';
+          }
+        }
+      } catch (_accessErr) {
+        // Leave profile usable if a minimal mock/environment omits user_gym_access
+      }
+
+      return profile;
     });
   },
 

@@ -182,7 +182,7 @@ export const adminRepository = {
         await db.query(
           `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
            VALUES ($1, $2, $3, 'super_admin', 'GRANT_GYM_ACCESS', 'user', $4, $5, $6)`,
-          [`audit-${Date.now()}`, userId, input.actorEmail, input.targetUserId, input.gymId, `Granted ${input.role} access for gym ${input.gymId}`]
+          [`audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, userId, input.actorEmail, input.targetUserId, input.gymId, `Granted ${input.role} access for gym ${input.gymId}`]
         );
         return res.rows[0];
       });
@@ -202,7 +202,7 @@ export const adminRepository = {
       await db.query(
         `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
          VALUES ($1, $2, $3, 'super_admin', 'REVOKE_GYM_ACCESS', 'user', $4, $5, $6)`,
-        [`audit-${Date.now()}`, userId, actorEmail, targetUserId, gymId, `Revoked access for gym ${gymId}`]
+        [`audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, userId, actorEmail, targetUserId, gymId, `Revoked access for gym ${gymId}`]
       );
       return res.rows[0] || null;
     });
