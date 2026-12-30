@@ -75,16 +75,16 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
           </p>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => onNavigate('gym-payment-management')}
-            className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:border-primary"
+            className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:border-primary whitespace-nowrap"
           >
             Payment Management
           </button>
           <button
             onClick={() => onNavigate('gym-members')}
-            className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold"
+            className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold whitespace-nowrap"
           >
             Review Member Applications
           </button>

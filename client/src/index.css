@@ -44,6 +44,24 @@ html.dark body {
 .safe-area-pb {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
+
+/* Global responsive guardrails: prevent accidental overflow without breaking layouts */
+html, body, #root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main img,
+main video,
+main svg {
+  max-width: 100%;
+}
+
+/* Keep fixed modals cleanly scrollable within mobile viewports & safe areas */
+.fixed.inset-0 {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .safe-area-pt {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
@@ -105,6 +123,49 @@ html.dark body {
 }
 .sh-press:active {
   transform: scale(0.975);
+}
+
+@keyframes sh-splash-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sh-splash-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes sh-splash-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+.sh-splash-enter {
+  animation: sh-splash-fade 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sh-splash-bar {
+  animation: sh-splash-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.sh-splash-glow {
+  animation: sh-splash-glow 2.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

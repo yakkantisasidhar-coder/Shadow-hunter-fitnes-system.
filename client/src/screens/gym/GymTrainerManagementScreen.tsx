@@ -204,7 +204,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
             resetModalState();
             setShowAddModal(true);
           }}
-          className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center space-x-1.5"
+          className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold flex items-center space-x-1.5"
         >
           <Plus size={16} />
           <span>Add Trainer</span>
@@ -335,7 +335,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
 
             {modalMode === 'shid' ? (
               <div className="space-y-3">
-                <form onSubmit={handleLookupTrainer} className="flex gap-2">
+                <form onSubmit={handleLookupTrainer} className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -343,12 +343,12 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                     value={searchShId}
                     onChange={(e) => setSearchShId(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="Enter 10-digit SH ID"
-                    className="flex-1 px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono font-bold"
+                    className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono font-bold"
                   />
                   <button
                     type="submit"
                     disabled={lookupLoading}
-                    className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+                    className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <Search size={14} />
                     <span>{lookupLoading ? 'Searching...' : 'Search'}</span>

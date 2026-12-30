@@ -77,17 +77,17 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
             </p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => onNavigate('gym-community')}
-              className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors backdrop-blur-md"
+              className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors backdrop-blur-md whitespace-nowrap"
             >
               Member & Trainer Chat
             </button>
             {resolveVerifiedBadgeRole(user) === 'gym_owner' || resolveVerifiedBadgeRole(user) === 'super_admin' ? (
               <button
                 onClick={() => onNavigate('gym-manage')}
-                className="px-5 py-2.5 rounded-2xl bg-white text-primary font-bold text-xs hover:bg-white/90 transition-colors shadow-lg"
+                className="px-5 py-2.5 rounded-2xl bg-white text-primary font-bold text-xs hover:bg-white/90 transition-colors shadow-lg whitespace-nowrap"
               >
                 Owner Portal
               </button>

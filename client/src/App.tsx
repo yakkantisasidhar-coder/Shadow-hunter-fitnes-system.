@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { MainLayout } from './components/layout/MainLayout';
+import { BrandLogo } from './components/ui/BrandLogo';
 import { UserProfile } from './types';
 
 // Auth Screens (1-4 + verification/reset)
@@ -135,12 +136,57 @@ function AppContent() {
 
   if (isLoading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-surface-light dark:bg-surface-dark space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white text-xl font-black shadow-xl animate-pulse">
-          SH
+      <div
+        role="status"
+        aria-live="polite"
+        className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center bg-[#060D1A] text-white select-none"
+        style={{
+          paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
+          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+          paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
+          paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
+          backgroundImage:
+            'radial-gradient(circle at 50% 38%, rgba(8, 120, 249, 0.22) 0%, rgba(16, 41, 77, 0.28) 38%, rgba(6, 13, 26, 1) 76%)'
+        }}
+      >
+        {/* Subtle ambient glow ring behind logo */}
+        <div
+          aria-hidden="true"
+          className="sh-splash-glow pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-[#0878F9]/20 blur-3xl"
+        />
+
+        {/* Perfectly centered splash composition */}
+        <div className="sh-splash-enter relative z-10 w-full max-w-xs sm:max-w-sm flex flex-col items-center text-center">
+          {/* Logo emblem container */}
+          <div className="relative mb-6 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-[28px] bg-[#0878F9]/30 blur-xl" aria-hidden="true" />
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[26px] bg-gradient-to-br from-[#10294D] via-[#0E3A7A] to-[#0878F9] border border-white/15 shadow-[0_18px_48px_rgba(8,120,249,0.42)] flex items-center justify-center">
+              <BrandLogo size={52} variant="inverted" />
+            </div>
+          </div>
+
+          {/* Application Title */}
+          <h1 className="text-xl sm:text-2xl font-black tracking-[0.14em] text-white leading-tight break-words">
+            SHADOW HUNTER
+          </h1>
+          <p className="mt-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.26em] text-[#559BFF]">
+            Fitness System
+          </p>
+
+          {/* Animated sleek loading bar */}
+          <div className="mt-8 w-44 sm:w-52 h-1 rounded-full bg-white/10 overflow-hidden relative">
+            <div className="sh-splash-bar absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-to-r from-[#0878F9] via-[#559BFF] to-[#0878F9]" />
+          </div>
+
+          {/* Status caption safely contained inside mobile bounds */}
+          <p className="mt-4 max-w-[260px] text-[11px] sm:text-xs font-medium text-[#94A6C2] tracking-wide leading-relaxed">
+            Preparing your training environment...
+          </p>
         </div>
-        <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest">
-          Calibrating Shadow Hunter Fitness System...
+
+        {/* Subtle bottom tagline pinned to safe-area bottom so logo stays dead-center */}
+        <p className="pointer-events-none absolute left-0 right-0 bottom-0 px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] text-[10px] font-semibold uppercase tracking-[0.22em] text-white/35 text-center">
+          Train &bull; Track &bull; Transform
         </p>
       </div>
     );
