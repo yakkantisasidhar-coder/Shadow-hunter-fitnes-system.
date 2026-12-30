@@ -52,6 +52,7 @@ import { LeaderboardsScreen } from './screens/gym/LeaderboardsScreen';
 import { GymCommunityScreen } from './screens/gym/GymCommunityScreen';
 import { GymBillingScreen } from './screens/gym/GymBillingScreen';
 import { GymPaymentManagementScreen } from './screens/gym/GymPaymentManagementScreen';
+import { GymPayoutDetailsScreen } from './screens/gym/GymPayoutDetailsScreen';
 import { GymFinancialsScreen } from './screens/gym/GymFinancialsScreen';
 import { GymOperationsScreen } from './screens/gym/GymOperationsScreen';
 import { GymPersonalTrainingScreen } from './screens/gym/GymPersonalTrainingScreen';
@@ -72,6 +73,7 @@ import { PrivacySecurityScreen } from './screens/settings/PrivacySecurityScreen'
 
 // Super Admin (35-41)
 import { SuperAdminDashboardScreen } from './screens/admin/SuperAdminDashboardScreen';
+import { AdminPayoutManagementScreen } from './screens/admin/AdminPayoutManagementScreen';
 import { UserAdministrationScreen } from './screens/admin/UserAdministrationScreen';
 import { GymAdministrationScreen } from './screens/admin/GymAdministrationScreen';
 import { PermissionManagementScreen } from './screens/admin/PermissionManagementScreen';
@@ -288,6 +290,8 @@ function AppContent() {
         return <GymBillingScreen onNavigate={navigate} />;
       case 'gym-payment-management':
         return <GymPaymentManagementScreen onNavigate={navigate} />;
+      case 'gym-payouts':
+        return <GymPayoutDetailsScreen onNavigate={navigate} />;
       case 'gym-financials':
         return <GymFinancialsScreen onNavigate={navigate} />;
       case 'gym-operations':
@@ -343,6 +347,7 @@ function AppContent() {
       case 'admin-audit-logs':
       case 'admin-gym-network':
       case 'admin-team':
+      case 'admin-payouts':
       case 'admin-subscription-centre':
         if (user?.role !== 'super_admin') {
           return <HomeScreen onNavigate={navigate} />;
@@ -356,6 +361,7 @@ function AppContent() {
         if (currentScreen === 'admin-audit-logs') return <AuditLogsScreen onNavigate={navigate} />;
         if (currentScreen === 'admin-gym-network') return <AdminGymNetworkScreen onNavigate={navigate} />;
         if (currentScreen === 'admin-team') return <AdminMyTeamScreen onNavigate={navigate} />;
+        if (currentScreen === 'admin-payouts') return <AdminPayoutManagementScreen onNavigate={navigate} />;
         return <SuperHostSubscriptionCentreScreen onNavigate={navigate} />;
 
       default:

@@ -1268,6 +1268,61 @@ class ApiService {
       body: JSON.stringify({ action })
     });
   }
+
+  // Gym Owner Payment & Bank Details + Super Admin Payout Management
+  public getGymPayoutDashboard(gymId: string) {
+    return this.request(`/payouts/gyms/${encodeURIComponent(gymId)}/dashboard`);
+  }
+
+  public saveGymPayoutAccount(
+    gymId: string,
+    payload: {
+      accountHolderName: string;
+      accountNumber: string;
+      confirmAccountNumber: string;
+      ifscCode: string;
+      bankName: string;
+      branchName: string;
+      upiId?: string;
+    }
+  ) {
+    return this.request(`/payouts/gyms/${encodeURIComponent(gymId)}/account`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public getAdminPayoutAccounts() {
+    return this.request('/payouts/admin/accounts');
+  }
+
+  public reviewAdminPayoutAccount(
+    gymId: string,
+    status: 'approved' | 'rejected' | 'correction_required' | 'suspended',
+    adminNote?: string
+  ) {
+    return this.request(`/payouts/admin/accounts/${encodeURIComponent(gymId)}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ status, adminNote })
+    });
+  }
+
+  public getAdminPayoutTransfers() {
+    return this.request('/payouts/admin/transfers');
+  }
+
+  public createAdminPayoutTransfer(payload: {
+    gymId: string;
+    amountInr: number;
+    provider?: 'manual_bank_transfer' | 'razorpay_route' | 'razorpayx';
+    transferReference?: string;
+    note?: string;
+  }) {
+    return this.request('/payouts/admin/transfers', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
 }
 
 export const api = new ApiService();
