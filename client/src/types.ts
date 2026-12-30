@@ -35,8 +35,12 @@ export interface UserProfile {
   subRoles?: SubRole[];
   gymId?: string;
   gymName?: string;
+  gymLogoUrl?: string;
+  gymLocation?: string;
+  gymVerificationStatus?: string;
   gymStatus?: 'pending' | 'approved' | 'rejected' | 'none';
   gymAccess?: Record<string, GymAccessRecord>;
+  verifiedBadgeRole?: 'super_admin' | 'gym_owner' | 'trainer' | 'gym_member' | 'individual';
   subscriptionTier: 'free' | 'monthly' | 'quarterly' | 'annual' | 'gym_collab';
   subscriptionStartedAt?: string;
   subscriptionExpiresAt?: string;

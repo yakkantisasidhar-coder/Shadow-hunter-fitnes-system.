@@ -3,6 +3,7 @@ import { Building2, Users, Trophy, Bell, UserCheck, Key, CheckCircle2, ArrowRigh
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Gym, GymTrainer, GymAnnouncement, GymCompetition } from '../../types';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../../components/common/RoleBadge';
 
 interface GymDashboardScreenProps {
   onNavigate: (screen: string) => void;
@@ -61,12 +62,15 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#11203A] to-primary p-6 md:p-8 text-white shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2">
-              <Building2 size={12} className="text-primary-light" />
-              <span>{gym?.partnershipTier === 'premium_collaboration' ? 'PREMIUM COLLABORATION PARTNER' : 'AFFILIATED FACILITY'}</span>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider">
+                <Building2 size={12} className="text-primary-light" />
+                <span>{gym?.partnershipTier === 'premium_collaboration' ? 'PREMIUM COLLABORATION PARTNER' : 'AFFILIATED FACILITY'}</span>
+              </div>
+              <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" />
             </div>
             <h2 className="text-2xl md:text-3xl font-black">
-              {gym?.name || 'Apex Performance Athletic Club'}
+              {gym?.name || 'My Gym Facility'}
             </h2>
             <p className="text-xs text-white/80 mt-1">
               {gym?.address}, {gym?.city} &bull; Join Code: <strong className="text-primary-light">{gym?.joinCode}</strong>
@@ -80,7 +84,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
             >
               Member & Trainer Chat
             </button>
-            {user?.role === 'gym_owner' || user?.role === 'super_admin' ? (
+            {resolveVerifiedBadgeRole(user) === 'gym_owner' || resolveVerifiedBadgeRole(user) === 'super_admin' ? (
               <button
                 onClick={() => onNavigate('gym-manage')}
                 className="px-5 py-2.5 rounded-2xl bg-white text-primary font-bold text-xs hover:bg-white/90 transition-colors shadow-lg"

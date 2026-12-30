@@ -3,6 +3,7 @@ import { Plus, ArrowLeft, Search, Trash2, CheckCircle2, AlertCircle, UserCheck }
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { GymTrainer } from '../../types';
+import { RoleBadge } from '../../components/common/RoleBadge';
 
 interface GymTrainerManagementScreenProps {
   onNavigate: (screen: string) => void;
@@ -369,9 +370,12 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark truncate">
-                          {lookupResult.fullName}
-                        </p>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark truncate">
+                            {lookupResult.fullName}
+                          </p>
+                          <RoleBadge role={lookupResult.role || 'individual'} size="sm" />
+                        </div>
                         <p className="text-[11px] font-mono text-primary font-bold">
                           SH ID: {lookupResult.shId}
                         </p>

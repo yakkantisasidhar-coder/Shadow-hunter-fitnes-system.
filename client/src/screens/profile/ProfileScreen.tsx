@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { User, Mail, Calendar, Scale, Ruler, MapPin, Award, Shield, LogOut, Edit3, Check, Copy, Building2, X } from 'lucide-react';
+import { User, Mail, Calendar, Scale, Ruler, MapPin, Award, Shield, LogOut, Edit3, Check, Copy, Building2, X, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../../components/common/RoleBadge';
 
 interface ProfileScreenProps {
   onNavigate: (screen: string, param?: string) => void;
@@ -116,10 +117,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
     }
   };
 
+  const badgeRole = resolveVerifiedBadgeRole(user);
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Profile Card Header */}
-      <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+      <div className={`p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border shadow-sm flex flex-col md:flex-row items-center md:items-start justify-between gap-6 ${
+        badgeRole === 'gym_owner'
+          ? 'border-amber-400/50 shadow-[0_6px_28px_rgba(8,120,249,0.12),0_0_0_1px_rgba(251,191,36,0.2)]'
+          : 'border-surface-borderLight dark:border-[#1E3459]'
+      }`}>
         <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-5 text-center md:text-left">
           <div className="flex flex-col items-center space-y-2">
             <img
@@ -160,13 +167,43 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
               <h2 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark">
                 {user?.fullName || 'Athlete'}
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-primary text-white">
-                {user?.role?.replace('_', ' ') || 'Athlete'}
-              </span>
+              <RoleBadge role={badgeRole} size="md" />
             </div>
             <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
               {user?.email}
             </p>
+            {badgeRole === 'gym_owner' && user?.gymName && (
+              <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-[#F3F7FF] via-white to-amber-50/70 dark:from-[#10294D] dark:via-[#11203A] dark:to-amber-950/30 border border-amber-300/40 flex items-center gap-3 text-left">
+                {user.gymLogoUrl ? (
+                  <img
+                    src={user.gymLogoUrl}
+                    alt={user.gymName}
+                    className="w-10 h-10 rounded-xl object-cover border border-amber-300/50 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-xl bg-[#0878F9]/15 text-[#0878F9] flex items-center justify-center shrink-0">
+                    <Building2 size={18} />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-black text-[#101C32] dark:text-white truncate">
+                      {user.gymName}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 size={10} />
+                      <span>{user.gymVerificationStatus || user.gymStatus || 'Verified'}</span>
+                    </span>
+                  </div>
+                  {user.gymLocation && (
+                    <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] flex items-center gap-1 mt-0.5 truncate">
+                      <MapPin size={11} className="shrink-0" />
+                      <span className="truncate">{user.gymLocation}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
             {user?.shId && (
               <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-xl bg-primary-hover/10 border border-primary-hover/25 text-xs font-bold text-primary-hover dark:text-primary">
                 <Shield size={13} />

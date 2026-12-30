@@ -92,10 +92,13 @@ export const userProfileRepository = {
 
       // Load active/revoked gym-scoped access records strictly for the authenticated user.
       // Never overwrites super_admin role, SH ID, email, or Firebase UID.
+      let ownsVerifiedGym = false;
+      let hasActiveTrainerAccess = false;
       try {
         const accessRes = await db.query(
           `SELECT uga.gym_id, uga.role, uga.status, uga.permissions, uga.granted_by, uga.created_at,
-                  g.name AS gym_name
+                  g.name AS gym_name, g.logo_url AS gym_logo_url, g.city AS gym_city, g.address AS gym_address,
+                  g.status AS gym_status
            FROM public.user_gym_access uga
            LEFT JOIN public.gyms g ON g.id = uga.gym_id
            WHERE uga.user_id = $1
@@ -105,6 +108,7 @@ export const userProfileRepository = {
         if (accessRes.rows.length > 0) {
           const gymAccess: Record<string, any> = {};
           let primaryActive: any = null;
+          let primaryActiveRow: any = null;
           for (const row of accessRes.rows) {
             const rec = {
               gymId: row.gym_id,
@@ -116,15 +120,25 @@ export const userProfileRepository = {
               assignedBy: row.granted_by || undefined
             };
             gymAccess[row.gym_id] = rec;
+            if (row.status === 'active' && row.role === 'gym_owner') {
+              ownsVerifiedGym = true;
+            }
+            if (row.status === 'active' && (row.role === 'trainer' || row.role === 'gym_trainer')) {
+              hasActiveTrainerAccess = true;
+            }
             if (!primaryActive && row.status === 'active') {
               primaryActive = rec;
+              primaryActiveRow = row;
             }
           }
           profile.gymAccess = gymAccess;
           if (primaryActive) {
             profile.gymId = primaryActive.gymId;
             profile.gymName = primaryActive.gymName;
-            profile.gymStatus = 'approved';
+            profile.gymLogoUrl = primaryActiveRow?.gym_logo_url || undefined;
+            profile.gymLocation = [primaryActiveRow?.gym_city, primaryActiveRow?.gym_address].filter(Boolean).join(' • ') || undefined;
+            profile.gymVerificationStatus = primaryActiveRow?.gym_status || 'approved';
+            profile.gymStatus = (primaryActiveRow?.gym_status || 'approved') as UserProfile['gymStatus'];
           }
         }
       } catch (_accessErr) {
@@ -136,7 +150,7 @@ export const userProfileRepository = {
       if (!profile.gymId) {
         try {
           const ownedRes = await db.query(
-            `SELECT id, name, status
+            `SELECT id, name, status, logo_url, city, address
              FROM public.gyms
              WHERE owner_id = $1
              ORDER BY created_at ASC
@@ -145,13 +159,31 @@ export const userProfileRepository = {
           );
           const owned = ownedRes.rows[0];
           if (owned) {
+            ownsVerifiedGym = true;
             profile.gymId = owned.id;
             profile.gymName = owned.name || owned.id;
+            profile.gymLogoUrl = owned.logo_url || undefined;
+            profile.gymLocation = [owned.city, owned.address].filter(Boolean).join(' • ') || undefined;
+            profile.gymVerificationStatus = owned.status || 'approved';
             profile.gymStatus = owned.status || 'approved';
           }
         } catch (_ownedErr) {
           // Minimal mocks may omit public.gyms
         }
+      }
+
+      // Compute verified badge role exclusively from server-verified records.
+      // Never grants permissions; display identity only.
+      if (profile.role === 'super_admin') {
+        profile.verifiedBadgeRole = 'super_admin';
+      } else if (ownsVerifiedGym) {
+        profile.verifiedBadgeRole = 'gym_owner';
+      } else if (hasActiveTrainerAccess || profile.subRoles?.includes('trainer')) {
+        profile.verifiedBadgeRole = 'trainer';
+      } else if (profile.role === 'gym_member' || Boolean(profile.gymId)) {
+        profile.verifiedBadgeRole = 'gym_member';
+      } else {
+        profile.verifiedBadgeRole = 'individual';
       }
 
       return profile;

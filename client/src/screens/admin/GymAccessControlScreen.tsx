@@ -21,6 +21,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../../components/common/RoleBadge';
 import { useAuth } from '../../context/AuthContext';
 import { Gym, GymPermission, GymAccessRecord, AuditLogItem } from '../../types';
 
@@ -302,17 +303,11 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                         {u.fullName?.charAt(0) || 'U'}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark truncate">
                             {u.fullName}
                           </p>
-                          <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
-                            u.role === 'super_admin' ? 'bg-amber-500/10 text-amber-500' :
-                            u.role === 'gym_owner' ? 'bg-primary-hover/10 text-primary' :
-                            'bg-gray-500/10 text-surface-mutedLight'
-                          }`}>
-                            {u.role.replace('_', ' ')}
-                          </span>
+                          <RoleBadge role={resolveVerifiedBadgeRole(u)} size="sm" />
                         </div>
                         <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] truncate">
                           {u.email}

@@ -25,6 +25,7 @@ import {
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { GymMemberRecord, GymTrainer, GymCustomPlan } from '../../types';
+import { RoleBadge } from '../../components/common/RoleBadge';
 
 interface GymMemberManagementScreenProps {
   onNavigate: (screen: string) => void;
@@ -368,9 +369,12 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark truncate">
-                  {lookupResult.fullName} <span className="font-mono text-primary">({lookupResult.shId})</span>
-                </p>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark truncate">
+                    {lookupResult.fullName} <span className="font-mono text-primary">({lookupResult.shId})</span>
+                  </p>
+                  <RoleBadge role={lookupResult.role || 'individual'} size="sm" />
+                </div>
                 <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] truncate">
                   {lookupResult.email} &bull; Verified: {lookupResult.isVerified ? 'Yes' : 'Pending'}
                 </p>

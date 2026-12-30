@@ -3,6 +3,7 @@ import { Building2, Users, UserCheck, Trophy, Bell, Key, Plus, ArrowRight, Check
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Gym, GymAnnouncement } from '../../types';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../../components/common/RoleBadge';
 
 interface GymManagementScreenProps {
   onNavigate: (screen: string) => void;
@@ -63,11 +64,14 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
       {/* Title */}
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
-            Gym Administration Portal
-          </h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
+              Gym Administration Portal
+            </h2>
+            <RoleBadge role={resolveVerifiedBadgeRole(user)} size="md" />
+          </div>
           <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
-            Manage facility operations for {gym?.name || 'Apex Performance Athletic Club'}.
+            Manage facility operations for {gym?.name || 'your facility'}.
           </p>
         </div>
 
