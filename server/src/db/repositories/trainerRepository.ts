@@ -4,6 +4,7 @@ import {
   assertGymContext,
   assertUserContext,
   mapPgError,
+  RepositoryConflictError,
   RepositoryNotFoundError
 } from './repoUtils.js';
 
@@ -374,6 +375,178 @@ export const trainerRepository = {
         return { member: memberRes.rows[0], trainer };
       });
     } catch (err) {
+      throw mapPgError(err);
+    }
+  },
+
+  async assignExistingUserAsTrainer(
+    ctx: VerifiedDbContext,
+    gymId: string,
+    input: {
+      targetUserId: string;
+      name: string;
+      email: string;
+      specialty: string;
+      experienceYears?: number;
+      bio?: string;
+      actorEmail: string;
+    }
+  ) {
+    const { userId } = assertGymContext(ctx, gymId);
+    try {
+      return await withDbContext({ userId, gymId }, async (db) => {
+        const existingRes = await db.query(
+          `SELECT id, is_active FROM public.gym_trainers
+           WHERE gym_id = $1 AND user_id = $2
+           LIMIT 1`,
+          [gymId, input.targetUserId]
+        );
+        const existing = existingRes.rows[0];
+        if (existing && existing.is_active === true) {
+          throw new RepositoryConflictError('This user is already assigned as a trainer at this gym.');
+        }
+
+        let trainerRow: any;
+        if (existing) {
+          const updRes = await db.query(
+            `UPDATE public.gym_trainers
+             SET name = $3,
+                 email = $4,
+                 specialty = $5,
+                 experience_years = $6,
+                 bio = $7,
+                 is_active = TRUE,
+                 updated_at = NOW()
+             WHERE id = $1 AND gym_id = $2
+             RETURNING *`,
+            [
+              existing.id,
+              gymId,
+              input.name,
+              input.email,
+              input.specialty,
+              input.experienceYears ?? 3,
+              input.bio || 'Certified facility trainer.'
+            ]
+          );
+          trainerRow = updRes.rows[0];
+        } else {
+          const newId = `trainer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          const insRes = await db.query(
+            `INSERT INTO public.gym_trainers (
+               id, gym_id, user_id, name, email, specialty, experience_years, bio,
+               assigned_clients_count, is_active, created_at, updated_at
+             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0, TRUE, NOW(), NOW())
+             RETURNING *`,
+            [
+              newId,
+              gymId,
+              input.targetUserId,
+              input.name,
+              input.email,
+              input.specialty,
+              input.experienceYears ?? 3,
+              input.bio || 'Certified facility trainer.'
+            ]
+          );
+          trainerRow = insRes.rows[0];
+        }
+
+        // Grant gym-scoped trainer access without overwriting the user's primary account role
+        // or downgrading an existing active gym_owner/manager role at this same gym.
+        await db.query(
+          `INSERT INTO public.user_gym_access (user_id, gym_id, role, status, permissions, granted_by, updated_at)
+           VALUES ($1, $2, 'trainer', 'active', $3::jsonb, $4, NOW())
+           ON CONFLICT (user_id, gym_id) DO UPDATE SET
+             role = CASE
+               WHEN user_gym_access.status = 'active' AND user_gym_access.role IN ('gym_owner', 'manager')
+               THEN user_gym_access.role
+               ELSE 'trainer'
+             END,
+             status = 'active',
+             permissions = CASE
+               WHEN user_gym_access.status = 'active' AND user_gym_access.role IN ('gym_owner', 'manager')
+               THEN user_gym_access.permissions
+               ELSE EXCLUDED.permissions
+             END,
+             granted_by = EXCLUDED.granted_by,
+             updated_at = NOW()`,
+          [
+            input.targetUserId,
+            gymId,
+            JSON.stringify(['view_member_profiles', 'manage_personal_training']),
+            userId
+          ]
+        );
+
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
+           VALUES ($1, $2, $3, 'gym_owner', 'ASSIGN_TRAINER_BY_SHID', 'trainer', $4, $5, $6)`,
+          [
+            `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            userId,
+            input.actorEmail,
+            trainerRow.id,
+            gymId,
+            `Assigned existing user ${input.targetUserId} as trainer in gym ${gymId}`
+          ]
+        );
+
+        return trainerRow;
+      });
+    } catch (err) {
+      if (err instanceof RepositoryConflictError || err instanceof RepositoryNotFoundError) throw err;
+      throw mapPgError(err);
+    }
+  },
+
+  async removeTrainerFromGym(
+    ctx: VerifiedDbContext,
+    gymId: string,
+    trainerId: string,
+    actorEmail: string
+  ) {
+    const { userId } = assertGymContext(ctx, gymId);
+    try {
+      return await withDbContext({ userId, gymId }, async (db) => {
+        const res = await db.query(
+          `UPDATE public.gym_trainers
+           SET is_active = FALSE, updated_at = NOW()
+           WHERE id = $1 AND gym_id = $2
+           RETURNING *`,
+          [trainerId, gymId]
+        );
+        const trainer = res.rows[0];
+        if (!trainer) {
+          throw new RepositoryNotFoundError(`Trainer '${trainerId}' not found in gym '${gymId}'.`);
+        }
+
+        if (trainer.user_id) {
+          await db.query(
+            `UPDATE public.user_gym_access
+             SET status = 'revoked', updated_at = NOW()
+             WHERE user_id = $1 AND gym_id = $2 AND role = 'trainer'`,
+            [trainer.user_id, gymId]
+          );
+        }
+
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
+           VALUES ($1, $2, $3, 'gym_owner', 'REMOVE_TRAINER', 'trainer', $4, $5, $6)`,
+          [
+            `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            userId,
+            actorEmail,
+            trainerId,
+            gymId,
+            `Removed trainer assignment ${trainerId} from gym ${gymId}`
+          ]
+        );
+
+        return trainer;
+      });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) throw err;
       throw mapPgError(err);
     }
   }

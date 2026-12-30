@@ -148,8 +148,52 @@ gymsRouter.post('/invitations/:invitationId/respond', requireAuth, async (req: A
   return res.json({ success: true, invitationId, status: inv.status, gymId: inv.gymId });
 });
 
-// Lookup Registered User by 10-digit SH ID (Gym Owner / Authorized Staff)
-gymsRouter.get('/:id/users/lookup', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+// Lookup Registered User by 10-digit SH ID (Gym Owner / Authorized Member or Staff Manager)
+gymsRouter.get('/:id/users/lookup', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  const gymId = String(req.params.id || '');
+  const user = req.user;
+  if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+  // Authorize: super_admin OR gym owner OR active staff with manage_gym_members / manage_gym_staff
+  if (user.role !== 'super_admin') {
+    if (getActiveBackend() === 'postgres') {
+      try {
+        const authResult = await authorizationRepository.getGymAuthorization({ userId: user.id }, gymId, 'manage_gym_members');
+        if (authResult.status === 'suspended' || authResult.status === 'revoked') {
+          return res.status(403).json({ error: 'Access Denied: Your privileges for this gym are inactive.' });
+        }
+        const perms = authResult.permissions || [];
+        const isAllowed =
+          authResult.isSuperAdmin ||
+          (authResult.authorized &&
+            (authResult.gymRole === 'gym_owner' ||
+              perms.includes('manage_gym_members') ||
+              perms.includes('manage_gym_staff')));
+        if (!isAllowed) {
+          return res.status(403).json({ error: 'Permission Denied: Gym owner or authorized staff access required.' });
+        }
+      } catch (err) {
+        return next(err);
+      }
+    } else {
+      const gym = dbStore.getData().gyms.find(g => g.id === gymId);
+      const profile = dbStore.getUserProfile(user.id);
+      const access = profile?.gymAccess?.[gymId];
+      if (access && (access.status === 'suspended' || access.status === 'revoked')) {
+        return res.status(403).json({ error: 'Access Denied: Your privileges for this gym are inactive.' });
+      }
+      const isOwner = gym?.ownerId === user.id;
+      const hasPerm =
+        access?.status === 'active' &&
+        (access.role === 'gym_owner' ||
+          access.permissions?.includes('manage_gym_members') ||
+          access.permissions?.includes('manage_gym_staff'));
+      if (!isOwner && !hasPerm) {
+        return res.status(403).json({ error: 'Permission Denied: Gym owner or authorized staff access required.' });
+      }
+    }
+  }
+
   const shId = String(req.query.shId || '').trim();
   if (!/^\d{10}$/.test(shId)) {
     return res.status(400).json({ error: 'A valid 10-digit SH ID is required.' });
@@ -157,27 +201,44 @@ gymsRouter.get('/:id/users/lookup', requireAuth, requireGymPermission('manage_gy
 
   if (getActiveBackend() === 'postgres') {
     try {
-      const found = await authRepository.lookupByShId({ userId: req.user!.id }, shId);
-      if (!found) return res.status(404).json({ error: 'No registered user found with this SH ID.' });
-      return res.json({ user: found });
+      const found = await authRepository.lookupByShId({ userId: user.id }, shId);
+      if (!found || found.isActive === false) {
+        return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+      }
+      let avatarUrl: string | null = null;
+      try {
+        const avatarRes = await withDbContext({ userId: user.id, gymId }, async (db) =>
+          db.query(`SELECT custom_avatar_url FROM public.user_profiles WHERE user_id = $1 LIMIT 1`, [found.id])
+        );
+        avatarUrl = avatarRes.rows[0]?.custom_avatar_url || null;
+      } catch {
+        avatarUrl = null;
+      }
+      return res.json({
+        user: {
+          ...found,
+          avatarUrl
+        }
+      });
     } catch (err) {
       return next(err);
     }
   }
 
-  const user = dbStore.findUserByShId(shId);
-  const profile = user ? dbStore.getUserProfile(user.id) : undefined;
-  if (!user || !profile || profile.isSuspended) {
+  const targetUser = dbStore.findUserByShId(shId);
+  const profile = targetUser ? dbStore.getUserProfile(targetUser.id) : undefined;
+  if (!targetUser || !profile || profile.isSuspended) {
     return res.status(404).json({ error: 'No registered user found with this SH ID.' });
   }
   return res.json({
     user: {
-      id: user.id,
-      shId: profile.shId || user.shId,
+      id: targetUser.id,
+      shId: profile.shId || targetUser.shId,
       fullName: profile.fullName,
       email: profile.email,
       role: profile.role,
-      isVerified: Boolean(user.isVerified)
+      isVerified: Boolean(targetUser.isVerified),
+      avatarUrl: profile.avatarUrl || null
     }
   });
 });
@@ -1928,6 +1989,386 @@ gymsRouter.post('/:id/trainers', requireAuth, requireGymPermission('manage_gym_s
   dbStore.getData().gymTrainers.push(newTrainer);
   dbStore.save();
   res.status(201).json({ trainer: newTrainer });
+});
+
+// Assign Existing Registered User as Gym Trainer by Exact 10-digit SH ID
+// Does NOT overwrite the user's primary account role, email, password, SH ID, or Firebase UID.
+gymsRouter.post('/:id/trainers/assign-by-shid', requireAuth, requireGymPermission('manage_gym_staff'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const gymId = String(req.params.id);
+  const shId = String(req.body?.shId || '').trim();
+  const specialty = String(req.body?.specialty || 'General Fitness & Strength').trim();
+  const experienceYears = Number(req.body?.experienceYears) || 3;
+  const bio = String(req.body?.bio || 'Certified facility trainer.').trim();
+
+  if (!/^\d{10}$/.test(shId)) {
+    return res.status(400).json({ error: 'A valid 10-digit SH ID is required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const found = await authRepository.lookupByShId({ userId: req.user.id }, shId);
+      if (!found || found.isActive === false) {
+        return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+      }
+      const trainer = await trainerRepository.assignExistingUserAsTrainer({ userId: req.user.id }, gymId, {
+        targetUserId: found.id,
+        name: found.fullName || 'Trainer',
+        email: found.email || '',
+        specialty,
+        experienceYears,
+        bio,
+        actorEmail: req.user.email
+      });
+      return res.status(201).json({
+        trainer: {
+          ...trainer,
+          gymId: trainer.gym_id,
+          userId: trainer.user_id,
+          experienceYears: trainer.experience_years,
+          assignedClientsCount: trainer.assigned_clients_count ?? 0,
+          isActive: trainer.is_active !== false,
+          shId: found.shId
+        }
+      });
+    } catch (err) {
+      if (err instanceof RepositoryConflictError) return res.status(409).json({ error: err.message });
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const gym = data.gyms.find(g => g.id === gymId);
+  if (!gym) return res.status(404).json({ error: 'Gym not found.' });
+
+  const targetUser = dbStore.findUserByShId(shId);
+  const targetProfile = targetUser ? dbStore.getUserProfile(targetUser.id) : undefined;
+  if (!targetUser || !targetProfile || targetProfile.isSuspended) {
+    return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+  }
+
+  const existingActive = (data.gymTrainers || []).find(
+    t => t.gymId === gymId && t.userId === targetUser.id && t.isActive !== false
+  );
+  if (existingActive) {
+    return res.status(409).json({ error: 'This user is already assigned as a trainer at this gym.' });
+  }
+
+  const existingInactive = (data.gymTrainers || []).find(
+    t => t.gymId === gymId && t.userId === targetUser.id && t.isActive === false
+  );
+
+  let trainer: GymTrainer;
+  if (existingInactive) {
+    existingInactive.isActive = true;
+    existingInactive.name = targetProfile.fullName;
+    existingInactive.email = targetProfile.email;
+    existingInactive.specialty = specialty;
+    existingInactive.experienceYears = experienceYears;
+    existingInactive.bio = bio;
+    trainer = existingInactive;
+  } else {
+    trainer = {
+      id: `trainer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      gymId,
+      userId: targetUser.id,
+      name: targetProfile.fullName,
+      email: targetProfile.email,
+      specialty,
+      experienceYears,
+      bio,
+      assignedClientsCount: 0,
+      isActive: true
+    };
+    if (!data.gymTrainers) data.gymTrainers = [];
+    data.gymTrainers.push(trainer);
+  }
+
+  // Assign gym-scoped trainer access without overwriting primary role or downgrading gym_owner/staff
+  if (!targetProfile.gymAccess) targetProfile.gymAccess = {};
+  const existingAccess = targetProfile.gymAccess[gymId];
+  if (!existingAccess || existingAccess.status !== 'active' || existingAccess.role !== 'gym_owner') {
+    targetProfile.gymAccess[gymId] = {
+      gymId,
+      gymName: gym.name,
+      role: 'gym_trainer',
+      status: 'active',
+      permissions: ['view_member_profiles', 'manage_personal_training'],
+      assignedAt: new Date().toISOString(),
+      assignedBy: req.user.id
+    };
+  }
+  dbStore.setUserProfile(targetUser.id, targetProfile);
+
+  dbStore.addAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'ASSIGN_TRAINER_BY_SHID',
+    targetType: 'trainer',
+    targetId: trainer.id,
+    details: `Assigned SH ID ${shId} (${targetUser.id}) as trainer in gym ${gymId}`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+
+  return res.status(201).json({ trainer: { ...trainer, shId: targetProfile.shId || targetUser.shId || shId } });
+});
+
+// Remove Trainer Assignment from Gym (soft-deactivate; preserves user account & other gyms)
+gymsRouter.delete('/:id/trainers/:trainerId', requireAuth, requireGymPermission('manage_gym_staff'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const gymId = String(req.params.id);
+  const trainerId = String(req.params.trainerId);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const removed = await trainerRepository.removeTrainerFromGym({ userId: req.user.id }, gymId, trainerId, req.user.email);
+      return res.json({ success: true, trainer: removed });
+    } catch (err) {
+      if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const trainer = (data.gymTrainers || []).find(t => t.id === trainerId && t.gymId === gymId);
+  if (!trainer) {
+    return res.status(404).json({ error: 'Trainer not found in this gym.' });
+  }
+
+  trainer.isActive = false;
+  if (trainer.userId) {
+    const profile = dbStore.getUserProfile(trainer.userId);
+    if (profile?.gymAccess?.[gymId]?.role === 'gym_trainer') {
+      profile.gymAccess[gymId].status = 'revoked';
+      dbStore.setUserProfile(trainer.userId, profile);
+    }
+  }
+
+  dbStore.addAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'REMOVE_TRAINER',
+    targetType: 'trainer',
+    targetId: trainerId,
+    details: `Removed trainer ${trainerId} from gym ${gymId}`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+
+  return res.json({ success: true, trainer });
+});
+
+// Assign Existing Registered User as Gym Member by Exact 10-digit SH ID
+// Allows a user to be a Trainer in Gym A and a Member in Gym B without overwriting primary account role.
+gymsRouter.post('/:id/members/assign-by-shid', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const gymId = String(req.params.id);
+  const shId = String(req.body?.shId || '').trim();
+  const { planId, planName, monthlyFee, assignedTrainerId, assignedTrainerName, fitnessGoal } = req.body || {};
+
+  if (!/^\d{10}$/.test(shId)) {
+    return res.status(400).json({ error: 'A valid 10-digit SH ID is required.' });
+  }
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const found = await authRepository.lookupByShId({ userId: req.user.id }, shId);
+      if (!found || found.isActive === false) {
+        return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+      }
+
+      const result = await withDbContext({ userId: req.user.id, gymId }, async (db) => {
+        const dupRes = await db.query(
+          `SELECT id FROM public.gym_members
+           WHERE gym_id = $1 AND user_id = $2 AND status = 'active'
+           LIMIT 1`,
+          [gymId, found.id]
+        );
+        if (dupRes.rows[0]) {
+          return { conflict: true as const };
+        }
+
+        const newId = `mem-${gymId}-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`;
+        const insRes = await db.query(
+          `INSERT INTO public.gym_members (
+             id, gym_id, user_id, user_name, user_email, status, plan_id, plan_name, monthly_fee,
+             assigned_trainer_id, assigned_trainer_name, fitness_goal, approved_at, updated_at
+           ) VALUES ($1, $2, $3, $4, $5, 'active', $6, $7, $8, $9, $10, $11, NOW(), NOW())
+           RETURNING *`,
+          [
+            newId,
+            gymId,
+            found.id,
+            found.fullName || 'Fitness Member',
+            found.email || '',
+            planId || null,
+            planName || null,
+            monthlyFee !== undefined ? Number(monthlyFee) : null,
+            assignedTrainerId || null,
+            assignedTrainerName || null,
+            fitnessGoal || null
+          ]
+        );
+
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
+           VALUES ($1, $2, $3, 'gym_owner', 'ASSIGN_MEMBER_BY_SHID', 'member', $4, $5, $6)`,
+          [
+            `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            req.user!.id,
+            req.user!.email,
+            newId,
+            gymId,
+            `Assigned existing user ${found.id} as member in gym ${gymId}`
+          ]
+        );
+
+        return { conflict: false as const, row: insRes.rows[0] };
+      });
+
+      if (result.conflict) {
+        return res.status(409).json({ error: 'This user is already an active member of this gym.' });
+      }
+      return res.status(201).json({
+        member: {
+          ...result.row,
+          gymId: result.row.gym_id,
+          userId: result.row.user_id,
+          userName: result.row.user_name,
+          userEmail: result.row.user_email,
+          shId: found.shId
+        }
+      });
+    } catch (err: any) {
+      if (err?.code === '23505') {
+        return res.status(409).json({ error: 'This user is already an active member of this gym.' });
+      }
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const gym = data.gyms.find(g => g.id === gymId);
+  if (!gym) return res.status(404).json({ error: 'Gym not found.' });
+
+  const targetUser = dbStore.findUserByShId(shId);
+  const targetProfile = targetUser ? dbStore.getUserProfile(targetUser.id) : undefined;
+  if (!targetUser || !targetProfile || targetProfile.isSuspended) {
+    return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+  }
+
+  const existingActive = (data.gymMembers || []).find(
+    m => m.gymId === gymId && m.userId === targetUser.id && m.status === 'active'
+  );
+  if (existingActive) {
+    return res.status(409).json({ error: 'This user is already an active member of this gym.' });
+  }
+
+  const newMember: GymMemberRecord = {
+    id: `mem-${gymId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    gymId,
+    userId: targetUser.id,
+    userName: targetProfile.fullName,
+    userEmail: targetProfile.email,
+    status: 'active',
+    planId: planId || undefined,
+    planName: planName || 'Standard Membership',
+    monthlyFee: monthlyFee !== undefined ? Number(monthlyFee) : undefined,
+    assignedTrainerId: assignedTrainerId || undefined,
+    assignedTrainerName: assignedTrainerName || undefined,
+    fitnessGoal: fitnessGoal || undefined,
+    appliedAt: new Date().toISOString(),
+    approvedAt: new Date().toISOString(),
+    paymentStatus: 'unpaid'
+  };
+  if (!data.gymMembers) data.gymMembers = [];
+  data.gymMembers.push(newMember);
+
+  // Preserve primary account role and existing gym relationships; only fill gymId if empty
+  if (!targetProfile.gymId) {
+    targetProfile.gymId = gymId;
+    targetProfile.gymName = gym.name;
+    targetProfile.gymStatus = 'approved';
+    dbStore.setUserProfile(targetUser.id, targetProfile);
+  }
+
+  dbStore.addAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'ASSIGN_MEMBER_BY_SHID',
+    targetType: 'user',
+    targetId: newMember.id,
+    details: `Assigned SH ID ${shId} (${targetUser.id}) as member in gym ${gymId}`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+
+  return res.status(201).json({ member: { ...newMember, shId: targetProfile.shId || targetUser.shId || shId } });
+});
+
+// Remove Member Assignment from Gym (soft-deactivate; preserves user account & other gyms)
+gymsRouter.delete('/:id/members/:memberId', requireAuth, requireGymPermission('manage_gym_members'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  const gymId = String(req.params.id);
+  const memberId = String(req.params.memberId);
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const removed = await withDbContext({ userId: req.user.id, gymId }, async (db) => {
+        const upd = await db.query(
+          `UPDATE public.gym_members
+           SET status = 'inactive', updated_at = NOW()
+           WHERE id = $1 AND gym_id = $2
+           RETURNING *`,
+          [memberId, gymId]
+        );
+        if (!upd.rows[0]) return null;
+        await db.query(
+          `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, gym_id, details)
+           VALUES ($1, $2, $3, 'gym_owner', 'REMOVE_MEMBER', 'member', $4, $5, $6)`,
+          [
+            `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            req.user!.id,
+            req.user!.email,
+            memberId,
+            gymId,
+            `Removed member assignment ${memberId} from gym ${gymId}`
+          ]
+        );
+        return upd.rows[0];
+      });
+      if (!removed) return res.status(404).json({ error: 'Member not found in this gym.' });
+      return res.json({ success: true, member: removed });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const member = (data.gymMembers || []).find(m => m.id === memberId && m.gymId === gymId);
+  if (!member) {
+    return res.status(404).json({ error: 'Member not found in this gym.' });
+  }
+  member.status = 'inactive';
+
+  dbStore.addAuditLog({
+    actorId: req.user.id,
+    actorEmail: req.user.email,
+    actorRole: req.user.role,
+    action: 'REMOVE_MEMBER',
+    targetType: 'user',
+    targetId: memberId,
+    details: `Removed member ${memberId} from gym ${gymId}`,
+    ipAddress: req.ip || '127.0.0.1'
+  });
+  dbStore.save();
+
+  return res.json({ success: true, member });
 });
 
 // Post Announcement

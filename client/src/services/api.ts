@@ -454,6 +454,46 @@ class ApiService {
     });
   }
 
+  public assignGymTrainerByShId(
+    gymId: string,
+    payload: { shId: string; specialty?: string; experienceYears?: number; bio?: string }
+  ) {
+    return this.request(`/gyms/${gymId}/trainers/assign-by-shid`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public removeGymTrainer(gymId: string, trainerId: string) {
+    return this.request(`/gyms/${gymId}/trainers/${trainerId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  public assignGymMemberByShId(
+    gymId: string,
+    payload: {
+      shId: string;
+      planId?: string;
+      planName?: string;
+      monthlyFee?: number;
+      assignedTrainerId?: string;
+      assignedTrainerName?: string;
+      fitnessGoal?: string;
+    }
+  ) {
+    return this.request(`/gyms/${gymId}/members/assign-by-shid`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  public removeGymMember(gymId: string, memberId: string) {
+    return this.request(`/gyms/${gymId}/members/${memberId}`, {
+      method: 'DELETE'
+    });
+  }
+
   public addGymAnnouncement(gymId: string, payload: any) {
     return this.request(`/gyms/${gymId}/announcements`, {
       method: 'POST',

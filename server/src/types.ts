@@ -503,6 +503,8 @@ export interface GymCustomPlan {
 export interface GymTrainer {
   id: string;
   gymId: string;
+  userId?: string;
+  isActive?: boolean;
   name: string;
   email: string;
   specialty: string;

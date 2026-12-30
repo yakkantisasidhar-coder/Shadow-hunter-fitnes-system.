@@ -71,9 +71,17 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
   const [inviteStatusMsg, setInviteStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [inviteLoading, setInviteLoading] = useState(false);
 
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || '';
 
   const fetchData = async () => {
+    if (!gymId) {
+      setMembers([]);
+      setTrainers([]);
+      setPlans([]);
+      setInvitations([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const [memRes, gymRes, plansRes, invRes] = await Promise.all([
@@ -102,7 +110,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
   useEffect(() => {
     fetchData();
-  }, [user]);
+  }, [gymId]);
 
   const handleAction = async (memberId: string, action: 'approve' | 'reject', trainerId?: string) => {
     try {
@@ -230,6 +238,46 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
     }
   };
 
+  const handleAssignMemberByShId = async () => {
+    if (!gymId || !lookupResult?.shId) return;
+    setInviteLoading(true);
+    setInviteStatusMsg(null);
+    try {
+      await api.assignGymMemberByShId(gymId, {
+        shId: lookupResult.shId,
+        planId: addForm.planId || undefined,
+        planName: plans.find(p => p.id === addForm.planId)?.name || 'Standard Membership',
+        monthlyFee: addForm.monthlyFee || undefined,
+        assignedTrainerId: addForm.assignedTrainerId || undefined,
+        assignedTrainerName: trainers.find(t => t.id === addForm.assignedTrainerId)?.name || undefined
+      });
+      setInviteStatusMsg({
+        type: 'success',
+        text: `Assigned ${lookupResult.fullName} (SH ID: ${lookupResult.shId}) as a member of this gym.`
+      });
+      setLookupResult(null);
+      setInviteShId('');
+      fetchData();
+    } catch (err: any) {
+      setInviteStatusMsg({ type: 'error', text: err?.message || 'Failed to assign member.' });
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
+  const handleRemoveMember = async (member: GymMemberRecord) => {
+    if (!gymId) return;
+    const confirmed = window.confirm(`Remove ${member.userName} from this gym's active member list? Their user account will not be deleted.`);
+    if (!confirmed) return;
+    try {
+      await api.removeGymMember(gymId, member.id);
+      setInviteStatusMsg({ type: 'success', text: `Removed ${member.userName} from this gym.` });
+      fetchData();
+    } catch (err: any) {
+      setInviteStatusMsg({ type: 'error', text: err?.message || 'Failed to remove member.' });
+    }
+  };
+
   const filteredMembers = members.filter(m => {
     const matchesSearch = 
       m.userName.toLowerCase().includes(search.toLowerCase()) ||
@@ -307,22 +355,45 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
 
         {lookupResult && (
           <div className="p-4 rounded-2xl bg-primary-hover/5 border border-primary-hover/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">
-                {lookupResult.fullName} <span className="font-mono text-primary">({lookupResult.shId})</span>
-              </p>
-              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
-                {lookupResult.email} &bull; Verified: {lookupResult.isVerified ? 'Yes' : 'Pending'}
-              </p>
+            <div className="flex items-center gap-3 min-w-0">
+              {lookupResult.avatarUrl ? (
+                <img
+                  src={lookupResult.avatarUrl}
+                  alt={lookupResult.fullName}
+                  className="w-10 h-10 rounded-full object-cover border border-primary/30 shrink-0"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center font-black text-sm shrink-0">
+                  {(lookupResult.fullName || 'U').charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark truncate">
+                  {lookupResult.fullName} <span className="font-mono text-primary">({lookupResult.shId})</span>
+                </p>
+                <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] truncate">
+                  {lookupResult.email} &bull; Verified: {lookupResult.isVerified ? 'Yes' : 'Pending'}
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              disabled={inviteLoading}
-              onClick={handleSendShInvitation}
-              className="px-4 py-2 rounded-xl bg-primary-hover hover:bg-primary-hover text-white text-xs font-bold disabled:opacity-50"
-            >
-              Send Gym Invitation
-            </button>
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <button
+                type="button"
+                disabled={inviteLoading}
+                onClick={handleAssignMemberByShId}
+                className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold disabled:opacity-50"
+              >
+                Assign as Member
+              </button>
+              <button
+                type="button"
+                disabled={inviteLoading}
+                onClick={handleSendShInvitation}
+                className="px-3.5 py-2 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 text-xs font-bold disabled:opacity-50"
+              >
+                Send Invitation
+              </button>
+            </div>
           </div>
         )}
 
@@ -569,6 +640,15 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
                           >
                             <UserX size={14} />
                           </button>
+                          {m.status !== 'inactive' && (
+                            <button
+                              onClick={() => handleRemoveMember(m)}
+                              title="Remove Member Assignment from Gym"
+                              className="p-1.5 rounded-lg bg-surface-light dark:bg-[#10294D] hover:bg-rose-500 hover:text-white text-rose-500 transition-colors cursor-pointer"
+                            >
+                              <XCircle size={14} />
+                            </button>
+                          )}
                         </div>
                       )}
                     </td>
