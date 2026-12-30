@@ -429,7 +429,7 @@ export const BodyVisualizerScreen: React.FC<BodyVisualizerScreenProps> = ({ onNa
             {/* Quick Action Navigation */}
             <div className="flex space-x-2 pt-2">
               <button
-                onClick={() => onNavigate('body-measurements')}
+                onClick={() => onNavigate('measurements')}
                 className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center space-x-1.5"
               >
                 <Ruler size={14} className="text-primary" />

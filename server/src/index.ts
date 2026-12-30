@@ -64,20 +64,33 @@ app.use((req, res, next) => {
   next();
 });
 
-// CORS configuration – restrict origins via CORS_ORIGIN env (comma‑separated).
-const allowedOrigins = process.env.CORS_ORIGIN?.split(',').map(o => o.trim()).filter(Boolean) ?? [];
+// CORS configuration – restrict origins via CORS_ORIGIN (comma-separated) and FRONTEND_URL.
+// Normalize origins by trimming whitespace and stripping trailing slashes.
+const normalizeOrigin = (value: string) => value.trim().replace(/\/+$/, '');
+const envOrigins = [
+  ...(process.env.CORS_ORIGIN?.split(',') ?? []),
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : [])
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
+const allowedOrigins = Array.from(new Set(envOrigins));
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow non‑browser requests (no origin) like curl, mobile apps, health checks.
+      // Allow non-browser requests (no origin) like curl, mobile apps, health checks.
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      const cleanOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.includes(cleanOrigin) || allowedOrigins.includes('*')) {
         return callback(null, true);
       }
       if (allowedOrigins.length === 0 && process.env.NODE_ENV !== 'production') {
         return callback(null, true);
       }
-      return callback(new Error('Not allowed by CORS'), false);
+      // Return clean 403 CORS rejection instead of an unhandled 500 error.
+      const err: any = new Error('Not allowed by CORS');
+      err.status = 403;
+      return callback(err, false);
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']

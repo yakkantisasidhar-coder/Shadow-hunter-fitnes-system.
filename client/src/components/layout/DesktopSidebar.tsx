@@ -133,6 +133,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               { id: 'gym-manage', label: 'Gym Portal Hub', icon: Building2 },
               { id: 'gym-members', label: 'Member Roster', icon: Users },
               { id: 'gym-billing', label: 'Monthly Billing & Dues', icon: DollarSign },
+              { id: 'gym-payment-management', label: 'Payment Management', icon: CreditCard },
               { id: 'gym-financials', label: 'Financial Analytics', icon: TrendingUp },
               { id: 'gym-operations', label: 'Facility Operations', icon: Clock },
               { id: 'gym-trainers', label: 'Trainer Staff', icon: UserCheck },
@@ -179,6 +180,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               { id: 'admin-analytics', label: 'Platform Analytics', icon: TrendingUp },
               { id: 'admin-audit-logs', label: 'Audit Security Logs', icon: FileText },
               { id: 'admin-gym-network', label: 'Gym Network & Claims', icon: Globe },
+              { id: 'admin-subscription-centre', label: 'Subscription Centre', icon: CreditCard },
               { id: 'admin-team', label: 'My Team', icon: UserPlus }
             ]
           }

@@ -131,6 +131,12 @@ export async function firebaseSignInWithGoogle(): Promise<{ user: FirebaseUser; 
     if (err?.code === 'auth/popup-blocked') {
       throw new Error('Sign-in popup was blocked by your browser. Please allow popups and try again.');
     }
+    if (err?.code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      throw new Error(
+        `Domain '${host}' is not authorized in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains.`
+      );
+    }
     throw new Error(err?.message || 'Google authentication failed.');
   }
 }

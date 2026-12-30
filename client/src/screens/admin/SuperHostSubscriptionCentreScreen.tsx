@@ -104,7 +104,7 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
           <button
-            onClick={() => onNavigate('admin-dashboard')}
+            onClick={() => onNavigate('admin')}
             className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
