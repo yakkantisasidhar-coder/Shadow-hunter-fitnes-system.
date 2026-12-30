@@ -131,6 +131,29 @@ export const userProfileRepository = {
         // Leave profile usable if a minimal mock/environment omits user_gym_access
       }
 
+      // Fallback to authoritative ownership in public.gyms if no active user_gym_access row set gymId.
+      // Never fabricates a gym ID or overwrites role/SH ID/email/Firebase UID.
+      if (!profile.gymId) {
+        try {
+          const ownedRes = await db.query(
+            `SELECT id, name, status
+             FROM public.gyms
+             WHERE owner_id = $1
+             ORDER BY created_at ASC
+             LIMIT 1`,
+            [ctx.userId]
+          );
+          const owned = ownedRes.rows[0];
+          if (owned) {
+            profile.gymId = owned.id;
+            profile.gymName = owned.name || owned.id;
+            profile.gymStatus = owned.status || 'approved';
+          }
+        } catch (_ownedErr) {
+          // Minimal mocks may omit public.gyms
+        }
+      }
+
       return profile;
     });
   },

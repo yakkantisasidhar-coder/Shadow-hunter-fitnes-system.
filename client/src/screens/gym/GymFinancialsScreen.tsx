@@ -41,7 +41,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
   });
   const [savingExpense, setSavingExpense] = useState(false);
 
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const fetchData = async () => {
     try {

@@ -18,7 +18,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
 
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const loadData = async () => {
     try {

@@ -22,7 +22,7 @@ export const GymManagementScreen: React.FC<GymManagementScreenProps> = ({ onNavi
 
   const fetchGymData = async () => {
     try {
-      const gymId = user?.gymId || 'gym-apex-1';
+      const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
       const res = await api.getGymDetails(gymId);
       setGym(res.gym);
       setAnnouncements(res.announcements || []);

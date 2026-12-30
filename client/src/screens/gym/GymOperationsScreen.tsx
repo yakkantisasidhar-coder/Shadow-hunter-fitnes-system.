@@ -61,7 +61,7 @@ export const GymOperationsScreen: React.FC<GymOperationsScreenProps> = ({ onNavi
   const [showCheckInModal, setShowCheckInModal] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState('');
 
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const fetchData = async () => {
     try {

@@ -2011,6 +2011,9 @@ gymsRouter.post('/:id/trainers/assign-by-shid', requireAuth, requireGymPermissio
       if (!found || found.isActive === false) {
         return res.status(404).json({ error: 'No registered user found with this SH ID.' });
       }
+      if (found.role === 'super_admin') {
+        return res.status(403).json({ error: 'Super Admin accounts cannot be assigned as gym trainers.' });
+      }
       const trainer = await trainerRepository.assignExistingUserAsTrainer({ userId: req.user.id }, gymId, {
         targetUserId: found.id,
         name: found.fullName || 'Trainer',
@@ -2031,9 +2034,12 @@ gymsRouter.post('/:id/trainers/assign-by-shid', requireAuth, requireGymPermissio
           shId: found.shId
         }
       });
-    } catch (err) {
+    } catch (err: any) {
       if (err instanceof RepositoryConflictError) return res.status(409).json({ error: err.message });
       if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err?.code === '23503') {
+        return res.status(404).json({ error: 'Gym facility not found. Please verify your gym association.' });
+      }
       return next(err);
     }
   }
@@ -2046,6 +2052,9 @@ gymsRouter.post('/:id/trainers/assign-by-shid', requireAuth, requireGymPermissio
   const targetProfile = targetUser ? dbStore.getUserProfile(targetUser.id) : undefined;
   if (!targetUser || !targetProfile || targetProfile.isSuspended) {
     return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+  }
+  if (targetProfile.role === 'super_admin') {
+    return res.status(403).json({ error: 'Super Admin accounts cannot be assigned as gym trainers.' });
   }
 
   const existingActive = (data.gymTrainers || []).find(
@@ -2180,8 +2189,19 @@ gymsRouter.post('/:id/members/assign-by-shid', requireAuth, requireGymPermission
       if (!found || found.isActive === false) {
         return res.status(404).json({ error: 'No registered user found with this SH ID.' });
       }
+      if (found.role === 'super_admin') {
+        return res.status(403).json({ error: 'Super Admin accounts cannot be assigned as gym members.' });
+      }
 
       const result = await withDbContext({ userId: req.user.id, gymId }, async (db) => {
+        const gymCheck = await db.query(
+          `SELECT id FROM public.gyms WHERE id = $1 LIMIT 1`,
+          [gymId]
+        );
+        if (!gymCheck.rows[0]) {
+          return { missingGym: true as const };
+        }
+
         const dupRes = await db.query(
           `SELECT id FROM public.gym_members
            WHERE gym_id = $1 AND user_id = $2 AND status = 'active'
@@ -2227,9 +2247,12 @@ gymsRouter.post('/:id/members/assign-by-shid', requireAuth, requireGymPermission
           ]
         );
 
-        return { conflict: false as const, row: insRes.rows[0] };
+        return { missingGym: false as const, conflict: false as const, row: insRes.rows[0] };
       });
 
+      if (result.missingGym) {
+        return res.status(404).json({ error: 'Gym facility not found. Please verify your gym association.' });
+      }
       if (result.conflict) {
         return res.status(409).json({ error: 'This user is already an active member of this gym.' });
       }
@@ -2247,6 +2270,9 @@ gymsRouter.post('/:id/members/assign-by-shid', requireAuth, requireGymPermission
       if (err?.code === '23505') {
         return res.status(409).json({ error: 'This user is already an active member of this gym.' });
       }
+      if (err?.code === '23503') {
+        return res.status(404).json({ error: 'Gym facility not found. Please verify your gym association.' });
+      }
       return next(err);
     }
   }
@@ -2259,6 +2285,9 @@ gymsRouter.post('/:id/members/assign-by-shid', requireAuth, requireGymPermission
   const targetProfile = targetUser ? dbStore.getUserProfile(targetUser.id) : undefined;
   if (!targetUser || !targetProfile || targetProfile.isSuspended) {
     return res.status(404).json({ error: 'No registered user found with this SH ID.' });
+  }
+  if (targetProfile.role === 'super_admin') {
+    return res.status(403).json({ error: 'Super Admin accounts cannot be assigned as gym members.' });
   }
 
   const existingActive = (data.gymMembers || []).find(

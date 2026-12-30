@@ -71,7 +71,7 @@ export const GymMemberManagementScreen: React.FC<GymMemberManagementScreenProps>
   const [inviteStatusMsg, setInviteStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [inviteLoading, setInviteLoading] = useState(false);
 
-  const gymId = user?.gymId || '';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const fetchData = async () => {
     if (!gymId) {

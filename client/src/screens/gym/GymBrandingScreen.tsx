@@ -27,7 +27,7 @@ interface GymBrandingScreenProps {
 
 export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate }) => {
   const { user } = useAuth();
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   // Branding state
   const [branding, setBranding] = useState<GymBranding | null>(null);

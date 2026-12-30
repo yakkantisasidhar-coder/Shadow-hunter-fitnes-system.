@@ -70,7 +70,8 @@ test('SH ID lookup, trainer assignment, multi-gym member assignment, removal, an
       const users = new Map([
         ['owner-a', { id: 'owner-a', sh_id: '1111111111', email: 'ownera@test.local', full_name: 'Owner A', role: 'gym_owner', is_active: true, is_verified: true, avatar: null }],
         ['owner-b', { id: 'owner-b', sh_id: '2222222222', email: 'ownerb@test.local', full_name: 'Owner B', role: 'gym_owner', is_active: true, is_verified: true, avatar: null }],
-        ['athlete-1', { id: 'athlete-1', sh_id: '5555555555', email: 'athlete1@test.local', full_name: 'Alex Athlete', role: 'individual', is_active: true, is_verified: true, avatar: 'https://example.com/alex.png' }]
+        ['athlete-1', { id: 'athlete-1', sh_id: '5555555555', email: 'athlete1@test.local', full_name: 'Alex Athlete', role: 'individual', is_active: true, is_verified: true, avatar: 'https://example.com/alex.png' }],
+        ['super-1', { id: 'super-1', sh_id: '6408808486', email: 'admin@test.local', full_name: 'Super Admin', role: 'super_admin', is_active: true, is_verified: true, avatar: null }]
       ]);
       const gyms = new Map([
         ['gym-a', { id: 'gym-a', owner_id: 'owner-a', name: 'Gym A' }],
@@ -106,7 +107,7 @@ test('SH ID lookup, trainer assignment, multi-gym member assignment, removal, an
           const rec = gymAccess.get(`${params[0]}:${params[1]}`);
           return { rows: rec ? [{ ...rec }] : [], rowCount: rec ? 1 : 0 };
         }
-        if (sql.includes('FROM public.gyms') && sql.includes('owner_id')) {
+        if (sql.includes('FROM public.gyms')) {
           const g = gyms.get(params[0]);
           return { rows: g ? [{ ...g }] : [], rowCount: g ? 1 : 0 };
         }
@@ -275,6 +276,37 @@ test('SH ID lookup, trainer assignment, multi-gym member assignment, removal, an
         assert.equal(delMem.status, 200);
         assert.equal(members[0].status, 'inactive');
         assert.ok(users.has('athlete-1'));
+
+        // 12. Invalid/missing gym ID (gym-apex-1) even for Super Admin returns clean 404 (not raw FK error)
+        const superToken = signUserToken({ id: 'super-1', email: 'admin@test.local', role: 'super_admin' });
+        const missingGymTr = await fetch(`${srv.baseUrl}/api/gyms/gym-apex-1/trainers/assign-by-shid`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${superToken}` },
+          body: JSON.stringify({ shId: '5555555555', specialty: 'Strength' })
+        });
+        assert.equal(missingGymTr.status, 404);
+
+        const missingGymMem = await fetch(`${srv.baseUrl}/api/gyms/gym-apex-1/members/assign-by-shid`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${superToken}` },
+          body: JSON.stringify({ shId: '5555555555' })
+        });
+        assert.equal(missingGymMem.status, 404);
+
+        // 13. Super Admin account cannot be assigned as ordinary trainer or member -> 403
+        const assignSuperTr = await fetch(`${srv.baseUrl}/api/gyms/gym-a/trainers/assign-by-shid`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ownerAToken}` },
+          body: JSON.stringify({ shId: '6408808486', specialty: 'Strength' })
+        });
+        assert.equal(assignSuperTr.status, 403);
+
+        const assignSuperMem = await fetch(`${srv.baseUrl}/api/gyms/gym-a/members/assign-by-shid`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ownerAToken}` },
+          body: JSON.stringify({ shId: '6408808486' })
+        });
+        assert.equal(assignSuperMem.status, 403);
       } finally {
         await srv.close();
       }

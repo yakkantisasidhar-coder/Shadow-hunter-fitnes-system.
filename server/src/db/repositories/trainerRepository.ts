@@ -395,6 +395,14 @@ export const trainerRepository = {
     const { userId } = assertGymContext(ctx, gymId);
     try {
       return await withDbContext({ userId, gymId }, async (db) => {
+        const gymCheck = await db.query(
+          `SELECT id FROM public.gyms WHERE id = $1 LIMIT 1`,
+          [gymId]
+        );
+        if (!gymCheck.rows[0]) {
+          throw new RepositoryNotFoundError(`Gym facility '${gymId}' does not exist.`);
+        }
+
         const existingRes = await db.query(
           `SELECT id, is_active FROM public.gym_trainers
            WHERE gym_id = $1 AND user_id = $2

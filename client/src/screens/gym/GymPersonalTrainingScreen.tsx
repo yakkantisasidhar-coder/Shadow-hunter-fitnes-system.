@@ -32,7 +32,7 @@ interface GymPersonalTrainingScreenProps {
 
 export const GymPersonalTrainingScreen: React.FC<GymPersonalTrainingScreenProps> = ({ onNavigate }) => {
   const { user } = useAuth();
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const [activeTab, setActiveTab] = useState<'packages' | 'sessions' | 'trainers' | 'reports'>('packages');
   const [packages, setPackages] = useState<PersonalTrainingPackage[]>([]);

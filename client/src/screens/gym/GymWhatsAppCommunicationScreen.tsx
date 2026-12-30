@@ -47,7 +47,7 @@ interface GymWhatsAppCommunicationScreenProps {
 
 export const GymWhatsAppCommunicationScreen: React.FC<GymWhatsAppCommunicationScreenProps> = ({ onNavigate }) => {
   const { user } = useAuth();
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   // Navigation Sub-tabs
   type TabType = 

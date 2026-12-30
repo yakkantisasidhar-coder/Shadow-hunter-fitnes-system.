@@ -41,7 +41,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
   const [experienceYears, setExperienceYears] = useState<number>(3);
   const [bio, setBio] = useState('');
 
-  const gymId = user?.gymId || '';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const fetchTrainers = async () => {
     if (!gymId) {

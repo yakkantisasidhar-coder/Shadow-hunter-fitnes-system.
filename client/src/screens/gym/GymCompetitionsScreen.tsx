@@ -13,7 +13,7 @@ export const GymCompetitionsScreen: React.FC<GymCompetitionsScreenProps> = ({ on
   const [competitions, setCompetitions] = useState<GymCompetition[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   useEffect(() => {
     const fetchCompetitions = async () => {

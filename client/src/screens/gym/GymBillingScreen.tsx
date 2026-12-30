@@ -56,7 +56,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
   // Active Receipt View Modal
   const [activeReceipt, setActiveReceipt] = useState<any>(null);
 
-  const gymId = user?.gymId || 'gym-apex-1';
+  const gymId = user?.gymId || Object.values(user?.gymAccess || {}).find(g => g.status === 'active')?.gymId || '';
 
   const fetchData = async () => {
     try {
