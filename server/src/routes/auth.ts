@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import { dbStore } from '../db/store.js';
 import { signUserToken, requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { UserProfile } from '../types.js';
-import { sendMail, buildOtpEmailTemplate } from '../utils/email.js';
+import { sendMail, buildOtpEmailTemplate, isEmailProviderConfigured } from '../utils/email.js';
 import { verifyFirebaseIdToken, isFirebaseConfigured, initializeFirebaseAdmin } from '../config/firebase.js';
 import { getActiveBackend } from '../db/pg.js';
 import {
@@ -447,11 +447,24 @@ authRouter.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'Full name, email, and password are required' });
   }
 
+  const normalizedEmail = String(email).trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
   // P6-01: Prevent self-assigned privileged roles on public registration
   if (role !== undefined && role !== 'individual') {
     return res.status(403).json({ error: 'Forbidden: Public registration is restricted to individual accounts.' });
   }
   const assignedRole: UserProfile['role'] = 'individual';
+
+  // Fail fast before creating orphaned unverified accounts if production has no email provider configured
+  if (process.env.NODE_ENV === 'production' && !isEmailProviderConfigured()) {
+    return res.status(503).json({
+      error: 'Email verification service is not configured on this server. Please contact support.',
+      emailProviderUnavailable: true
+    });
+  }
 
   if (getActiveBackend() === 'postgres') {
     try {
@@ -462,9 +475,9 @@ authRouter.post('/register', async (req, res) => {
 
       const created = await authRepository.registerIndividual({
         id: newUserId,
-        email: String(email),
+        email: normalizedEmail,
         passwordHash,
-        fullName: String(fullName),
+        fullName: String(fullName).trim(),
         verificationToken: otpHash,
         isVerified: false,
         ipAddress: req.ip || '127.0.0.1',
@@ -492,7 +505,8 @@ authRouter.post('/register', async (req, res) => {
         return res.status(503).json({
           error: 'Account created, but we could not deliver the verification email right now. Please try resending the code shortly.',
           emailDeliveryFailed: true,
-          requiresOtpVerification: true
+          requiresOtpVerification: true,
+          email: created.email
         });
       }
 
@@ -505,23 +519,32 @@ authRouter.post('/register', async (req, res) => {
     } catch (err: any) {
       console.error('[AUTH REGISTER ERROR]', err);
       if (err instanceof RepositoryConflictError) {
+        const msg = String(err.message || '').toLowerCase();
+        const isEmailConflict = msg.includes('email') || msg.includes('uq_users_email_lower');
+        if (isEmailConflict) {
+          return res.status(409).json({
+            error: 'An account with this email address already exists. Please sign in or resend your verification code.',
+            code: 'EMAIL_EXISTS'
+          });
+        }
         return res.status(409).json({
-          error: 'An account with this email address already exists.'
-       });
+          error: 'A temporary registration conflict occurred. Please try again.',
+          code: 'REGISTRATION_CONFLICT'
+        });
       }
 
       return res.status(500).json({
-       error: 'Registration failed. Please try again.'
-     });
+        error: 'Registration failed. Please try again.'
+      });
     }
-
-
-     
   }
 
-  const existing = dbStore.findUserByEmail(email);
+  const existing = dbStore.findUserByEmail(normalizedEmail);
   if (existing) {
-    return res.status(409).json({ error: 'An account with this email address already exists.' });
+    return res.status(409).json({
+      error: 'An account with this email address already exists. Please sign in or resend your verification code.',
+      code: 'EMAIL_EXISTS'
+    });
   }
 
   const newUserId = `user-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;

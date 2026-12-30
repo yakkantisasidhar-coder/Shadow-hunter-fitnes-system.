@@ -125,7 +125,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error('Unable to retrieve Firebase ID token. Please try again.');
       }
 
-      // Only fall back to backend password login for legacy non-Firebase accounts
+      // Only fall back to backend password login for legacy/non-Firebase accounts
       const code = fbAuthError?.code;
       if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
         try {
@@ -133,9 +133,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           api.setToken(res.token, res.user.id);
           setUser(res.user);
           return res.user;
-        } catch {
-          throw fbAuthError;
+        } catch (backendErr: any) {
+          const bMsg = String(backendErr?.message || '');
+          if (bMsg.toLowerCase().includes('suspended') || bMsg.toLowerCase().includes('disabled')) {
+            throw backendErr;
+          }
+          throw new Error('Invalid email or password. Please check your credentials and try again.');
         }
+      }
+      if (code === 'auth/wrong-password') {
+        throw new Error('Incorrect password. Please try again or use Forgot Password.');
+      }
+      if (code === 'auth/user-disabled') {
+        throw new Error('This account has been disabled. Please contact platform administration.');
+      }
+      if (code === 'auth/too-many-requests') {
+        throw new Error('Too many failed sign-in attempts. Please wait a moment and try again.');
+      }
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        throw new Error(`Domain '${host}' is not authorized in Firebase Authentication.`);
       }
 
       throw fbAuthError || new Error('Firebase authentication failed.');

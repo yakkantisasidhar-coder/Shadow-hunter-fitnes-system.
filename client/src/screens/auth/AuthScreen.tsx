@@ -85,12 +85,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       finishAuth(authedUser);
     } catch (err: any) {
       const msg = err?.message || 'Authentication failed. Please check your credentials.';
-      if (msg.toLowerCase().includes('verify your email') || msg.toLowerCase().includes('otp')) {
-        setMode('verify-otp');
-        setSuccessMsg('Please enter the 6-digit verification code sent to your email.');
-      } else {
-        setError(msg);
-      }
+      // Email/password login never forces email OTP verification.
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -128,7 +124,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         finishAuth(res.user);
       }
     } catch (err: any) {
-      setError(err?.message || 'Account creation failed. Please try again.');
+      const msg = err?.message || 'Account creation failed. Please try again.';
+      // If the account was created but OTP email delivery failed transiently, move to OTP screen so user can retry Resend.
+      if (msg.toLowerCase().includes('account created') && msg.toLowerCase().includes('verification email')) {
+        setMode('verify-otp');
+        setResendCooldown(0);
+      }
+      setError(msg);
     } finally {
       setLoading(false);
     }

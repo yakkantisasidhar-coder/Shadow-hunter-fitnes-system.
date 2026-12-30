@@ -133,3 +133,57 @@ test('AUDIT-HARDENING-1 (STATIC): x-user-id removed, CORS fails closed in prod, 
   assert.match(indexSrc, /allowedOrigins\.length === 0 && process\.env\.NODE_ENV !== 'production'/);
   assert.match(indexSrc, /status >= 500 && process\.env\.NODE_ENV === 'production'/);
 });
+
+test('AUDIT-REG-1: /api/auth/register validates email, fails fast in prod without email provider, and distinguishes non-email conflicts', async () => {
+  const { authRouter } = await import('../dist/routes/auth.js');
+  const app = express();
+  app.use(express.json());
+  app.use('/api/auth', authRouter);
+
+  const prevEnv = process.env.NODE_ENV;
+  const prevResend = process.env.RESEND_API_KEY;
+  const prevSmtpHost = process.env.SMTP_HOST;
+  const prevSmtpUser = process.env.SMTP_USER;
+  const prevSmtpPass = process.env.SMTP_PASS;
+
+  try {
+    await withServer(app, async (base) => {
+      // Invalid email rejected with 400
+      const badEmail = await fetch(`${base}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: 'Test User', email: 'not-an-email', password: 'StrongPassword123!' })
+      });
+      assert.equal(badEmail.status, 400);
+
+      // In production without email provider, register fails fast with 503 BEFORE creating an orphaned user
+      process.env.NODE_ENV = 'production';
+      delete process.env.RESEND_API_KEY;
+      delete process.env.SMTP_HOST;
+      delete process.env.SMTP_USER;
+      delete process.env.SMTP_PASS;
+
+      const noProviderEmail = `noprovider-${Date.now()}@example.invalid`;
+      const noProvRes = await fetch(`${base}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: 'No Provider', email: noProviderEmail, password: 'StrongPassword123!' })
+      });
+      assert.equal(noProvRes.status, 503);
+      const noProvBody = await noProvRes.json();
+      assert.equal(noProvBody.emailProviderUnavailable, true);
+      assert.equal(dbStore.findUserByEmail(noProviderEmail), undefined);
+    });
+
+    // Static check: non-email RepositoryConflictError must not falsely blame email
+    const authSrc = fs.readFileSync(path.resolve('server/src/routes/auth.ts'), 'utf8');
+    assert.match(authSrc, /isEmailConflict = msg\.includes\('email'\) \|\| msg\.includes\('uq_users_email_lower'\)/);
+    assert.match(authSrc, /code:\s*'REGISTRATION_CONFLICT'/);
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = prevEnv;
+    if (prevResend === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = prevResend;
+    if (prevSmtpHost === undefined) delete process.env.SMTP_HOST; else process.env.SMTP_HOST = prevSmtpHost;
+    if (prevSmtpUser === undefined) delete process.env.SMTP_USER; else process.env.SMTP_USER = prevSmtpUser;
+    if (prevSmtpPass === undefined) delete process.env.SMTP_PASS; else process.env.SMTP_PASS = prevSmtpPass;
+  }
+});
