@@ -244,41 +244,45 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
   return (
     <div className="space-y-6">
       {/* ═══════════════════════════════════════
-          HEADER BANNER
+          HEADER BANNER — Electric Blue & Royal Purple on Charcoal
          ═══════════════════════════════════════ */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#11203A] to-primary p-6 md:p-8 text-white shadow-xl">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMCAyMGg0ME0yMCAwdjQwIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+')] opacity-40" />
+      <div
+        className="relative overflow-hidden rounded-2xl p-5 md:p-7 text-white border border-[#2787F5]/30"
+        style={{
+          background: 'linear-gradient(135deg, #202124 0%, #1B2533 55%, #251E33 100%)'
+        }}
+      >
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2">
-              <Dumbbell size={12} className="text-primary-light" />
+            <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-md bg-[#2787F5]/18 border border-[#2787F5]/35 text-[10px] font-bold uppercase tracking-wider mb-2 text-[#8BC2FF]">
+              <Dumbbell size={12} className="text-[#8055D9]" />
               <span>Trainer Portal</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-black">
+            <h2 className="sh-page-title text-white">
               Trainer Dashboard
             </h2>
-            <p className="text-xs text-white/80 mt-1">
-              Welcome back, <strong className="text-primary-light">{trainerName}</strong> &bull; {gymName}
+            <p className="text-xs text-[#D5D2CE] mt-1">
+              Welcome back, <strong className="text-[#7BB8FF]">{trainerName}</strong> &bull; {gymName}
             </p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => onNavigate('public-trainer', 'trainer-1')}
-              className="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-xs font-bold text-white flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2 rounded-lg bg-[#202124]/70 hover:bg-[#2B2E33] border border-white/15 text-xs font-semibold text-white flex items-center space-x-1.5 transition-colors"
             >
-              <User size={14} className="text-primary-light" />
+              <User size={14} className="text-[#2787F5]" />
               <span>Preview Public Profile</span>
             </button>
-            <div className="px-4 py-2 rounded-2xl bg-white/10 backdrop-blur-md text-center">
-              <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider">Today</p>
-              <p className="text-sm font-black text-white">
+            <div className="px-3.5 py-1.5 rounded-lg bg-[#202124]/60 border border-white/12 text-center">
+              <p className="text-[10px] text-[#9A9590] font-bold uppercase tracking-wider">Today</p>
+              <p className="font-display text-xs font-bold text-white">
                 {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
               </p>
             </div>
-            <div className="px-4 py-2 rounded-2xl bg-emerald-500/20 backdrop-blur-md text-center">
-              <p className="text-[10px] text-emerald-300/80 font-bold uppercase tracking-wider">Sessions</p>
-              <p className="text-sm font-black text-emerald-300">{todaySchedule.length} Today</p>
+            <div className="px-3.5 py-1.5 rounded-lg bg-[#8055D9]/20 border border-[#8055D9]/35 text-center">
+              <p className="text-[10px] text-[#C8B2F5] font-bold uppercase tracking-wider">Sessions</p>
+              <p className="font-stat text-sm font-bold text-white">{todaySchedule.length} Today</p>
             </div>
           </div>
         </div>

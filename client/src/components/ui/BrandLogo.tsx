@@ -15,8 +15,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   variant = 'default',
   className = ''
 }) => {
-  const silver = variant === 'inverted' ? '#E5EAF2' : '#C5D0DF';
-  const blue = variant === 'inverted' ? '#559BFF' : '#0878F9';
+  const silver = variant === 'inverted' ? '#FFFFFF' : '#D5D2CE';
+  const bronze = variant === 'inverted' ? '#D6B15E' : '#C47A45';
   const gold = '#D6B15E';
 
   return (
@@ -32,14 +32,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {/* Symmetrical Geometric Shield */}
       <path
         d="M32 5L53 13.5V31C53 44.5 43.5 53.5 32 59C20.5 53.5 11 44.5 11 31V13.5L32 5Z"
-        stroke={silver}
+        stroke={gold}
         strokeOpacity="0.65"
         strokeWidth="2.1"
-        fill="rgba(9, 20, 38, 0.55)"
+        fill="#202124"
       />
       {/* Champagne Gold Apex Diamond */}
       <polygon points="32,9.5 35.5,14 32,16.5 28.5,14" fill={gold} />
-      {/* Geometric 'S' (Metallic Silver) */}
+      {/* Geometric 'S' */}
       <path
         d="M29 21.5H20.5L17.5 26.5L26 32L29 34.5L25.5 40.5H17.5"
         stroke={silver}
@@ -47,10 +47,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Geometric 'H' (Electric Blue) */}
+      {/* Geometric 'H' */}
       <path
         d="M34.5 21.5V41.5M46.5 21.5V41.5M34.5 31.5H46.5"
-        stroke={blue}
+        stroke={bronze}
         strokeWidth="3.6"
         strokeLinecap="round"
         strokeLinejoin="round"

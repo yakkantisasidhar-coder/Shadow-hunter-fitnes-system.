@@ -23,7 +23,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   return (
     <div
       data-role-persona={rolePersona}
-      className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-[#F3F7FF] dark:bg-[#091426] sh-ambient-bg text-[#101C32] dark:text-[#E5EAF2]"
+      className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-[#F6F4F0] dark:bg-[#151719] sh-ambient-bg text-[#202124] dark:text-white"
     >
       <DesktopSidebar
         currentScreen={currentScreen}
@@ -40,7 +40,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           onToggleCollapse={() => setCollapsed(!collapsed)}
         />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-4 sm:px-6 md:px-8 md:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3.5 sm:px-5 md:px-7 md:py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-7">
           <div key={currentScreen} className="w-full max-w-7xl mx-auto min-w-0 animate-sh-enter">
             {children}
           </div>

@@ -3,18 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #091426;
-  --bg-secondary: #10294D;
-  --bg-card: #152238;
-  --bg-surface-soft: #1C3150;
-  --border-subtle: rgba(197, 208, 223, 0.16);
-  --accent-primary: #0878F9;
-  --accent-royal: #155EEF;
-  --accent-secondary: #10294D;
+  /* Luxury Grounded Colour System — Independent Light Mode (Warm Ivory, Stone, Graphite & Bronze) */
+  --bg-primary: #F6F4F0;
+  --bg-secondary: #ECE9E3;
+  --bg-card: #FFFEFC;
+  --bg-surface-soft: #F1EEE9;
+  --border-subtle: rgba(56, 40, 32, 0.13);
+  --border-metallic: rgba(166, 107, 63, 0.28);
+
+  --accent-bronze: #A66B3F;
+  --accent-copper: #C47A45;
   --accent-gold: #D6B15E;
-  --text-primary: #E5EAF2;
-  --text-secondary: #C5D0DF;
-  --text-muted: #8FA1B8;
+  --accent-emerald: #16A878;
+  --accent-purple: #8055D9;
+  --accent-blue: #2787F5;
+  --accent-coral: #F07862;
+  --accent-amber: #D99B26;
+
+  --accent-primary: #A66B3F;
+  --accent-secondary: #382820;
+
+  --text-primary: #202124;
+  --text-secondary: #53504B;
+  --text-muted: #77736E;
 
   /* Global Typography System */
   --font-heading: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
@@ -31,25 +42,50 @@
   --role-stat-font: var(--font-display);
   --role-stat-track: -0.025em;
   --role-ui-track: -0.005em;
+  --role-accent: #8055D9;
+  --role-accent-secondary: #F07862;
+  --role-accent-soft: rgba(128, 85, 217, 0.12);
+  --role-accent-border: rgba(128, 85, 217, 0.28);
 
-  /* Premium ambient shadow system */
-  --shadow-control: 0 2px 10px -2px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(229, 234, 242, 0.08);
-  --shadow-card: 0 12px 30px -12px rgba(2, 8, 20, 0.65), 0 1px 3px rgba(8, 120, 249, 0.08);
-  --shadow-nav: 0 12px 36px -12px rgba(2, 8, 20, 0.72), inset 0 1px 0 rgba(197, 208, 223, 0.12);
-  --shadow-modal: 0 28px 64px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(197, 208, 223, 0.14);
-  --shadow-profile: 0 16px 42px -14px rgba(8, 120, 249, 0.30), 0 4px 16px rgba(2, 8, 20, 0.55);
-  --shadow-primary: 0 10px 26px -8px rgba(8, 120, 249, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  /* Grounded Architectural Elevation — realistic depth, no oversized floating shadows */
+  --shadow-control: 0 1px 2px rgba(32, 33, 36, 0.08);
+  --shadow-card: 0 1px 3px rgba(32, 33, 36, 0.06);
+  --shadow-nav: 0 -1px 0 rgba(56, 40, 32, 0.08);
+  --shadow-modal: 0 16px 36px -12px rgba(21, 23, 25, 0.28), 0 0 0 1px rgba(56, 40, 32, 0.12);
+  --shadow-profile: 0 2px 6px rgba(32, 33, 36, 0.08);
+  --shadow-primary: 0 2px 8px -2px rgba(166, 107, 63, 0.35);
+}
+
+html.dark {
+  /* Luxury Grounded Colour System — Independent Dark Mode (Charcoal, Graphite, Dark Chocolate, Bronze & Gold) */
+  --bg-primary: #151719;
+  --bg-secondary: #202124;
+  --bg-card: #202124;
+  --bg-surface-soft: #282B30;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-metallic: rgba(196, 122, 69, 0.28);
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #D5D2CE;
+  --text-muted: #9A9590;
+
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --shadow-nav: 0 -1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-modal: 0 20px 44px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(196, 122, 69, 0.22);
+  --shadow-profile: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-primary: 0 2px 10px -2px rgba(196, 122, 63, 0.36);
 }
 
 html {
-  background-color: #F3F7FF;
+  background-color: var(--bg-primary);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
   font-family: var(--font-body);
 }
 
 html.dark {
-  background-color: #091426;
+  background-color: var(--bg-primary);
   color-scheme: dark;
 }
 
@@ -61,13 +97,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
-  background-color: #F3F7FF;
-  color: #101C32;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 html.dark body {
-  background-color: #091426;
-  color: #E5EAF2;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 @layer base {
@@ -106,7 +142,7 @@ html.dark body {
   }
 }
 
-/* Role-based Typography Personalities */
+/* Role-based Typography & Feature Colour Personalities */
 [data-role-persona="super_admin"] {
   --role-heading-font: var(--font-display);
   --role-heading-weight: 700;
@@ -114,6 +150,10 @@ html.dark body {
   --role-stat-font: var(--font-display);
   --role-stat-track: -0.03em;
   --role-ui-track: 0em;
+  --role-accent: #D6B15E;
+  --role-accent-secondary: #A66B3F;
+  --role-accent-soft: rgba(214, 177, 94, 0.14);
+  --role-accent-border: rgba(214, 177, 94, 0.34);
 }
 
 [data-role-persona="gym_owner"] {
@@ -123,6 +163,10 @@ html.dark body {
   --role-stat-font: var(--font-display);
   --role-stat-track: -0.025em;
   --role-ui-track: -0.005em;
+  --role-accent: #C47A45;
+  --role-accent-secondary: #16A878;
+  --role-accent-soft: rgba(196, 122, 69, 0.14);
+  --role-accent-border: rgba(196, 122, 69, 0.34);
 }
 
 [data-role-persona="trainer"] {
@@ -132,6 +176,10 @@ html.dark body {
   --role-stat-font: var(--font-stat);
   --role-stat-track: 0.02em;
   --role-ui-track: 0.005em;
+  --role-accent: #2787F5;
+  --role-accent-secondary: #8055D9;
+  --role-accent-soft: rgba(39, 135, 245, 0.14);
+  --role-accent-border: rgba(39, 135, 245, 0.34);
 }
 
 [data-role-persona="gym_member"] {
@@ -141,6 +189,10 @@ html.dark body {
   --role-stat-font: var(--font-display);
   --role-stat-track: -0.02em;
   --role-ui-track: 0em;
+  --role-accent: #16A878;
+  --role-accent-secondary: #2787F5;
+  --role-accent-soft: rgba(22, 168, 120, 0.14);
+  --role-accent-border: rgba(22, 168, 120, 0.34);
 }
 
 [data-role-persona="individual"] {
@@ -150,6 +202,10 @@ html.dark body {
   --role-stat-font: var(--font-display);
   --role-stat-track: -0.025em;
   --role-ui-track: -0.005em;
+  --role-accent: #8055D9;
+  --role-accent-secondary: #F07862;
+  --role-accent-soft: rgba(128, 85, 217, 0.14);
+  --role-accent-border: rgba(128, 85, 217, 0.32);
 }
 
 /* Standardized Typography Scale Helpers */
@@ -248,7 +304,7 @@ main svg {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 
-/* Custom sleek blue-gray scrollbar */
+/* Custom sleek warm-metallic scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -257,153 +313,148 @@ main svg {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(8, 120, 249, 0.22);
+  background: rgba(166, 107, 63, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(8, 120, 249, 0.42);
+  background: rgba(196, 122, 69, 0.48);
 }
 
 /* Consistent focus visibility for keyboard accessibility */
 :focus-visible {
-  outline: 2px solid #0878F9;
+  outline: 2px solid var(--role-accent, #C47A45);
   outline-offset: 2px;
 }
 
-/* Surface & Button Design System Helpers */
+/* Grounded Luxury Card & Button System (replaces floating/glassy look) */
 .gradient-card-primary {
-  background: linear-gradient(145deg, #FFFFFF 0%, #F3F7FF 100%);
-  border: 1px solid #E2E8F5;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
 }
 
 .gradient-btn-primary {
-  background: linear-gradient(135deg, #0878F9 0%, #0666D6 100%);
+  background: linear-gradient(135deg, #C47A45 0%, #A66B3F 100%);
   color: #FFFFFF;
-  font-weight: 700;
-  box-shadow: 0 6px 18px -6px rgba(8, 120, 249, 0.4);
+  font-weight: 600;
+  border: 1px solid rgba(214, 177, 94, 0.28);
+  box-shadow: var(--shadow-primary);
 }
 .gradient-btn-primary:hover {
-  background: linear-gradient(135deg, #1E88FF 0%, #0878F9 100%);
-  box-shadow: 0 8px 22px -6px rgba(8, 120, 249, 0.48);
+  background: linear-gradient(135deg, #D18751 0%, #B37444 100%);
 }
 .gradient-btn-primary:active {
   transform: scale(0.985);
 }
 
 .sh-perspective {
-  perspective: 1100px;
+  perspective: none;
 }
 .sh-card-3d {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
-  will-change: transform;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 .sh-card-3d:hover {
-  transform: translateY(-2px);
-  border-color: rgba(8, 120, 249, 0.38);
-  box-shadow: var(--shadow-card);
+  border-color: var(--role-accent-border, rgba(196, 122, 69, 0.36));
 }
 .sh-card-float {
   box-shadow: var(--shadow-profile);
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+  transition: border-color 0.18s ease;
 }
 .sh-card-float:hover {
-  transform: translateY(-3px);
+  border-color: var(--border-metallic);
 }
 .sh-icon-3d {
-  background: linear-gradient(145deg, rgba(8, 120, 249, 0.16) 0%, rgba(16, 41, 77, 0.08) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 12px -4px rgba(8, 120, 249, 0.25);
+  background: rgba(166, 107, 63, 0.12);
+  border: 1px solid rgba(166, 107, 63, 0.18);
 }
 .sh-press {
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .sh-press:active {
-  transform: scale(0.975);
+  transform: scale(0.98);
 }
 
-/* Liquid Glass UI utilities (selective frosted surfaces with specular edges) */
+/* Grounded Surfaces (replaces excessive liquid-glass blur & floating shadows) */
 .sh-glass {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(243, 247, 255, 0.78) 100%);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
 }
 html.dark .sh-glass {
-  background: linear-gradient(135deg, rgba(17, 32, 58, 0.82) 0%, rgba(12, 22, 40, 0.78) 100%);
-  border-color: rgba(255, 255, 255, 0.09);
+  background: #202124;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .sh-glass-nav {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  background: #FFFEFC;
   box-shadow: var(--shadow-nav);
 }
 html.dark .sh-glass-nav {
-  background: rgba(17, 32, 58, 0.84);
+  background: #1B1D20;
 }
 
 .sh-glass-modal {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(243, 247, 255, 0.94) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: #FFFEFC;
+  border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-modal);
-  animation: shScale 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: shScale 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 html.dark .sh-glass-modal {
-  background: linear-gradient(145deg, rgba(17, 32, 58, 0.96) 0%, rgba(12, 22, 40, 0.96) 100%);
+  background: #202124;
+  border-color: rgba(196, 122, 69, 0.24);
 }
 
-/* Refined Neumorphism (soft raised & inset controls with strong contrast) */
+/* Grounded Architectural Cards (replaces soft neumorphic bubbles) */
 .sh-neu-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #F3F7FF 100%);
-  box-shadow: 6px 6px 18px rgba(16, 41, 77, 0.07), -5px -5px 14px rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(226, 232, 245, 0.8);
+  background: #FFFEFC;
+  border: 1px solid #E3DDD4;
+  box-shadow: var(--shadow-card);
 }
 html.dark .sh-neu-card {
-  background: linear-gradient(145deg, #132544 0%, #0F1D35 100%);
-  box-shadow: 6px 6px 18px rgba(0, 0, 0, 0.38), -4px -4px 12px rgba(45, 76, 128, 0.14);
-  border-color: rgba(30, 52, 89, 0.9);
+  background: #202124;
+  border-color: #34383E;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
 }
 
 .sh-neu-inset {
-  background: #EDF3FF;
-  box-shadow: inset 2px 2px 6px rgba(16, 41, 77, 0.08), inset -2px -2px 6px rgba(255, 255, 255, 0.9);
+  background: #EFEBE4;
+  border: 1px solid #E0D9CE;
 }
 html.dark .sh-neu-inset {
-  background: #0D192E;
-  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.45), inset -2px -2px 6px rgba(45, 76, 128, 0.12);
+  background: #181A1D;
+  border: 1px solid #2D3136;
 }
 
 .sh-neu-btn {
-  background: linear-gradient(145deg, #FFFFFF 0%, #F0F5FF 100%);
+  background: #FFFEFC;
   box-shadow: var(--shadow-control);
-  border: 1px solid rgba(226, 232, 245, 0.9);
-  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  border: 1px solid #E0D9CE;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 .sh-neu-btn:hover {
-  border-color: rgba(8, 120, 249, 0.4);
-  transform: translateY(-1px);
+  border-color: rgba(166, 107, 63, 0.45);
 }
 .sh-neu-btn:active {
-  transform: scale(0.975);
+  transform: scale(0.98);
 }
 html.dark .sh-neu-btn {
-  background: linear-gradient(145deg, #172B4B 0%, #10203A 100%);
-  border-color: rgba(30, 52, 89, 0.95);
+  background: #25282C;
+  border-color: #34383E;
 }
 
-/* Subtle ambient background gradient mesh for app shell */
+/* Chocolate & Bronze signature card surface */
+.sh-surface-chocolate {
+  background: linear-gradient(145deg, #382820 0%, #241B17 100%);
+  border: 1px solid rgba(214, 177, 94, 0.22);
+}
+
+/* Subtle grounded canvas texture (zero neon glow blobs) */
 .sh-ambient-bg {
-  background-image:
-    radial-gradient(at 8% 4%, rgba(8, 120, 249, 0.07) 0px, transparent 42%),
-    radial-gradient(at 94% 92%, rgba(16, 41, 77, 0.06) 0px, transparent 46%);
+  background-color: #F6F4F0;
+  background-image: linear-gradient(180deg, rgba(166, 107, 63, 0.03) 0%, transparent 240px);
 }
 html.dark .sh-ambient-bg {
-  background-image:
-    radial-gradient(at 8% 4%, rgba(8, 120, 249, 0.16) 0px, transparent 46%),
-    radial-gradient(at 92% 18%, rgba(214, 177, 94, 0.06) 0px, transparent 38%),
-    radial-gradient(at 85% 92%, rgba(21, 94, 239, 0.14) 0px, transparent 48%);
+  background-color: #151719;
+  background-image: linear-gradient(180deg, rgba(56, 40, 32, 0.26) 0%, transparent 260px);
 }
 
 /* Lightweight GPU-friendly shimmer skeleton */
@@ -412,12 +463,12 @@ html.dark .sh-ambient-bg {
   100% { background-position: -200% 0; }
 }
 .sh-skeleton {
-  background: linear-gradient(90deg, #E8F0FF 25%, #F6F9FF 50%, #E8F0FF 75%);
+  background: linear-gradient(90deg, #EBE6DE 25%, #F7F4EF 50%, #EBE6DE 75%);
   background-size: 200% 100%;
   animation: sh-skeleton-shimmer 1.4s ease-in-out infinite;
 }
 html.dark .sh-skeleton {
-  background: linear-gradient(90deg, #132544 25%, #1A3158 50%, #132544 75%);
+  background: linear-gradient(90deg, #25282C 25%, #30343A 50%, #25282C 75%);
   background-size: 200% 100%;
 }
 

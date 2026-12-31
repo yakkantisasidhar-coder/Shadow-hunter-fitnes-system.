@@ -58,13 +58,18 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
 
   return (
     <div className="space-y-6">
-      {/* Gym Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#11203A] to-primary p-6 md:p-8 text-white shadow-xl">
+      {/* Gym Banner — Copper & Emerald on Dark Chocolate/Graphite */}
+      <div
+        className="relative overflow-hidden rounded-2xl p-5 md:p-7 text-white border border-[#C47A45]/30"
+        style={{
+          background: 'linear-gradient(135deg, #202124 0%, #382820 55%, #163029 100%)'
+        }}
+      >
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider">
-                <Building2 size={12} className="text-primary-light" />
+              <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-md bg-[#C47A45]/18 border border-[#C47A45]/35 text-[10px] font-bold uppercase tracking-wider text-[#F4D9B0]">
+                <Building2 size={12} className="text-[#C47A45]" />
                 <span>{gym?.partnershipTier === 'premium_collaboration' ? 'PREMIUM COLLABORATION PARTNER' : 'AFFILIATED FACILITY'}</span>
               </div>
               <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" />
@@ -72,28 +77,28 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
             <h2 className="sh-page-title text-white">
               {gym?.name || 'My Gym Facility'}
             </h2>
-            <p className="text-xs text-white/80 mt-1">
-              {gym?.address}, {gym?.city} &bull; Join Code: <strong className="sh-id text-primary-light">{gym?.joinCode}</strong>
+            <p className="text-xs text-[#D5D2CE] mt-1">
+              {gym?.address}, {gym?.city} &bull; Join Code: <strong className="sh-id text-[#16A878]">{gym?.joinCode}</strong>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onNavigate('gym-community')}
-              className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors backdrop-blur-md whitespace-nowrap"
+              className="px-4 py-2 rounded-lg bg-[#202124]/70 hover:bg-[#2B2E33] border border-white/15 text-white font-semibold text-xs transition-colors whitespace-nowrap"
             >
               Member & Trainer Chat
             </button>
             {resolveVerifiedBadgeRole(user) === 'gym_owner' || resolveVerifiedBadgeRole(user) === 'super_admin' ? (
               <button
                 onClick={() => onNavigate('gym-manage')}
-                className="px-5 py-2.5 rounded-2xl bg-white text-primary font-bold text-xs hover:bg-white/90 transition-colors shadow-lg whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-[#C47A45] text-white font-bold text-xs hover:bg-[#D18751] transition-colors whitespace-nowrap"
               >
                 Owner Portal
               </button>
             ) : (
-              <span className={`px-4 py-2 rounded-2xl text-xs font-bold ${
-                isApprovedMember ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+              <span className={`px-3.5 py-2 rounded-lg text-xs font-bold border ${
+                isApprovedMember ? 'bg-[#16A878]/15 border-[#16A878]/35 text-[#5ED8AD]' : 'bg-[#D99B26]/15 border-[#D99B26]/35 text-[#F2C76B]'
               }`}>
                 {isApprovedMember ? 'Verified Gym Member' : 'Application Pending'}
               </span>

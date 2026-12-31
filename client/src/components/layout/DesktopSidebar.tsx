@@ -205,12 +205,12 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   return (
     <aside
       aria-label="Desktop navigation"
-      className={`hidden md:flex flex-col flex-shrink-0 sh-glass border-r border-white/70 dark:border-white/10 transition-all duration-300 ${
+      className={`hidden md:flex flex-col flex-shrink-0 bg-[#FFFEFC] dark:bg-[#1B1D20] border-r border-[#E3DDD4] dark:border-[#2E3136] transition-all duration-300 ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Brand logo */}
-      <div className="h-16 flex items-center px-4 border-b border-[#E2E8F5] dark:border-[#1E3459] justify-between">
+      <div className="h-14 flex items-center px-4 border-b border-[#E3DDD4] dark:border-[#2E3136] justify-between">
         <div
           onClick={() => onNavigate('home')}
           className="flex items-center space-x-2.5 cursor-pointer group min-w-0"
@@ -219,19 +219,19 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             <img
               src={gymBrand.logoUrl}
               alt={gymBrand.name}
-              className="w-10 h-10 rounded-xl object-cover ring-1 ring-[#E2E8F5] flex-shrink-0"
+              className="w-9 h-9 rounded-lg object-cover ring-1 ring-[#E3DDD4] dark:ring-[#34383E] flex-shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-              <BrandLogo size={30} />
+            <div className="w-9 h-9 rounded-lg bg-[#EFEBE4] dark:bg-[#26292E] border border-[#E3DDD4] dark:border-[#34383E] flex items-center justify-center flex-shrink-0">
+              <BrandLogo size={26} />
             </div>
           )}
           {!collapsed && (
             <div className="leading-tight overflow-hidden">
-              <span className="font-display font-bold text-sm tracking-wide text-[#10294D] dark:text-white block truncate">
+              <span className="font-display font-bold text-sm tracking-wide text-[#202124] dark:text-white block truncate">
                 {gymBrand?.name ? gymBrand.name.toUpperCase() : 'SHADOW HUNTER'}
               </span>
-              <span className="font-ui text-[10px] font-bold text-[#0878F9] uppercase tracking-widest block truncate">
+              <span className="font-ui text-[10px] font-bold text-[#A66B3F] dark:text-[#D6B15E] uppercase tracking-widest block truncate">
                 {gymBrand?.name ? 'GYM PORTAL' : 'FITNESS SYSTEM'}
               </span>
             </div>
@@ -240,11 +240,11 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       </div>
 
       {/* Nav items list */}
-      <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+      <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
         {navSections.map((sec, idx) => (
-          <div key={idx} className="space-y-1">
+          <div key={idx} className="space-y-0.5">
             {!collapsed && (
-              <h4 className="px-3 text-[10px] font-bold tracking-wider text-[#7C8CA4] uppercase">
+              <h4 className="px-3 mb-1 text-[10px] font-bold tracking-wider text-[#77736E] uppercase">
                 {sec.title}
               </h4>
             )}
@@ -257,13 +257,26 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                   onClick={() => onNavigate(item.id)}
                   title={collapsed ? item.label : undefined}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`sh-press font-ui w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-[13px] transition-all duration-150 ${
+                  style={
                     isActive
-                      ? 'bg-[#0878F9] text-white font-semibold shadow-blue-sm'
-                      : 'font-medium text-[#5B6B82] dark:text-[#C4D1E6] hover:text-[#10294D] dark:hover:text-white hover:bg-[#F3F7FF] dark:hover:bg-[#162947]'
+                      ? {
+                          backgroundColor: 'var(--role-accent-soft)',
+                          borderColor: 'var(--role-accent-border)',
+                          color: 'var(--role-accent)'
+                        }
+                      : undefined
+                  }
+                  className={`sh-press font-ui w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-[13px] border transition-colors duration-150 ${
+                    isActive
+                      ? 'font-semibold'
+                      : 'border-transparent font-medium text-[#57534E] dark:text-[#B5B0AA] hover:text-[#202124] dark:hover:text-white hover:bg-[#F3EFE9] dark:hover:bg-[#25282C]'
                   } ${collapsed ? 'justify-center px-0' : ''}`}
                 >
-                  <Icon size={17} className={isActive ? 'text-white' : 'text-[#0878F9]'} />
+                  <Icon
+                    size={16}
+                    style={isActive ? { color: 'var(--role-accent)' } : undefined}
+                    className={isActive ? '' : 'text-[#77736E] dark:text-[#8E8983]'}
+                  />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </button>
               );
@@ -273,19 +286,19 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       </div>
 
       {/* User profile compact banner at bottom */}
-      <div className="p-3 border-t border-[#E2E8F5] dark:border-[#1E3459] bg-[#F3F7FF] dark:bg-[#0C1628]">
+      <div className="p-3 border-t border-[#E3DDD4] dark:border-[#2E3136] bg-[#F6F4F0] dark:bg-[#151719]">
         <div
           onClick={() => onNavigate('profile')}
-          className="flex items-center space-x-3 p-2 rounded-xl hover:bg-white dark:hover:bg-[#11203A] cursor-pointer transition-colors"
+          className="flex items-center space-x-3 p-2 rounded-lg hover:bg-[#ECE7DF] dark:hover:bg-[#202124] cursor-pointer transition-colors"
         >
           <img
             src={user?.avatarUrl || FITNESS_PHOTOS.defaultAvatar}
             alt="User avatar"
-            className="w-9 h-9 rounded-full object-cover ring-2 ring-[#0878F9]/30 flex-shrink-0"
+            className="w-8 h-8 rounded-full object-cover ring-1 ring-[#C47A45]/45 flex-shrink-0"
           />
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-[#101C32] dark:text-white truncate">
+              <p className="text-xs font-bold text-[#202124] dark:text-white truncate">
                 {user?.fullName || 'Fitness Athlete'}
               </p>
               <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" className="mt-1" />

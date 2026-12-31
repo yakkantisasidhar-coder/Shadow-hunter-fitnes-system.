@@ -72,29 +72,29 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <header
-      className="min-h-16 sh-glass-nav border-b border-white/70 dark:border-white/10 px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 sticky top-0 z-30"
+      className="min-h-14 sh-glass-nav border-b border-[#E3DDD4] dark:border-[#2E3136] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sticky top-0 z-30"
       style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
     >
       <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
         <button
           onClick={onToggleCollapse}
           aria-label="Toggle Navigation Menu"
-          className="hidden md:inline-flex p-2 rounded-xl text-[#5B6B82] dark:text-[#94A6C2] hover:bg-[#F3F7FF] dark:hover:bg-[#162947] hover:text-[#10294D] dark:hover:text-white transition-colors"
+          className="hidden md:inline-flex p-2 rounded-lg text-[#77736E] dark:text-[#9A9590] hover:bg-[#EFEBE4] dark:hover:bg-[#2A2D32] hover:text-[#202124] dark:hover:text-white transition-colors"
           title="Toggle Navigation Menu"
         >
-          <Menu size={20} />
+          <Menu size={19} />
         </button>
         <div
           onClick={() => onNavigate('home')}
-          className="md:hidden w-9 h-9 rounded-xl bg-[#F3F7FF] border border-[#E2E8F5] flex items-center justify-center flex-shrink-0 cursor-pointer"
+          className="md:hidden w-8 h-8 rounded-lg bg-[#EFEBE4] dark:bg-[#26292E] border border-[#E3DDD4] dark:border-[#34383E] flex items-center justify-center flex-shrink-0 cursor-pointer"
         >
-          <BrandLogo size={26} />
+          <BrandLogo size={24} />
         </div>
         <div className="min-w-0">
-          <h1 className="font-display text-sm md:text-base font-bold text-[#101C32] dark:text-white truncate tracking-tight">
+          <h1 className="font-display text-sm md:text-[15px] font-bold text-[#202124] dark:text-white truncate tracking-tight">
             {getScreenTitle(currentScreen)}
           </h1>
-          <p className="font-ui text-[10px] text-[#5B6B82] dark:text-[#94A6C2] hidden sm:block truncate tracking-wide">
+          <p className="font-ui text-[10px] text-[#77736E] dark:text-[#9A9590] hidden sm:block truncate tracking-wide">
             {user?.gymName && (resolveVerifiedBadgeRole(user) === 'gym_owner' || (user.role !== 'super_admin' && user.role !== 'individual'))
               ? `${user.gymName} • Powered by Shadow Hunter`
               : 'SHADOW HUNTER FITNESS SYSTEM'}
@@ -103,9 +103,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       </div>
 
       {/* Verified Identity & Quick Controls */}
-      <div className="flex items-center space-x-1.5 sm:space-x-2.5 flex-shrink-0">
+      <div className="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
         {user?.shId && (
-          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] text-xs font-semibold text-[#0878F9]">
+          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#EFEBE4] dark:bg-[#26292E] border border-[#E3DDD4] dark:border-[#34383E] text-xs font-semibold text-[#A66B3F] dark:text-[#D6B15E]">
             <Shield size={13} />
             <span className="sh-id">SH ID: {user.shId}</span>
           </div>
@@ -118,13 +118,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <button
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="p-2 rounded-xl text-[#5B6B82] dark:text-[#94A6C2] hover:bg-[#F3F7FF] dark:hover:bg-[#162947] transition-colors"
+          className="p-2 rounded-lg text-[#77736E] dark:text-[#9A9590] hover:bg-[#EFEBE4] dark:hover:bg-[#2A2D32] transition-colors"
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
         >
           {theme === 'dark' ? (
-            <Sun size={18} className="text-amber-400" />
+            <Sun size={18} className="text-[#D6B15E]" />
           ) : (
-            <Moon size={18} className="text-[#10294D]" />
+            <Moon size={18} className="text-[#382820]" />
           )}
         </button>
 
@@ -132,12 +132,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <button
           onClick={() => onNavigate('notifications')}
           aria-label="Notifications"
-          className="p-2 rounded-xl text-[#5B6B82] dark:text-[#94A6C2] hover:bg-[#F3F7FF] dark:hover:bg-[#162947] transition-colors relative"
+          className="p-2 rounded-lg text-[#77736E] dark:text-[#9A9590] hover:bg-[#EFEBE4] dark:hover:bg-[#2A2D32] transition-colors relative"
           title="Notification Center"
         >
           <Bell size={18} />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0878F9]" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C47A45]" />
           )}
         </button>
 
@@ -150,7 +150,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <img
             src={user?.avatarUrl || FITNESS_PHOTOS.defaultAvatar}
             alt="User profile"
-            className="w-8 h-8 rounded-full object-cover ring-2 ring-[#0878F9]/30 group-hover:ring-[#0878F9] transition-all"
+            className="w-8 h-8 rounded-full object-cover ring-1 ring-[#C47A45]/40 group-hover:ring-[#D6B15E] transition-all"
           />
         </button>
       </div>

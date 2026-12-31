@@ -60,12 +60,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
 
   return (
     <div
-      className="md:hidden fixed left-0 right-0 bottom-0 z-40 px-3 pointer-events-none"
-      style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
+      className="md:hidden fixed left-0 right-0 bottom-0 z-40 bg-[#FFFEFC] dark:bg-[#1B1D20] border-t border-[#E3DDD4] dark:border-[#2E3136]"
+      style={{ paddingBottom: 'max(0.35rem, env(safe-area-inset-bottom))' }}
     >
       <nav
         aria-label="Primary mobile navigation"
-        className="pointer-events-auto mx-auto w-full max-w-md rounded-[26px] sh-glass-nav border border-white/85 dark:border-white/15 px-2 py-1.5 shadow-[0_14px_38px_-10px_rgba(16,41,77,0.22),0_2px_10px_rgba(8,120,249,0.10)]"
+        className="mx-auto w-full max-w-lg px-2 py-1"
       >
         <div className="flex items-center justify-between gap-1">
           {items.map((item) => {
@@ -78,20 +78,27 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
-                className={`sh-press relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[52px] py-1.5 px-1 rounded-[20px] transition-all duration-200 ${
+                style={
                   isActive
-                    ? 'bg-gradient-to-b from-[#0878F9] to-[#0666D6] text-white shadow-[0_6px_18px_-4px_rgba(8,120,249,0.58),inset_0_1px_0_rgba(255,255,255,0.35)] -translate-y-0.5'
-                    : 'text-[#5B6B82] dark:text-[#94A6C2] hover:text-[#10294D] dark:hover:text-white hover:bg-[#0878F9]/5'
+                    ? {
+                        color: 'var(--role-accent)',
+                        backgroundColor: 'var(--role-accent-soft)'
+                      }
+                    : undefined
+                }
+                className={`sh-press relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[48px] py-1.5 px-1 rounded-lg transition-colors duration-150 ${
+                  isActive
+                    ? 'font-bold'
+                    : 'text-[#77736E] dark:text-[#9A9590] hover:text-[#202124] dark:hover:text-white'
                 }`}
               >
                 <Icon
-                  size={19}
-                  strokeWidth={isActive ? 2.4 : 1.9}
-                  className={`transition-transform duration-200 ${isActive ? 'scale-105' : ''}`}
+                  size={18}
+                  strokeWidth={isActive ? 2.3 : 1.85}
                 />
                 <span
                   className={`font-ui text-[10px] mt-1 tracking-tight leading-none truncate max-w-full ${
-                    isActive ? 'font-bold text-white' : 'font-semibold'
+                    isActive ? 'font-bold' : 'font-medium'
                   }`}
                 >
                   {item.label}

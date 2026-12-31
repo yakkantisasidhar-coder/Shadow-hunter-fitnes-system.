@@ -67,25 +67,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Featured Hero Banner — Compact Deep Navy Athletic Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#10294D] text-white p-4 sm:p-6 md:p-7 shadow-elevated">
+      {/* Featured Hero Banner — Grounded Graphite & Purple/Coral (Individual) Athletic Card */}
+      <div className="relative overflow-hidden rounded-2xl bg-[#202124] border border-[#34383E] text-white p-4 sm:p-6">
         <FitnessImage
           src={FITNESS_PHOTOS.heroAthlete}
           alt="Athletic training"
-          className="absolute right-0 top-0 h-full w-3/5 sm:w-1/2 object-cover opacity-30 sm:opacity-45"
+          className="absolute right-0 top-0 h-full w-3/5 sm:w-1/2 object-cover opacity-28 sm:opacity-40"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#10294D] via-[#10294D]/92 to-[#10294D]/30" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(95deg, #202124 0%, rgba(32,33,36,0.92) 52%, rgba(128,85,217,0.22) 100%)'
+          }}
+        />
 
         <div className="relative z-10 flex flex-col sm:flex-row justify-between sm:items-center gap-3.5 sm:gap-5">
           <div className="space-y-1.5 max-w-lg min-w-0">
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-[#0878F9]/25 border border-[#559BFF]/35 text-white text-[10px] font-bold tracking-widest uppercase">
-              <Crown size={11} className="text-amber-300 shrink-0" />
+            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#8055D9]/20 border border-[#8055D9]/40 text-[#E5D9FF] text-[10px] font-bold tracking-widest uppercase">
+              <Crown size={11} className="text-[#D6B15E] shrink-0" />
               <span>{user?.subscriptionTier ? `${user.subscriptionTier.toUpperCase()} MEMBER` : 'ACTIVE ATHLETE'}</span>
             </div>
             <h2 className="sh-page-title text-white">
               Stronger Than Yesterday
             </h2>
-            <p className="text-xs sm:text-sm text-[#C4D1E6] leading-snug">
+            <p className="text-xs sm:text-sm text-[#D5D2CE] leading-snug">
               Welcome back, {user?.fullName?.split(' ')[0] || 'Athlete'}. You are {weightDifference} kg away from your target goal.
             </p>
           </div>
@@ -93,7 +99,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           <div className="flex items-center sm:shrink-0">
             <button
               onClick={() => onNavigate('workout-player')}
-              className="sh-press w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-xl bg-[#0878F9] hover:bg-[#0666D6] text-white font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-blue transition-all whitespace-nowrap"
+              className="sh-press w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#8055D9] hover:bg-[#6F44C8] text-white font-semibold text-xs sm:text-sm flex items-center justify-center space-x-2 border border-[#A583EB]/30 transition-colors whitespace-nowrap"
             >
               <Play size={14} fill="currentColor" />
               <span>Start Workout</span>
@@ -103,13 +109,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
       </div>
 
       {/* Quick Action Dock — Uniform 2-col mobile grid (5th spans full width cleanly), 5-col on sm+ */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
         {[
-          { label: 'Start Workout', icon: Dumbbell, screen: 'workout-player', color: 'text-[#0878F9]' },
-          { label: 'Log Food', icon: Plus, screen: 'food-log', color: 'text-emerald-600' },
-          { label: 'Record Weight', icon: Scale, screen: 'measurements', color: 'text-[#10294D] dark:text-[#7BC0FF]' },
-          { label: 'View Progress', icon: TrendingUp, screen: 'progress', color: 'text-[#0878F9]' },
-          { label: 'Ask AI Coach', icon: Sparkles, screen: 'ai-coach', color: 'text-amber-500' }
+          { label: 'Start Workout', icon: Dumbbell, screen: 'workout-player', color: 'text-[#8055D9]' },
+          { label: 'Log Food', icon: Plus, screen: 'food-log', color: 'text-[#16A878]' },
+          { label: 'Record Weight', icon: Scale, screen: 'measurements', color: 'text-[#C47A45]' },
+          { label: 'View Progress', icon: TrendingUp, screen: 'progress', color: 'text-[#2787F5]' },
+          { label: 'Ask AI Coach', icon: Sparkles, screen: 'ai-coach', color: 'text-[#F07862]' }
         ].map((action, idx) => {
           const Icon = action.icon;
           const isFifth = idx === 4;
@@ -117,7 +123,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
             <button
               key={action.screen}
               onClick={() => onNavigate(action.screen)}
-              className={`sh-press sh-neu-card sh-card-3d h-full min-h-[76px] p-3.5 rounded-2xl flex ${
+              className={`sh-press sh-neu-card sh-card-3d h-full min-h-[70px] p-3 rounded-xl flex ${
                 isFifth ? 'col-span-2 sm:col-span-1 flex-row sm:flex-col gap-2.5 sm:gap-1.5 min-h-[56px] sm:min-h-[76px]' : 'flex-col gap-1.5'
               } items-center justify-center transition-all text-center group`}
             >

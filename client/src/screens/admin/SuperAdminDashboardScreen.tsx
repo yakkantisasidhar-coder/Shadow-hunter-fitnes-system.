@@ -172,29 +172,19 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
 
   return (
     <div className="space-y-6 pb-2">
-      {/* Premium Hero Banner — Abstract gradients only (zero 3D characters/mascots) */}
+      {/* Authoritative Super Admin Hero — Dark Chocolate & Champagne Gold (grounded, no glow orbs) */}
       <div
-        className="relative overflow-hidden rounded-[28px] p-5 sm:p-7 md:p-8 text-white shadow-[0_20px_50px_-16px_rgba(16,41,77,0.45)] border border-white/15"
+        className="relative overflow-hidden rounded-2xl p-5 sm:p-6 md:p-7 text-white border border-[#D6B15E]/28"
         style={{
           background:
-            'linear-gradient(135deg, #071226 0%, #10294D 48%, #0878F9 100%)'
+            'linear-gradient(135deg, #202124 0%, #382820 58%, #261C16 100%)'
         }}
       >
-        {/* Subtle abstract light orbs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -right-12 w-56 h-56 rounded-full bg-[#559BFF]/25 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-[#0878F9]/20 blur-3xl"
-        />
-
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between lg:items-center gap-5">
+        <div className="relative z-10 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
           <div className="min-w-0 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest border border-white/20">
-                <ShieldCheck size={13} className="text-[#7BC0FF]" />
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#D6B15E]/15 text-[10px] font-bold uppercase tracking-widest border border-[#D6B15E]/35 text-[#D6B15E]">
+                <ShieldCheck size={13} className="text-[#D6B15E]" />
                 <span>Platform Master Clearance</span>
               </div>
               <RoleBadge role="super_admin" size="sm" />
@@ -203,16 +193,16 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
             <h2 className="sh-page-title text-white">
               Central Super Administrator Control Panel
             </h2>
-            <p className="text-xs sm:text-sm text-white/80 mt-2 leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-[#D5D2CE] mt-1.5 leading-relaxed max-w-xl">
               Full platform oversight: User accounts, commercial gym facility authorizations, payout approvals, RBAC grants, and security telemetry.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate('admin-gym-access')}
-              className="sh-press px-4 py-2.5 rounded-2xl bg-white text-[#0878F9] font-extrabold text-xs hover:bg-white/95 transition-all shadow-[0_8px_20px_-6px_rgba(0,0,0,0.28)] flex items-center gap-1.5 whitespace-nowrap"
+              className="sh-press px-4 py-2 rounded-lg bg-[#D6B15E] text-[#151719] font-bold text-xs hover:bg-[#E0BE71] transition-colors flex items-center gap-1.5 whitespace-nowrap"
             >
               <Key size={14} />
               <span>Gym Access Control</span>
@@ -220,15 +210,15 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
             <button
               type="button"
               onClick={() => onNavigate('admin-payouts')}
-              className="sh-press px-4 py-2.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 text-white font-bold text-xs hover:bg-white/25 transition-all whitespace-nowrap flex items-center gap-1.5"
+              className="sh-press px-4 py-2 rounded-lg bg-[#202124]/80 border border-[#A66B3F]/45 text-white font-semibold text-xs hover:bg-[#2C2E33] transition-colors whitespace-nowrap flex items-center gap-1.5"
             >
-              <Landmark size={14} />
+              <Landmark size={14} className="text-[#D6B15E]" />
               <span>Payouts</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('admin-permissions')}
-              className="sh-press px-4 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white font-bold text-xs hover:bg-white/20 transition-all whitespace-nowrap flex items-center gap-1.5"
+              className="sh-press px-4 py-2 rounded-lg bg-[#202124]/60 border border-white/15 text-[#E5E2DD] font-semibold text-xs hover:bg-[#2C2E33] transition-colors whitespace-nowrap flex items-center gap-1.5"
             >
               <ShieldCheck size={14} />
               <span>Role Matrix</span>
@@ -246,7 +236,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
               key={kpi.label}
               type="button"
               onClick={() => onNavigate(kpi.screen)}
-              className="text-left p-4 sm:p-5 rounded-3xl sh-neu-card sh-card-3d sh-press group flex flex-col justify-between gap-3 w-full"
+              className="text-left p-4 rounded-xl sh-neu-card sh-card-3d sh-press group flex flex-col justify-between gap-2.5 w-full"
             >
               <div className="flex items-start justify-between gap-2 w-full">
                 <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-surface-mutedLight dark:text-[#94A6C2] leading-snug">
@@ -306,7 +296,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
                 key={mod.screen}
                 type="button"
                 onClick={() => onNavigate(mod.screen)}
-                className="text-left p-5 rounded-3xl sh-glass sh-card-3d sh-press cursor-pointer flex flex-col justify-between group w-full"
+                className="text-left p-4 sm:p-5 rounded-xl sh-glass sh-card-3d sh-press cursor-pointer flex flex-col justify-between group w-full"
               >
                 <div>
                   <div className={`w-11 h-11 rounded-2xl sh-icon-3d flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform ${mod.color}`}>

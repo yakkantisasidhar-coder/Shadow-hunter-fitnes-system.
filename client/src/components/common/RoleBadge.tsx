@@ -58,7 +58,7 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
   if (normalized === 'super_admin') {
     return (
       <span
-        className={`inline-flex items-center rounded-full font-black uppercase tracking-wider border border-[#D6B15E]/65 bg-gradient-to-r from-[#091426] via-[#152238] to-[#091426] text-[#D6B15E] shadow-[0_0_14px_rgba(214,177,94,0.28)] whitespace-nowrap ${sizeClasses} ${className}`}
+        className={`inline-flex items-center rounded-md font-bold uppercase tracking-wider border border-[#D6B15E]/50 bg-[#382820] text-[#D6B15E] whitespace-nowrap ${sizeClasses} ${className}`}
       >
         <ShieldCheck size={iconSize} className="text-[#D6B15E] shrink-0" />
         <span>Super Admin</span>
@@ -69,9 +69,9 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
   if (normalized === 'gym_owner') {
     return (
       <span
-        className={`inline-flex items-center rounded-full font-black uppercase tracking-wider border border-[#D6B15E]/75 bg-gradient-to-r from-[#155EEF] via-[#10294D] to-[#9E7C2F] text-[#E5EAF2] shadow-[0_2px_14px_rgba(21,94,239,0.40),0_0_10px_rgba(214,177,94,0.32)] whitespace-nowrap ${sizeClasses} ${className}`}
+        className={`inline-flex items-center rounded-md font-bold uppercase tracking-wider border border-[#C47A45]/55 bg-gradient-to-r from-[#382820] to-[#1D2F2A] text-[#F4D9B0] whitespace-nowrap ${sizeClasses} ${className}`}
       >
-        <Crown size={iconSize} className="text-[#D6B15E] fill-[#D6B15E]/30 shrink-0" />
+        <Crown size={iconSize} className="text-[#16A878] shrink-0" />
         <span>Gym Owner</span>
       </span>
     );
@@ -80,9 +80,9 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
   if (normalized === 'trainer') {
     return (
       <span
-        className={`inline-flex items-center rounded-full font-extrabold uppercase tracking-wider border border-[#C5D0DF]/45 bg-gradient-to-r from-[#0878F9] to-[#155EEF] text-[#E5EAF2] shadow-[0_2px_12px_rgba(8,120,249,0.35)] whitespace-nowrap ${sizeClasses} ${className}`}
+        className={`inline-flex items-center rounded-md font-bold uppercase tracking-wider border border-[#2787F5]/45 bg-[#1B2533] text-[#7BB8FF] whitespace-nowrap ${sizeClasses} ${className}`}
       >
-        <Dumbbell size={iconSize} className="text-[#C5D0DF] shrink-0" />
+        <Dumbbell size={iconSize} className="text-[#8055D9] shrink-0" />
         <span>Trainer</span>
       </span>
     );
@@ -91,9 +91,9 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
   if (normalized === 'gym_member') {
     return (
       <span
-        className={`inline-flex items-center rounded-full font-bold uppercase tracking-wider border border-[#C5D0DF]/30 bg-[#10294D] text-[#E5EAF2] whitespace-nowrap ${sizeClasses} ${className}`}
+        className={`inline-flex items-center rounded-md font-bold uppercase tracking-wider border border-[#16A878]/45 bg-[#162924] text-[#5ED8AD] whitespace-nowrap ${sizeClasses} ${className}`}
       >
-        <UserCheck size={iconSize} className="text-[#C5D0DF] shrink-0" />
+        <UserCheck size={iconSize} className="text-[#2787F5] shrink-0" />
         <span>Gym Member</span>
       </span>
     );
@@ -101,9 +101,9 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
 
   return (
     <span
-      className={`inline-flex items-center rounded-full font-bold uppercase tracking-wider border border-[#0878F9]/35 bg-[#152238] text-[#C5D0DF] whitespace-nowrap ${sizeClasses} ${className}`}
+      className={`inline-flex items-center rounded-md font-bold uppercase tracking-wider border border-[#8055D9]/45 bg-[#251E33] text-[#C8B2F5] whitespace-nowrap ${sizeClasses} ${className}`}
     >
-      <User size={iconSize} className="text-[#0878F9] shrink-0" />
+      <User size={iconSize} className="text-[#F07862] shrink-0" />
       <span>Individual</span>
     </span>
   );
