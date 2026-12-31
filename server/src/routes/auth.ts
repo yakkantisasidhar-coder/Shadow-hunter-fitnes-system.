@@ -1011,9 +1011,38 @@ authRouter.post('/reset-password', async (req, res) => {
   return res.json({ message: 'Password has been successfully updated. You may now log in.' });
 });
 
-// Upload / Replace Own Profile Picture (all account types; backend MIME & size validation)
-const ALLOWED_IMAGE_MIME = /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i;
-const MAX_IMAGE_BASE64_LEN = 3 * 1024 * 1024; // ~2.2MB decoded
+// Upload / Replace Own Profile Picture (all account types; backend MIME, magic-byte & size validation)
+const ALLOWED_IMAGE_MIME = /^data:image\/(png|jpeg|jpg|webp|gif|avif|bmp|heic|heif);base64,/i;
+const MAX_IMAGE_BASE64_LEN = 9 * 1024 * 1024; // ~6.75MB decoded (fits safely under 10MB JSON limit)
+
+function hasValidImageMagicBytes(mime: string, buf: Buffer): boolean {
+  if (buf.length < 4) return false;
+  const m = mime.toLowerCase();
+  if (m === 'png') {
+    return buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  }
+  if (m === 'jpeg' || m === 'jpg') {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (m === 'gif') {
+    const hdr = buf.subarray(0, 6).toString('ascii');
+    return hdr === 'GIF87a' || hdr === 'GIF89a';
+  }
+  if (m === 'webp') {
+    return (
+      buf.length >= 12 &&
+      buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buf.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  if (m === 'bmp') {
+    return buf[0] === 0x42 && buf[1] === 0x4d;
+  }
+  if (m === 'avif' || m === 'heic' || m === 'heif') {
+    return buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+  }
+  return false;
+}
 
 function validateImageInput(raw: unknown): { valid: boolean; value?: string; error?: string } {
   if (typeof raw !== 'string' || !raw.trim()) {
@@ -1021,11 +1050,17 @@ function validateImageInput(raw: unknown): { valid: boolean; value?: string; err
   }
   const trimmed = raw.trim();
   if (trimmed.startsWith('data:')) {
-    if (!ALLOWED_IMAGE_MIME.test(trimmed)) {
-      return { valid: false, error: 'Unsupported image format. Allowed: PNG, JPEG, WebP, GIF.' };
+    const match = trimmed.match(ALLOWED_IMAGE_MIME);
+    if (!match) {
+      return { valid: false, error: 'Unsupported image format. Allowed: PNG, JPEG, WebP, GIF, AVIF, BMP, HEIC/HEIF.' };
     }
     if (trimmed.length > MAX_IMAGE_BASE64_LEN) {
-      return { valid: false, error: 'Image file is too large. Maximum allowed size is 2MB.' };
+      return { valid: false, error: 'Image file is too large even after compression. Maximum allowed upload is ~6.5MB.' };
+    }
+    const base64Part = trimmed.slice(match[0].length);
+    const decoded = Buffer.from(base64Part.slice(0, 128), 'base64');
+    if (!hasValidImageMagicBytes(match[1], decoded)) {
+      return { valid: false, error: 'Invalid image file content. Upload a genuine image file.' };
     }
     return { valid: true, value: trimmed };
   }

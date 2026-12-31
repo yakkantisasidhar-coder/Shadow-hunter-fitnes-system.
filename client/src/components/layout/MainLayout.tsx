@@ -33,7 +33,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           onToggleCollapse={() => setCollapsed(!collapsed)}
         />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-4 sm:px-6 md:px-8 md:py-6 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-4 sm:px-6 md:px-8 md:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-8">
           <div key={currentScreen} className="w-full max-w-7xl mx-auto min-w-0 animate-sh-enter">
             {children}
           </div>

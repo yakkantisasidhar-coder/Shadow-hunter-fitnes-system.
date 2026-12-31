@@ -49,50 +49,138 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
   const [targetWeight, setTargetWeight] = useState<number>(user?.targetWeight || 80);
   const [saving, setSaving] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
-  const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [avatarMsg, setAvatarMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+
+  const MAX_RAW_PHOTO_BYTES = 25 * 1024 * 1024; // 25MB raw photo allowed before auto-compression
+  const ALLOWED_IMAGE_EXT = /\.(png|jpe?g|webp|gif|avif|bmp|heic|heif)$/i;
+
+  const compressImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      // Preserve small animated GIFs directly
+      if (file.type === 'image/gif' && file.size <= 4 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Unable to read GIF image file.'));
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Unable to read selected image file.'));
+      reader.onload = () => {
+        const rawDataUrl = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => {
+          // If browser cannot decode (e.g. HEIC on desktop Chrome), fallback if within server size
+          if (rawDataUrl.length <= 8 * 1024 * 1024) {
+            resolve(rawDataUrl);
+          } else {
+            reject(new Error('This image format cannot be previewed or resized in your browser. Please select a JPG, PNG, or WebP photo.'));
+          }
+        };
+        img.onload = () => {
+          try {
+            const maxDim = 1024;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = maxDim / Math.max(width, height);
+              width = Math.max(1, Math.round(width * scale));
+              height = Math.max(1, Math.round(height * scale));
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(rawDataUrl);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+            // Export as high-quality JPEG (or PNG if original PNG & small) for fast mobile uploads
+            const out =
+              file.type === 'image/png' && rawDataUrl.length < 1.5 * 1024 * 1024
+                ? canvas.toDataURL('image/png')
+                : canvas.toDataURL('image/jpeg', 0.86);
+            resolve(out);
+          } catch {
+            resolve(rawDataUrl);
+          }
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
 
   const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-    if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
-      setAvatarMsg('Please select a PNG, JPEG, WebP, or GIF image.');
+    if (!file || avatarBusy) return;
+
+    const hasValidType = /^image\//i.test(file.type);
+    const hasValidExt = ALLOWED_IMAGE_EXT.test(file.name || '');
+    if (!hasValidType && !hasValidExt) {
+      setAvatarMsg({
+        type: 'error',
+        text: 'Please select a valid image file (JPG, PNG, WebP, GIF, AVIF, BMP, or HEIC).'
+      });
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setAvatarMsg('Image must be 2MB or smaller.');
+    if (file.size > MAX_RAW_PHOTO_BYTES) {
+      setAvatarMsg({
+        type: 'error',
+        text: 'Image exceeds the 25MB limit. Please choose a smaller photo.'
+      });
       return;
     }
+
     setAvatarBusy(true);
-    setAvatarMsg(null);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        await api.uploadProfileAvatar(String(reader.result || ''));
-        await refreshUser();
-        setAvatarMsg('Profile picture updated!');
-      } catch (err: any) {
-        setAvatarMsg(err?.message || 'Failed to upload profile picture.');
-      } finally {
-        setAvatarBusy(false);
-      }
-    };
-    reader.onerror = () => {
-      setAvatarMsg('Unable to read selected image file.');
+    setAvatarMsg({ type: 'info', text: 'Preparing preview...' });
+    try {
+      const optimized = await compressImageToDataUrl(file);
+      setAvatarPreview(optimized);
+      setAvatarMsg({ type: 'info', text: 'Preview ready. Tap "Save Photo" to apply.' });
+    } catch (err: any) {
+      setAvatarPreview(null);
+      setAvatarMsg({ type: 'error', text: err?.message || 'Unable to process selected image.' });
+    } finally {
       setAvatarBusy(false);
-    };
-    reader.readAsDataURL(file);
+    }
+  };
+
+  const handleConfirmAvatarUpload = async () => {
+    if (!avatarPreview || avatarBusy) return;
+    setAvatarBusy(true);
+    setAvatarMsg({ type: 'info', text: 'Uploading photo...' });
+    try {
+      await api.uploadProfileAvatar(avatarPreview);
+      await refreshUser();
+      setAvatarPreview(null);
+      setAvatarMsg({ type: 'success', text: 'Profile picture updated!' });
+    } catch (err: any) {
+      setAvatarMsg({ type: 'error', text: err?.message || 'Failed to upload profile picture.' });
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const handleCancelAvatarPreview = () => {
+    if (avatarBusy) return;
+    setAvatarPreview(null);
+    setAvatarMsg(null);
   };
 
   const handleRemoveAvatar = async () => {
+    if (avatarBusy) return;
     setAvatarBusy(true);
-    setAvatarMsg(null);
+    setAvatarMsg({ type: 'info', text: 'Removing photo...' });
     try {
       await api.removeProfileAvatar();
       await refreshUser();
-      setAvatarMsg('Profile picture removed.');
+      setAvatarPreview(null);
+      setAvatarMsg({ type: 'success', text: 'Profile picture removed.' });
     } catch (err: any) {
-      setAvatarMsg(err?.message || 'Failed to remove profile picture.');
+      setAvatarMsg({ type: 'error', text: err?.message || 'Failed to remove profile picture.' });
     } finally {
       setAvatarBusy(false);
     }
@@ -128,37 +216,73 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
           : ''
       }`}>
         <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-5 text-center md:text-left">
-          <div className="flex flex-col items-center space-y-2">
+          <div className="flex flex-col items-center space-y-2.5 shrink-0">
             <img
-              src={user?.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'}
+              src={
+                avatarPreview ||
+                user?.avatarUrl ||
+                user?.customAvatarUrl ||
+                'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'
+              }
               alt="User profile"
-              className="w-20 h-20 rounded-full object-cover ring-4 ring-primary/30 shadow-lg"
+              className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shadow-lg transition-all ${
+                avatarPreview ? 'ring-4 ring-amber-400/70' : 'ring-4 ring-primary/30'
+              }`}
             />
-            <div className="flex items-center space-x-1.5">
-              <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold hover:bg-primary hover:text-white transition-colors">
-                {avatarBusy ? 'Uploading...' : 'Upload Photo'}
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  onChange={handleAvatarSelected}
-                  disabled={avatarBusy}
-                  className="hidden"
-                />
-              </label>
-              {user?.avatarUrl && (
+            {avatarPreview ? (
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <button
                   type="button"
-                  onClick={handleRemoveAvatar}
+                  onClick={handleConfirmAvatarUpload}
                   disabled={avatarBusy}
-                  className="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 text-[10px] font-bold hover:bg-rose-500 hover:text-white transition-colors"
+                  className="sh-press px-3 py-1.5 rounded-xl gradient-btn-primary text-white text-[10px] font-bold disabled:opacity-50"
                 >
-                  Remove
+                  {avatarBusy ? 'Saving...' : 'Save Photo'}
                 </button>
-              )}
-            </div>
+                <button
+                  type="button"
+                  onClick={handleCancelAvatarPreview}
+                  disabled={avatarBusy}
+                  className="sh-press px-2.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-[10px] font-bold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <label className="sh-press cursor-pointer px-3 py-1.5 rounded-xl bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold hover:bg-primary hover:text-white transition-colors">
+                  {avatarBusy ? 'Processing...' : user?.avatarUrl || user?.customAvatarUrl ? 'Change Photo' : 'Upload Photo'}
+                  <input
+                    type="file"
+                    accept="image/*,.heic,.heif,.avif,.bmp,.webp,.png,.jpg,.jpeg,.gif"
+                    onChange={handleAvatarSelected}
+                    disabled={avatarBusy}
+                    className="hidden"
+                  />
+                </label>
+                {(user?.avatarUrl || user?.customAvatarUrl) && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveAvatar}
+                    disabled={avatarBusy}
+                    className="sh-press px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 text-[10px] font-bold hover:bg-rose-500 hover:text-white transition-colors disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            )}
             {avatarMsg && (
-              <span className="text-[10px] font-bold text-primary max-w-[160px] text-center">
-                {avatarMsg}
+              <span
+                className={`text-[10px] font-bold max-w-[190px] text-center leading-snug ${
+                  avatarMsg.type === 'error'
+                    ? 'text-rose-500'
+                    : avatarMsg.type === 'success'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-[#0878F9]'
+                }`}
+              >
+                {avatarMsg.text}
               </span>
             )}
           </div>

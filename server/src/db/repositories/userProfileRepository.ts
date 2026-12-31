@@ -276,7 +276,7 @@ export const userProfileRepository = {
         `UPDATE public.user_profiles
          SET ${updates.join(', ')}
          WHERE user_id = $1
-         RETURNING id, user_id, email, full_name, role, sub_roles, subscription_tier,
+         RETURNING id, user_id, sh_id, email, full_name, role, sub_roles, subscription_tier,
                    custom_avatar_url, public_profile_enabled, public_display_name, public_bio,
                    privacy_settings, district_rank, state_rank, national_rank, created_at, updated_at`,
         values

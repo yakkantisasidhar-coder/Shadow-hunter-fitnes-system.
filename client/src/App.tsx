@@ -1,93 +1,108 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { MainLayout } from './components/layout/MainLayout';
 import { BrandLogo } from './components/ui/BrandLogo';
 import { UserProfile } from './types';
 
-// Auth Screens (1-4 + verification/reset)
+// Keep primary AuthScreen eager for fastest initial sign-in render
 import { AuthScreen } from './screens/auth/AuthScreen';
-import { LoginScreen } from './screens/auth/LoginScreen';
-import { RegisterScreen } from './screens/auth/RegisterScreen';
-import { ForgotPasswordScreen } from './screens/auth/ForgotPasswordScreen';
-import { ResetPasswordScreen } from './screens/auth/ResetPasswordScreen';
-import { VerifyEmailScreen } from './screens/auth/VerifyEmailScreen';
-import { OnboardingScreen } from './screens/auth/OnboardingScreen';
 
-// Home & Workouts (5-11)
-import { HomeScreen } from './screens/dashboard/HomeScreen';
-import { WorkoutDashboardScreen } from './screens/workouts/WorkoutDashboardScreen';
-import { ExerciseLibraryScreen } from './screens/workouts/ExerciseLibraryScreen';
-import { ExerciseDetailsScreen } from './screens/workouts/ExerciseDetailsScreen';
-import { WorkoutProgramsScreen } from './screens/workouts/WorkoutProgramsScreen';
-import { WorkoutPlayerScreen } from './screens/workouts/WorkoutPlayerScreen';
-import { WorkoutHistoryScreen } from './screens/workouts/WorkoutHistoryScreen';
+// Lazy-loaded Auth secondary screens
+const LoginScreen = lazy(() => import('./screens/auth/LoginScreen').then((m) => ({ default: m.LoginScreen })));
+const RegisterScreen = lazy(() => import('./screens/auth/RegisterScreen').then((m) => ({ default: m.RegisterScreen })));
+const ForgotPasswordScreen = lazy(() => import('./screens/auth/ForgotPasswordScreen').then((m) => ({ default: m.ForgotPasswordScreen })));
+const ResetPasswordScreen = lazy(() => import('./screens/auth/ResetPasswordScreen').then((m) => ({ default: m.ResetPasswordScreen })));
+const VerifyEmailScreen = lazy(() => import('./screens/auth/VerifyEmailScreen').then((m) => ({ default: m.VerifyEmailScreen })));
+const OnboardingScreen = lazy(() => import('./screens/auth/OnboardingScreen').then((m) => ({ default: m.OnboardingScreen })));
 
-// Nutrition (12-14)
-import { NutritionDashboardScreen } from './screens/nutrition/NutritionDashboardScreen';
-import { MealPlannerScreen } from './screens/nutrition/MealPlannerScreen';
-import { FoodLoggingScreen } from './screens/nutrition/FoodLoggingScreen';
+// Home & Workouts (lazy-loaded chunks)
+const HomeScreen = lazy(() => import('./screens/dashboard/HomeScreen').then((m) => ({ default: m.HomeScreen })));
+const WorkoutDashboardScreen = lazy(() => import('./screens/workouts/WorkoutDashboardScreen').then((m) => ({ default: m.WorkoutDashboardScreen })));
+const ExerciseLibraryScreen = lazy(() => import('./screens/workouts/ExerciseLibraryScreen').then((m) => ({ default: m.ExerciseLibraryScreen })));
+const ExerciseDetailsScreen = lazy(() => import('./screens/workouts/ExerciseDetailsScreen').then((m) => ({ default: m.ExerciseDetailsScreen })));
+const WorkoutProgramsScreen = lazy(() => import('./screens/workouts/WorkoutProgramsScreen').then((m) => ({ default: m.WorkoutProgramsScreen })));
+const WorkoutPlayerScreen = lazy(() => import('./screens/workouts/WorkoutPlayerScreen').then((m) => ({ default: m.WorkoutPlayerScreen })));
+const WorkoutHistoryScreen = lazy(() => import('./screens/workouts/WorkoutHistoryScreen').then((m) => ({ default: m.WorkoutHistoryScreen })));
 
-// AI Coach (15)
-import { AiCoachScreen } from './screens/ai/AiCoachScreen';
+// Nutrition
+const NutritionDashboardScreen = lazy(() => import('./screens/nutrition/NutritionDashboardScreen').then((m) => ({ default: m.NutritionDashboardScreen })));
+const MealPlannerScreen = lazy(() => import('./screens/nutrition/MealPlannerScreen').then((m) => ({ default: m.MealPlannerScreen })));
+const FoodLoggingScreen = lazy(() => import('./screens/nutrition/FoodLoggingScreen').then((m) => ({ default: m.FoodLoggingScreen })));
 
-// Progress & Body (16-22)
-import { ProgressDashboardScreen } from './screens/progress/ProgressDashboardScreen';
-import { BodyMeasurementsScreen } from './screens/progress/BodyMeasurementsScreen';
-import { ProgressPhotosScreen } from './screens/progress/ProgressPhotosScreen';
-import { FitnessChallengesScreen } from './screens/challenges/FitnessChallengesScreen';
-import { AchievementsScreen } from './screens/challenges/AchievementsScreen';
-import { ActivitiesScreen } from './screens/activities/ActivitiesScreen';
-import { ProfileScreen } from './screens/profile/ProfileScreen';
-import { BodyVisualizerScreen } from './screens/progress/BodyVisualizerScreen';
+// AI Coach
+const AiCoachScreen = lazy(() => import('./screens/ai/AiCoachScreen').then((m) => ({ default: m.AiCoachScreen })));
 
-// Gym & Community (23-30)
-import { GymDashboardScreen } from './screens/gym/GymDashboardScreen';
-import { GymRegistrationScreen } from './screens/gym/GymRegistrationScreen';
-import { GymManagementScreen } from './screens/gym/GymManagementScreen';
-import { GymMemberManagementScreen } from './screens/gym/GymMemberManagementScreen';
-import { GymTrainerManagementScreen } from './screens/gym/GymTrainerManagementScreen';
-import { GymCompetitionsScreen } from './screens/gym/GymCompetitionsScreen';
-import { LeaderboardsScreen } from './screens/gym/LeaderboardsScreen';
-import { GymCommunityScreen } from './screens/gym/GymCommunityScreen';
-import { GymBillingScreen } from './screens/gym/GymBillingScreen';
-import { GymPaymentManagementScreen } from './screens/gym/GymPaymentManagementScreen';
-import { GymPayoutDetailsScreen } from './screens/gym/GymPayoutDetailsScreen';
-import { GymFinancialsScreen } from './screens/gym/GymFinancialsScreen';
-import { GymOperationsScreen } from './screens/gym/GymOperationsScreen';
-import { GymPersonalTrainingScreen } from './screens/gym/GymPersonalTrainingScreen';
-import { GymBrandingScreen } from './screens/gym/GymBrandingScreen';
-import { GymWhatsAppCommunicationScreen } from './screens/gym/GymWhatsAppCommunicationScreen';
+// Progress & Body
+const ProgressDashboardScreen = lazy(() => import('./screens/progress/ProgressDashboardScreen').then((m) => ({ default: m.ProgressDashboardScreen })));
+const BodyMeasurementsScreen = lazy(() => import('./screens/progress/BodyMeasurementsScreen').then((m) => ({ default: m.BodyMeasurementsScreen })));
+const ProgressPhotosScreen = lazy(() => import('./screens/progress/ProgressPhotosScreen').then((m) => ({ default: m.ProgressPhotosScreen })));
+const FitnessChallengesScreen = lazy(() => import('./screens/challenges/FitnessChallengesScreen').then((m) => ({ default: m.FitnessChallengesScreen })));
+const AchievementsScreen = lazy(() => import('./screens/challenges/AchievementsScreen').then((m) => ({ default: m.AchievementsScreen })));
+const ActivitiesScreen = lazy(() => import('./screens/activities/ActivitiesScreen').then((m) => ({ default: m.ActivitiesScreen })));
+const ProfileScreen = lazy(() => import('./screens/profile/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const BodyVisualizerScreen = lazy(() => import('./screens/progress/BodyVisualizerScreen').then((m) => ({ default: m.BodyVisualizerScreen })));
+
+// Gym & Community
+const GymDashboardScreen = lazy(() => import('./screens/gym/GymDashboardScreen').then((m) => ({ default: m.GymDashboardScreen })));
+const GymRegistrationScreen = lazy(() => import('./screens/gym/GymRegistrationScreen').then((m) => ({ default: m.GymRegistrationScreen })));
+const GymManagementScreen = lazy(() => import('./screens/gym/GymManagementScreen').then((m) => ({ default: m.GymManagementScreen })));
+const GymMemberManagementScreen = lazy(() => import('./screens/gym/GymMemberManagementScreen').then((m) => ({ default: m.GymMemberManagementScreen })));
+const GymTrainerManagementScreen = lazy(() => import('./screens/gym/GymTrainerManagementScreen').then((m) => ({ default: m.GymTrainerManagementScreen })));
+const GymCompetitionsScreen = lazy(() => import('./screens/gym/GymCompetitionsScreen').then((m) => ({ default: m.GymCompetitionsScreen })));
+const LeaderboardsScreen = lazy(() => import('./screens/gym/LeaderboardsScreen').then((m) => ({ default: m.LeaderboardsScreen })));
+const GymCommunityScreen = lazy(() => import('./screens/gym/GymCommunityScreen').then((m) => ({ default: m.GymCommunityScreen })));
+const GymBillingScreen = lazy(() => import('./screens/gym/GymBillingScreen').then((m) => ({ default: m.GymBillingScreen })));
+const GymPaymentManagementScreen = lazy(() => import('./screens/gym/GymPaymentManagementScreen').then((m) => ({ default: m.GymPaymentManagementScreen })));
+const GymPayoutDetailsScreen = lazy(() => import('./screens/gym/GymPayoutDetailsScreen').then((m) => ({ default: m.GymPayoutDetailsScreen })));
+const GymFinancialsScreen = lazy(() => import('./screens/gym/GymFinancialsScreen').then((m) => ({ default: m.GymFinancialsScreen })));
+const GymOperationsScreen = lazy(() => import('./screens/gym/GymOperationsScreen').then((m) => ({ default: m.GymOperationsScreen })));
+const GymPersonalTrainingScreen = lazy(() => import('./screens/gym/GymPersonalTrainingScreen').then((m) => ({ default: m.GymPersonalTrainingScreen })));
+const GymBrandingScreen = lazy(() => import('./screens/gym/GymBrandingScreen').then((m) => ({ default: m.GymBrandingScreen })));
+const GymWhatsAppCommunicationScreen = lazy(() => import('./screens/gym/GymWhatsAppCommunicationScreen').then((m) => ({ default: m.GymWhatsAppCommunicationScreen })));
 
 // Trainer Dashboard
-import { TrainerDashboardScreen } from './screens/trainer/TrainerDashboardScreen';
+const TrainerDashboardScreen = lazy(() => import('./screens/trainer/TrainerDashboardScreen').then((m) => ({ default: m.TrainerDashboardScreen })));
 
-// Subscriptions & Payments (30-31)
-import { SubscriptionPlansScreen } from './screens/subscriptions/SubscriptionPlansScreen';
-import { PaymentHistoryScreen } from './screens/subscriptions/PaymentHistoryScreen';
+// Subscriptions & Payments
+const SubscriptionPlansScreen = lazy(() => import('./screens/subscriptions/SubscriptionPlansScreen').then((m) => ({ default: m.SubscriptionPlansScreen })));
+const PaymentHistoryScreen = lazy(() => import('./screens/subscriptions/PaymentHistoryScreen').then((m) => ({ default: m.PaymentHistoryScreen })));
 
-// Settings & Notifications (32-34)
-import { NotificationsScreen } from './screens/settings/NotificationsScreen';
-import { AccountSettingsScreen } from './screens/settings/AccountSettingsScreen';
-import { PrivacySecurityScreen } from './screens/settings/PrivacySecurityScreen';
+// Settings & Notifications
+const NotificationsScreen = lazy(() => import('./screens/settings/NotificationsScreen').then((m) => ({ default: m.NotificationsScreen })));
+const AccountSettingsScreen = lazy(() => import('./screens/settings/AccountSettingsScreen').then((m) => ({ default: m.AccountSettingsScreen })));
+const PrivacySecurityScreen = lazy(() => import('./screens/settings/PrivacySecurityScreen').then((m) => ({ default: m.PrivacySecurityScreen })));
 
-// Super Admin (35-41)
-import { SuperAdminDashboardScreen } from './screens/admin/SuperAdminDashboardScreen';
-import { AdminPayoutManagementScreen } from './screens/admin/AdminPayoutManagementScreen';
-import { UserAdministrationScreen } from './screens/admin/UserAdministrationScreen';
-import { GymAdministrationScreen } from './screens/admin/GymAdministrationScreen';
-import { PermissionManagementScreen } from './screens/admin/PermissionManagementScreen';
-import { PlatformAnalyticsScreen } from './screens/admin/PlatformAnalyticsScreen';
-import { AuditLogsScreen } from './screens/admin/AuditLogsScreen';
-import { GymAccessControlScreen } from './screens/admin/GymAccessControlScreen';
-import { AdminGymNetworkScreen } from './screens/admin/AdminGymNetworkScreen';
-import { AdminMyTeamScreen } from './screens/admin/AdminMyTeamScreen';
-import { SuperHostSubscriptionCentreScreen } from './screens/admin/SuperHostSubscriptionCentreScreen';
+// Super Admin
+const SuperAdminDashboardScreen = lazy(() => import('./screens/admin/SuperAdminDashboardScreen').then((m) => ({ default: m.SuperAdminDashboardScreen })));
+const AdminPayoutManagementScreen = lazy(() => import('./screens/admin/AdminPayoutManagementScreen').then((m) => ({ default: m.AdminPayoutManagementScreen })));
+const UserAdministrationScreen = lazy(() => import('./screens/admin/UserAdministrationScreen').then((m) => ({ default: m.UserAdministrationScreen })));
+const GymAdministrationScreen = lazy(() => import('./screens/admin/GymAdministrationScreen').then((m) => ({ default: m.GymAdministrationScreen })));
+const PermissionManagementScreen = lazy(() => import('./screens/admin/PermissionManagementScreen').then((m) => ({ default: m.PermissionManagementScreen })));
+const PlatformAnalyticsScreen = lazy(() => import('./screens/admin/PlatformAnalyticsScreen').then((m) => ({ default: m.PlatformAnalyticsScreen })));
+const AuditLogsScreen = lazy(() => import('./screens/admin/AuditLogsScreen').then((m) => ({ default: m.AuditLogsScreen })));
+const GymAccessControlScreen = lazy(() => import('./screens/admin/GymAccessControlScreen').then((m) => ({ default: m.GymAccessControlScreen })));
+const AdminGymNetworkScreen = lazy(() => import('./screens/admin/AdminGymNetworkScreen').then((m) => ({ default: m.AdminGymNetworkScreen })));
+const AdminMyTeamScreen = lazy(() => import('./screens/admin/AdminMyTeamScreen').then((m) => ({ default: m.AdminMyTeamScreen })));
+const SuperHostSubscriptionCentreScreen = lazy(() => import('./screens/admin/SuperHostSubscriptionCentreScreen').then((m) => ({ default: m.SuperHostSubscriptionCentreScreen })));
 
 // Public Profiles
-import { PublicGymProfileScreen } from './screens/public/PublicGymProfileScreen';
-import { PublicTrainerProfileScreen } from './screens/public/PublicTrainerProfileScreen';
-import { PublicMemberProfileScreen } from './screens/public/PublicMemberProfileScreen';
+const PublicGymProfileScreen = lazy(() => import('./screens/public/PublicGymProfileScreen').then((m) => ({ default: m.PublicGymProfileScreen })));
+const PublicTrainerProfileScreen = lazy(() => import('./screens/public/PublicTrainerProfileScreen').then((m) => ({ default: m.PublicTrainerProfileScreen })));
+const PublicMemberProfileScreen = lazy(() => import('./screens/public/PublicMemberProfileScreen').then((m) => ({ default: m.PublicMemberProfileScreen })));
+
+const ScreenLoadingFallback: React.FC = () => (
+  <div className="space-y-4 py-2" role="status" aria-label="Loading screen">
+    <div className="h-28 w-full rounded-3xl sh-skeleton" />
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="h-24 rounded-2xl sh-skeleton" />
+      <div className="h-24 rounded-2xl sh-skeleton" />
+      <div className="h-24 rounded-2xl sh-skeleton" />
+      <div className="h-24 rounded-2xl sh-skeleton" />
+    </div>
+    <div className="h-44 w-full rounded-3xl sh-skeleton" />
+  </div>
+);
 
 function resolveDefaultDashboard(u: UserProfile): string {
   if (u.role === 'super_admin') return 'admin';
@@ -208,22 +223,22 @@ function AppContent() {
 
   // Standalone Fullscreen Auth Routes (Screens 1 to 4 + verification/reset)
   if (currentScreen === 'login') {
-    return <LoginScreen onNavigate={navigate} />;
+    return <Suspense fallback={<ScreenLoadingFallback />}><LoginScreen onNavigate={navigate} /></Suspense>;
   }
   if (currentScreen === 'register') {
-    return <RegisterScreen onNavigate={navigate} />;
+    return <Suspense fallback={<ScreenLoadingFallback />}><RegisterScreen onNavigate={navigate} /></Suspense>;
   }
   if (currentScreen === 'forgot-password') {
-    return <ForgotPasswordScreen onNavigate={navigate} />;
+    return <Suspense fallback={<ScreenLoadingFallback />}><ForgotPasswordScreen onNavigate={navigate} /></Suspense>;
   }
   if (currentScreen === 'reset-password') {
-    return <ResetPasswordScreen onNavigate={navigate} token={screenParam} />;
+    return <Suspense fallback={<ScreenLoadingFallback />}><ResetPasswordScreen onNavigate={navigate} token={screenParam} /></Suspense>;
   }
   if (currentScreen === 'verify-email') {
-    return <VerifyEmailScreen onNavigate={navigate} token={screenParam} />;
+    return <Suspense fallback={<ScreenLoadingFallback />}><VerifyEmailScreen onNavigate={navigate} token={screenParam} /></Suspense>;
   }
   if (currentScreen === 'onboarding') {
-    return <OnboardingScreen onNavigate={navigate} />;
+    return <Suspense fallback={<ScreenLoadingFallback />}><OnboardingScreen onNavigate={navigate} /></Suspense>;
   }
 
   // Active Screen Switcher for Main App
@@ -371,7 +386,9 @@ function AppContent() {
 
   return (
     <MainLayout currentScreen={currentScreen} onNavigate={navigate}>
-      {renderScreen()}
+      <Suspense fallback={<ScreenLoadingFallback />}>
+        {renderScreen()}
+      </Suspense>
     </MainLayout>
   );
 }
