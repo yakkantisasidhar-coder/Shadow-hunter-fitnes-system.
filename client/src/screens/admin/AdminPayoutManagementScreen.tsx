@@ -53,37 +53,37 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center gap-2">
-            <Landmark className="text-primary" size={24} />
+          <h2 className="sh-section-title font-bold text-[#202124] dark:text-white flex items-center gap-2">
+            <Landmark className="text-[#A66B3F] dark:text-[#D6B15E]" size={22} strokeWidth={1.75} />
             <span>Gym Payout Management</span>
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
             Review masked gym bank registrations, approve payout eligibility, and audit settlement transfers.
           </p>
         </div>
         <button
           onClick={loadAll}
-          className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center gap-1.5 hover:border-primary"
+          className="sh-press px-4 py-2 rounded-lg border border-[#E3DDD4] dark:border-[#34383E] bg-[#FFFEFC] dark:bg-[#202124] text-xs font-semibold flex items-center gap-1.5 hover:border-[#D6B15E]/60 transition-colors"
         >
-          <RefreshCw size={14} />
+          <RefreshCw size={14} strokeWidth={1.75} />
           <span>Refresh</span>
         </button>
       </div>
 
       {providerStatus && (
-        <div className="p-4 rounded-2xl bg-[#F3F7FF] dark:bg-[#10294D] border border-[#0878F9]/25 text-xs">
-          <strong className="text-[#10294D] dark:text-white">Active Settlement Mode:</strong>{' '}
-          <span className="uppercase font-mono text-[#0878F9] font-bold">{providerStatus.activeProvider}</span>
-          <p className="text-[#5B6B82] dark:text-[#94A6C2] mt-1">{providerStatus.notice}</p>
+        <div className="p-4 rounded-xl bg-[#EFEBE4] dark:bg-[#241E19] border border-[#C47A45]/30 text-xs">
+          <strong className="text-[#202124] dark:text-white">Active Settlement Mode:</strong>{' '}
+          <span className="sh-id uppercase text-[#A66B3F] dark:text-[#D6B15E]">{providerStatus.activeProvider}</span>
+          <p className="text-[#57534E] dark:text-[#B5B0AA] mt-1">{providerStatus.notice}</p>
         </div>
       )}
 
       {msg && (
         <div
-          className={`p-3.5 rounded-2xl text-xs font-bold border ${
+          className={`p-3.5 rounded-xl text-xs font-semibold border ${
             msg.type === 'success'
-              ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
-              : 'bg-rose-500/10 text-rose-600 border-rose-500/20'
+              ? 'bg-[#16A878]/10 text-[#16A878] border-[#16A878]/25'
+              : 'bg-[#F07862]/10 text-[#F07862] border-[#F07862]/25'
           }`}
         >
           {msg.text}
@@ -91,12 +91,14 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
       )}
 
       {/* Review Queue */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
-        <h3 className="text-sm font-black">Gym Bank Account Verification Queue ({accounts.length})</h3>
+      <div className="sh-exec-panel p-5 sm:p-6 space-y-4">
+        <h3 className="font-heading text-sm font-semibold text-[#202124] dark:text-white">
+          Gym Bank Account Verification Queue ({accounts.length})
+        </h3>
         {loading ? (
-          <p className="text-xs text-surface-mutedLight">Loading accounts...</p>
+          <p className="text-xs text-[#77736E] dark:text-[#9A9590]">Loading accounts...</p>
         ) : accounts.length === 0 ? (
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+          <p className="text-xs text-[#77736E] dark:text-[#9A9590]">
             No gym payout bank accounts have been submitted yet.
           </p>
         ) : (
@@ -104,7 +106,7 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
             {accounts.map((acc) => (
               <div
                 key={acc.gymId}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-3"
+                className="p-4 rounded-xl bg-[#F6F4F0] dark:bg-[#181A1D] border border-[#E3DDD4] dark:border-[#2E3136] space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>

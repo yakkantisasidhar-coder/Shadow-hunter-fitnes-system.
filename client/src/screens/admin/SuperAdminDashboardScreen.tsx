@@ -54,9 +54,9 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       action: 'Manage Accounts',
       screen: 'admin-users',
       icon: Users,
-      iconBg: 'bg-[#0878F9]/12 text-[#0878F9]',
-      accent: 'text-[#0878F9]',
-      barColor: 'from-[#0878F9] to-[#559BFF]',
+      iconBg: 'bg-[#2787F5]/12 text-[#2787F5] border border-[#2787F5]/20',
+      accent: 'text-[#202124] dark:text-white',
+      barColor: 'from-[#2787F5] to-[#5AA4FA]',
       barWidth: totalUsers > 0 ? 'w-[78%]' : 'w-[12%]'
     },
     {
@@ -66,9 +66,9 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       action: 'Inspect Gyms',
       screen: 'admin-gyms',
       icon: Building2,
-      iconBg: 'bg-[#10294D]/10 dark:bg-white/10 text-[#10294D] dark:text-[#7BC0FF]',
-      accent: 'text-[#101C32] dark:text-white',
-      barColor: 'from-[#10294D] to-[#0878F9]',
+      iconBg: 'bg-[#C47A45]/12 text-[#A66B3F] dark:text-[#D6B15E] border border-[#C47A45]/25',
+      accent: 'text-[#202124] dark:text-white',
+      barColor: 'from-[#A66B3F] to-[#D6B15E]',
       barWidth: activeGyms > 0 ? 'w-[62%]' : 'w-[12%]'
     },
     {
@@ -78,9 +78,9 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       action: 'Revenue Analytics',
       screen: 'admin-analytics',
       icon: IndianRupee,
-      iconBg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
-      accent: 'text-emerald-600 dark:text-emerald-400',
-      barColor: 'from-emerald-500 to-teal-400',
+      iconBg: 'bg-[#16A878]/12 text-[#16A878] border border-[#16A878]/25',
+      accent: 'text-[#16A878]',
+      barColor: 'from-[#16A878] to-[#3CC596]',
       barWidth: totalRevenueInr > 0 ? 'w-[84%]' : 'w-[12%]'
     },
     {
@@ -90,9 +90,9 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       action: 'View Telemetry',
       screen: 'admin-audit-logs',
       icon: Activity,
-      iconBg: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
-      accent: 'text-[#0878F9] dark:text-sky-400',
-      barColor: 'from-sky-500 to-[#0878F9]',
+      iconBg: 'bg-[#D6B15E]/14 text-[#A66B3F] dark:text-[#D6B15E] border border-[#D6B15E]/28',
+      accent: 'text-[#202124] dark:text-[#D6B15E]',
+      barColor: 'from-[#C47A45] to-[#D6B15E]',
       barWidth: totalWorkouts > 0 ? 'w-[70%]' : 'w-[12%]'
     }
   ];
@@ -172,14 +172,23 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
 
   return (
     <div className="space-y-6 pb-2">
-      {/* Authoritative Super Admin Hero — Dark Chocolate & Champagne Gold (grounded, no glow orbs) */}
+      {/* Executive Super Admin Hero — Metallic Charcoal, Dark Chocolate & Champagne Gold */}
       <div
         className="relative overflow-hidden rounded-2xl p-5 sm:p-6 md:p-7 text-white border border-[#D6B15E]/28"
         style={{
           background:
-            'linear-gradient(135deg, #202124 0%, #382820 58%, #261C16 100%)'
+            'linear-gradient(135deg, #1B1D20 0%, #242220 42%, #382820 100%)'
         }}
       >
+        {/* Fine metallic top edge rule */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[1px]"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent 0%, rgba(214,177,94,0.65) 45%, rgba(196,122,69,0.35) 75%, transparent 100%)'
+          }}
+        />
         <div className="relative z-10 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 mb-2.5">
@@ -236,40 +245,40 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
               key={kpi.label}
               type="button"
               onClick={() => onNavigate(kpi.screen)}
-              className="text-left p-4 rounded-xl sh-neu-card sh-card-3d sh-press group flex flex-col justify-between gap-2.5 w-full"
+              className="sh-exec-panel sh-press text-left p-4 group flex flex-col justify-between gap-2.5 w-full hover:border-[#D6B15E]/40 transition-colors"
             >
               <div className="flex items-start justify-between gap-2 w-full">
-                <span className="text-[10px] sm:text-[11px] uppercase font-bold tracking-wider text-surface-mutedLight dark:text-[#94A6C2] leading-snug">
+                <span className="font-ui text-[10px] sm:text-[11px] uppercase font-semibold tracking-wider text-[#77736E] dark:text-[#9A9590] leading-snug">
                   {kpi.label}
                 </span>
-                <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
-                  <Icon size={17} />
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
+                  <Icon size={16} strokeWidth={1.75} />
                 </div>
               </div>
 
               <div>
                 {kpi.value === null ? (
-                  <div className="h-7 w-20 rounded-lg sh-skeleton" />
+                  <div className="h-7 w-20 rounded-md sh-skeleton" />
                 ) : (
                   <span className={`font-display text-2xl sm:text-[28px] font-bold tracking-tight tabular-nums leading-tight block ${kpi.accent}`}>
                     {kpi.value}
                   </span>
                 )}
-                <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] block mt-0.5">
+                <span className="text-[11px] text-[#77736E] dark:text-[#9A9590] block mt-0.5">
                   {kpi.sub || '\u00A0'}
                 </span>
               </div>
 
-              {/* Subtle animated progress indicator */}
+              {/* Refined thin progress indicator */}
               <div className="space-y-2 w-full">
-                <div className="h-1.5 w-full rounded-full bg-[#E6EEFF] dark:bg-white/10 overflow-hidden">
+                <div className="h-1 w-full rounded-full bg-[#ECE7DF] dark:bg-[#2E3136] overflow-hidden">
                   <div
                     className={`sh-progress-fill h-full rounded-full bg-gradient-to-r ${kpi.barColor} ${kpi.barWidth}`}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#0878F9] dark:text-[#7BC0FF]">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#A66B3F] dark:text-[#D6B15E]">
                   <span className="truncate">{kpi.action}</span>
-                  <ArrowRight size={13} className="shrink-0 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight size={13} strokeWidth={1.85} className="shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>
             </button>
@@ -277,18 +286,21 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
         })}
       </div>
 
+      {/* Executive Section Divider */}
+      <div className="sh-exec-divider" />
+
       {/* Console Modules Section */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-xs font-black uppercase tracking-wider text-[#5B6B82] dark:text-[#94A6C2]">
+        <div className="flex items-center justify-between px-0.5">
+          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-[#77736E] dark:text-[#B5B0AA]">
             Administration Consoles
           </h3>
-          <span className="text-[11px] font-semibold text-[#7C8CA4]">
+          <span className="font-mono text-[11px] font-semibold text-[#A66B3F] dark:text-[#D6B15E]">
             {modules.length} Modules
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
           {modules.map((mod) => {
             const Icon = mod.icon;
             return (
@@ -296,23 +308,23 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
                 key={mod.screen}
                 type="button"
                 onClick={() => onNavigate(mod.screen)}
-                className="text-left p-4 sm:p-5 rounded-xl sh-glass sh-card-3d sh-press cursor-pointer flex flex-col justify-between group w-full"
+                className="sh-exec-panel sh-press text-left p-4 sm:p-5 cursor-pointer flex flex-col justify-between group w-full hover:border-[#D6B15E]/38 transition-colors"
               >
                 <div>
-                  <div className={`w-11 h-11 rounded-2xl sh-icon-3d flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform ${mod.color}`}>
-                    <Icon size={21} />
+                  <div className={`w-10 h-10 rounded-lg sh-icon-3d flex items-center justify-center mb-3 ${mod.color}`}>
+                    <Icon size={19} strokeWidth={1.75} />
                   </div>
-                  <h4 className="sh-card-title text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
+                  <h4 className="sh-card-title text-[#202124] dark:text-white group-hover:text-[#A66B3F] dark:group-hover:text-[#D6B15E] transition-colors">
                     {mod.title}
                   </h4>
-                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1.5 leading-relaxed">
                     {mod.desc}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-surface-borderLight/70 dark:border-white/10 flex items-center justify-between text-xs font-bold text-[#0878F9] dark:text-[#7BC0FF] w-full">
+                <div className="mt-4 pt-3 border-t border-[#E3DDD4] dark:border-[#2E3136] flex items-center justify-between text-xs font-semibold text-[#A66B3F] dark:text-[#D6B15E] w-full">
                   <span>Open Console</span>
-                  <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight size={14} strokeWidth={1.85} className="group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </button>
             );

@@ -47,31 +47,33 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
           </button>
-          <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
+          <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
             Gym Facility Approvals & Licensing
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
             Authorizing partner facilities, commercial join codes, and partnership tier compliance.
           </p>
         </div>
 
         <button
           onClick={() => onNavigate('gym-register')}
-          className="px-4 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold"
+          className="sh-press px-4 py-2 rounded-lg gradient-btn-primary text-white text-xs font-semibold"
         >
           + Register Gym
         </button>
       </div>
 
+      <div className="sh-exec-divider" />
+
       {/* Gym Table */}
-      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+      <div className="sh-exec-panel overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-xs">Loading gym directories...</div>
+          <div className="p-8 text-center text-xs text-[#77736E] dark:text-[#9A9590]">Loading gym directories...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
+                <tr className="sh-exec-table-head font-ui font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-3 px-4">Facility Name</th>
                   <th className="py-3 px-4">Location</th>
                   <th className="py-3 px-4">Join Code</th>
@@ -82,7 +84,7 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
                   <th className="py-3 px-4 text-right">Administrative Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
+              <tbody className="divide-y divide-[#E3DDD4] dark:divide-[#2E3136]">
                 {gyms.map((g) => (
                   <tr key={g.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                     <td className="py-3.5 px-4">

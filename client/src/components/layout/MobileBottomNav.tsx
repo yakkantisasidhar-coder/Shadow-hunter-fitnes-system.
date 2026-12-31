@@ -60,12 +60,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
 
   return (
     <div
-      className="md:hidden fixed left-0 right-0 bottom-0 z-40 bg-[#FFFEFC] dark:bg-[#1B1D20] border-t border-[#E3DDD4] dark:border-[#2E3136]"
-      style={{ paddingBottom: 'max(0.35rem, env(safe-area-inset-bottom))' }}
+      className="md:hidden fixed left-0 right-0 bottom-0 z-40 px-2.5 pt-1 pointer-events-none"
+      style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
     >
       <nav
         aria-label="Primary mobile navigation"
-        className="mx-auto w-full max-w-lg px-2 py-1"
+        className="sh-bottom-nav pointer-events-auto mx-auto w-full max-w-md rounded-2xl px-1.5 py-1.5 transition-colors duration-200"
       >
         <div className="flex items-center justify-between gap-1">
           {items.map((item) => {
@@ -78,26 +78,28 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
-                style={
+                className={`relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1.5 px-1 rounded-xl transition-all duration-200 active:scale-[0.96] ${
                   isActive
-                    ? {
-                        color: 'var(--role-accent)',
-                        backgroundColor: 'var(--role-accent-soft)'
-                      }
-                    : undefined
-                }
-                className={`sh-press relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[48px] py-1.5 px-1 rounded-lg transition-colors duration-150 ${
-                  isActive
-                    ? 'font-bold'
-                    : 'text-[#77736E] dark:text-[#9A9590] hover:text-[#202124] dark:hover:text-white'
+                    ? 'sh-bottom-nav-item-active font-bold'
+                    : 'text-[#5C5852] dark:text-[#9A9590] hover:text-[#202124] dark:hover:text-[#E5E2DD] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                 }`}
               >
+                {/* Refined Champagne Gold / Bronze top indicator */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-0 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-gradient-to-r from-[#A66B3F] via-[#D6B15E] to-[#A66B3F] transition-all duration-200 ${
+                    isActive ? 'w-6 opacity-100' : 'w-0 opacity-0'
+                  }`}
+                />
                 <Icon
-                  size={18}
-                  strokeWidth={isActive ? 2.3 : 1.85}
+                  size={19}
+                  strokeWidth={isActive ? 2.1 : 1.65}
+                  className={`transition-transform duration-200 ${
+                    isActive ? 'scale-105 text-[#8C562E] dark:text-[#D6B15E]' : ''
+                  }`}
                 />
                 <span
-                  className={`font-ui text-[10px] mt-1 tracking-tight leading-none truncate max-w-full ${
+                  className={`font-ui text-[10px] mt-1 tracking-wide leading-none truncate max-w-full transition-colors duration-200 ${
                     isActive ? 'font-bold' : 'font-medium'
                   }`}
                 >

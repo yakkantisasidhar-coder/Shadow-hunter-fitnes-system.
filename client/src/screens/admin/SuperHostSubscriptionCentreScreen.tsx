@@ -110,34 +110,36 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
           </button>
-          <div className="flex items-center space-x-2">
-            <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
               Super Host Subscription & Entitlement Control Centre
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+            <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#D6B15E]/15 text-[#A66B3F] dark:text-[#D6B15E] border border-[#D6B15E]/30">
               Master Clearance
             </span>
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
             Centrally lookup gyms by permanent ID or registered email, manage SaaS plan tiers, adjust member/staff limits, and enforce entitlements.
           </p>
         </div>
       </div>
 
       {/* Search Bar */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex items-center space-x-3">
-        <Search size={18} className="text-surface-mutedLight dark:text-[#94A6C2]" />
+      <div className="sh-exec-panel px-4 py-3 flex items-center space-x-3">
+        <Search size={17} strokeWidth={1.75} className="text-[#77736E] dark:text-[#9A9590]" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by Gym Name, Permanent ID (e.g. GYM-000125), Owner Email, or Region..."
-          className="w-full bg-transparent border-none text-xs font-medium focus:outline-none text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight"
+          className="w-full bg-transparent border-none text-xs font-medium focus:outline-none text-[#202124] dark:text-white placeholder:text-[#77736E]"
         />
       </div>
 
+      <div className="sh-exec-divider" />
+
       {/* Gym Subscription Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {gyms.map((item) => {
           const gym = item.gym;
           const ent = item.entitlement;
@@ -146,17 +148,17 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
           return (
             <div
               key={gym.id}
-              className={`p-6 rounded-3xl bg-white dark:bg-[#11203A] border shadow-sm flex flex-col justify-between space-y-4 transition-all ${
+              className={`p-5 rounded-xl flex flex-col justify-between space-y-4 transition-colors ${
                 isSuspended
-                  ? 'border-rose-500/40 bg-rose-500/5'
-                  : 'border-surface-borderLight dark:border-[#1E3459] hover:border-primary/40'
+                  ? 'border border-[#F07862]/45 bg-[#F07862]/8'
+                  : 'sh-exec-panel hover:border-[#D6B15E]/40'
               }`}
             >
               <div>
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="font-mono text-[11px] font-black text-primary px-2 py-0.5 rounded bg-primary/10 flex items-center space-x-1">
+                      <span className="sh-id text-[11px] text-[#A66B3F] dark:text-[#D6B15E] px-2 py-0.5 rounded-md bg-[#D6B15E]/12 border border-[#D6B15E]/25 flex items-center space-x-1">
                         <span>{item.gymPermanentId}</span>
                         <button
                           onClick={() => copyToClipboard(item.gymPermanentId)}

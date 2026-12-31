@@ -88,25 +88,25 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
           <ArrowLeft size={16} />
           <span>Back to Super Admin Dashboard</span>
         </button>
-        <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
+        <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
           Granular RBAC & Role Management
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+        <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
           Server-side role assignment scoped to individual commercial gyms or platform-wide Super Admin authorities.
         </p>
       </div>
 
       {successMsg && (
-        <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold flex items-center space-x-2">
-          <CheckCircle2 size={16} />
+        <div className="p-3 rounded-xl bg-[#16A878]/10 border border-[#16A878]/25 text-[#16A878] text-xs font-semibold flex items-center space-x-2">
+          <CheckCircle2 size={16} strokeWidth={1.75} />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* Grant Permissions Form */}
-      <form onSubmit={handleGrantPermission} className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-5">
-        <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
-          <ShieldCheck size={18} className="text-primary" />
+      <form onSubmit={handleGrantPermission} className="sh-exec-panel p-5 md:p-7 space-y-5">
+        <h3 className="font-heading text-sm font-semibold text-[#202124] dark:text-white flex items-center space-x-2">
+          <ShieldCheck size={17} strokeWidth={1.75} className="text-[#A66B3F] dark:text-[#D6B15E]" />
           <span>Assign Role Clearance & Scoped Authorities</span>
         </h3>
 

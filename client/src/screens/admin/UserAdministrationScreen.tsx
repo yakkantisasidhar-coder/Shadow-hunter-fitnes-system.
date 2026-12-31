@@ -53,30 +53,30 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
           </button>
-          <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
+          <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
             User Administration & Moderation
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
             Search all registered platform athletes, gym leaders, and super administrators.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div className="relative flex-1 sm:min-w-[240px]">
-            <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
+            <Search className="absolute left-3 top-2.5 text-[#77736E] dark:text-[#9A9590]" size={15} strokeWidth={1.75} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search user name or email..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+              className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#FFFEFC] dark:bg-[#1C1E21] border border-[#E3DDD4] dark:border-[#34383E] text-xs focus:outline-none focus:ring-1 focus:ring-[#D6B15E] focus:border-[#D6B15E]"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+            className="px-3 py-2 rounded-lg bg-[#FFFEFC] dark:bg-[#1C1E21] border border-[#E3DDD4] dark:border-[#34383E] text-xs font-semibold"
           >
             <option value="All">All Roles</option>
             <option value="individual">Individual</option>
@@ -87,15 +87,17 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
         </div>
       </div>
 
+      <div className="sh-exec-divider" />
+
       {/* Users Table */}
-      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+      <div className="sh-exec-panel overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-xs">Loading user directory...</div>
+          <div className="p-8 text-center text-xs text-[#77736E] dark:text-[#9A9590]">Loading user directory...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
+                <tr className="sh-exec-table-head font-ui font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-3 px-4">User</th>
                   <th className="py-3 px-4">Role Clearance</th>
                   <th className="py-3 px-4">Facility Scope</th>
@@ -104,7 +106,7 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
                   <th className="py-3 px-4 text-right">Moderation Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
+              <tbody className="divide-y divide-[#E3DDD4] dark:divide-[#2E3136]">
                 {users.map((u) => (
                   <tr key={u.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                     <td className="py-3.5 px-4">
