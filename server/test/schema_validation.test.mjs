@@ -28,7 +28,10 @@ const EXPECTED_MIGRATIONS = [
   '014_immutable_payment_plan_id.sql',
   '015_phase6b_rls_and_views_hardening.sql',
   '015_webhook_subscription_tier_activation.sql',
-  '016_auth_otp_shid_invitations.sql'
+  '016_auth_otp_shid_invitations.sql',
+  '017_three_tier_payment_architecture.sql',
+  '018_individual_subscription_expiry.sql',
+  '019_gym_payout_management.sql'
 ];
 
 test('SCHEMA-1. Migration sequence 001..006 exists in strict order with zero destructive statements', () => {

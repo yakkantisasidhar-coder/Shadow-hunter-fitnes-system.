@@ -205,7 +205,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   return (
     <aside
       aria-label="Desktop navigation"
-      className={`hidden md:flex flex-col flex-shrink-0 bg-white dark:bg-[#11203A] border-r border-[#E2E8F5] dark:border-[#1E3459] transition-all duration-300 ${
+      className={`hidden md:flex flex-col flex-shrink-0 sh-glass border-r border-white/70 dark:border-white/10 transition-all duration-300 ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >

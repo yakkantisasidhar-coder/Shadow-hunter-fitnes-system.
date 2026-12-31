@@ -81,10 +81,10 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = () => {
             return (
               <div
                 key={n.id}
-                className={`p-4 md:p-5 rounded-2xl border transition-all flex items-start space-x-3.5 ${
+                className={`p-4 md:p-5 rounded-2xl sh-card-3d transition-all flex items-start space-x-3.5 ${
                   n.read
-                    ? 'bg-white dark:bg-[#11203A] border-surface-borderLight dark:border-[#1E3459]'
-                    : 'bg-primary/5 dark:bg-primary/10 border-primary/30 shadow-sm'
+                    ? 'sh-glass'
+                    : 'sh-glass border-primary/40 ring-1 ring-primary/15'
                 }`}
               >
                 <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center flex-shrink-0 mt-0.5">

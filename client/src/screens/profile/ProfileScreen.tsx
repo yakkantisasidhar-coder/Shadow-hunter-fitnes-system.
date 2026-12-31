@@ -122,10 +122,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Profile Card Header */}
-      <div className={`p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border shadow-sm flex flex-col md:flex-row items-center md:items-start justify-between gap-6 ${
+      <div className={`sh-perspective p-6 md:p-8 rounded-3xl sh-glass sh-card-float flex flex-col md:flex-row items-center md:items-start justify-between gap-6 ${
         badgeRole === 'gym_owner'
-          ? 'border-amber-400/50 shadow-[0_6px_28px_rgba(8,120,249,0.12),0_0_0_1px_rgba(251,191,36,0.2)]'
-          : 'border-surface-borderLight dark:border-[#1E3459]'
+          ? 'border-amber-400/60 shadow-[0_14px_40px_-14px_rgba(8,120,249,0.24),0_0_0_1px_rgba(251,191,36,0.28)]'
+          : ''
       }`}>
         <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-5 text-center md:text-left">
           <div className="flex flex-col items-center space-y-2">

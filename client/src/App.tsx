@@ -313,11 +313,11 @@ function AppContent() {
 
       // Public Profiles
       case 'public-gym':
-        return <PublicGymProfileScreen gymId={screenParam || 'gym-apex-1'} onNavigate={navigate} />;
+        return <PublicGymProfileScreen gymId={screenParam || ''} onNavigate={navigate} />;
       case 'public-trainer':
-        return <PublicTrainerProfileScreen trainerId={screenParam || 'trainer-1'} onNavigate={navigate} />;
+        return <PublicTrainerProfileScreen trainerId={screenParam || ''} onNavigate={navigate} />;
       case 'public-member':
-        return <PublicMemberProfileScreen memberId={screenParam || 'user-athlete-1'} onNavigate={navigate} />;
+        return <PublicMemberProfileScreen memberId={screenParam || ''} onNavigate={navigate} />;
 
       // Trainer Dashboard
       case 'trainer-dashboard':

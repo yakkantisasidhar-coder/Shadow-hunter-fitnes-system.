@@ -16,6 +16,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { RoleBadge } from '../../components/common/RoleBadge';
 
 interface PublicTrainerProfileScreenProps {
   trainerId: string;
@@ -116,6 +117,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
                 {trainer.verificationStatus === 'verified' && (
                   <CheckCircle className="text-primary fill-primary/20 w-6 h-6" />
                 )}
+                <RoleBadge role="trainer" size="sm" />
               </div>
               <span className="text-xs font-bold text-primary block">
                 {trainer.specialty} &bull; {trainer.experienceYears} Years Competitive Experience

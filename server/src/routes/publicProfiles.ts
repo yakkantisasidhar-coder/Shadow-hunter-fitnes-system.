@@ -212,10 +212,23 @@ publicProfilesRouter.get('/members/:id', async (req: Request, res: Response, nex
 
   // Build sanitized public member profile
   // CRITICAL: NEVER return email, phone, age, weight history, medical info, billing, or progress photos
+  const activeAccess = Object.values(profile.gymAccess || {}).filter((g) => g.status === 'active');
+  const verifiedBadgeRole =
+    profile.role === 'super_admin'
+      ? 'super_admin'
+      : profile.role === 'gym_owner' || activeAccess.some((g) => g.role === 'gym_owner')
+      ? 'gym_owner'
+      : activeAccess.some((g) => g.role === 'gym_trainer') || profile.subRoles?.includes('trainer')
+      ? 'trainer'
+      : profile.role === 'gym_member' || Boolean(profile.gymId)
+      ? 'gym_member'
+      : 'individual';
+
   const publicMember = {
     id: profile.id,
     displayName: profile.publicDisplayName || profile.fullName,
     avatarUrl: profile.avatarUrl,
+    verifiedBadgeRole,
     fitnessLevel: (profile.fitnessExperience || 'Intermediate').toUpperCase(),
     fitnessGoal: (profile.fitnessGoal || 'General Fitness').replace('_', ' ').toUpperCase(),
     gymId: profile.gymId,

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { RoleBadge } from '../../components/common/RoleBadge';
 
 interface SuperAdminDashboardScreenProps {
   onNavigate: (screen: string) => void;
@@ -42,32 +43,41 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
   return (
     <div className="space-y-6">
       {/* Super Admin Top Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C1628] via-[#162947] to-primary p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C1628] via-[#162947] to-primary p-5 sm:p-7 md:p-8 text-white shadow-elevated">
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
-          <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary/30 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2 border border-primary/40">
-              <ShieldCheck size={13} className="text-primary-light" />
-              <span>PLATFORM MASTER CLEARANCE &bull; LEVEL 4</span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary/30 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider border border-primary/40">
+                <ShieldCheck size={13} className="text-primary-light" />
+                <span>Platform Master Clearance</span>
+              </div>
+              <RoleBadge role="super_admin" size="sm" />
             </div>
-            <h2 className="text-2xl md:text-3xl font-black">
+            <h2 className="text-2xl md:text-3xl font-black tracking-tight">
               Central Super Administrator Control Panel
             </h2>
             <p className="text-xs text-white/80 mt-1">
-              Full platform oversight: User accounts, commercial gym facility authorizations, RBAC grants, and telemetry logs.
+              Full platform oversight: User accounts, commercial gym facility authorizations, payout approvals, RBAC grants, and telemetry logs.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onNavigate('admin-gym-access')}
-              className="px-4 py-2.5 rounded-2xl bg-white text-primary font-bold text-xs hover:bg-white/90 transition-colors shadow-lg cursor-pointer flex items-center space-x-1.5"
+              className="sh-press px-4 py-2.5 rounded-2xl bg-white text-primary font-bold text-xs hover:bg-white/90 transition-colors shadow-lg cursor-pointer flex items-center space-x-1.5 whitespace-nowrap"
             >
               <Key size={14} />
               <span>Gym Access Control</span>
             </button>
             <button
+              onClick={() => onNavigate('admin-payouts')}
+              className="sh-press px-4 py-2.5 rounded-2xl bg-white/15 border border-white/20 text-white font-bold text-xs hover:bg-white/25 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Payouts
+            </button>
+            <button
               onClick={() => onNavigate('admin-permissions')}
-              className="px-4 py-2.5 rounded-2xl bg-white/10 text-white font-bold text-xs hover:bg-white/20 transition-colors cursor-pointer"
+              className="sh-press px-4 py-2.5 rounded-2xl bg-white/10 text-white font-bold text-xs hover:bg-white/20 transition-colors cursor-pointer whitespace-nowrap"
             >
               Role Matrix
             </button>
@@ -76,52 +86,52 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       </div>
 
       {/* Primary Metrics Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="p-4 sm:p-5 rounded-3xl sh-neu-card sh-card-3d">
           <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Platform Users
           </span>
-          <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
-            {metrics?.totalUsers || 4} Registered
+          <span className="text-xl sm:text-2xl font-black text-primary dark:text-primary-light mt-1 block">
+            {loading ? '—' : `${Number(metrics?.totalUsers ?? 0).toLocaleString('en-IN')} Registered`}
           </span>
           <button onClick={() => onNavigate('admin-users')} className="text-[11px] text-primary hover:underline font-bold mt-1 block">
             Manage Accounts &rarr;
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-4 sm:p-5 rounded-3xl sh-neu-card sh-card-3d">
           <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Approved Gyms
           </span>
-          <span className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
-            {metrics?.activeGyms || 2} Commercial Clubs
+          <span className="text-xl sm:text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
+            {loading ? '—' : `${Number(metrics?.activeGyms ?? 0).toLocaleString('en-IN')} Commercial Clubs`}
           </span>
           <button onClick={() => onNavigate('admin-gyms')} className="text-[11px] text-primary hover:underline font-bold mt-1 block">
             Inspect Gyms &rarr;
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-4 sm:p-5 rounded-3xl sh-neu-card sh-card-3d">
           <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Verified Gross Revenue
           </span>
-          <span className="text-2xl font-black text-emerald-500 mt-1 block">
-            ₹{metrics?.totalRevenueInr?.toLocaleString() || '2,499'} INR
+          <span className="text-xl sm:text-2xl font-black text-emerald-500 mt-1 block">
+            {loading ? '—' : `₹${Number(metrics?.totalRevenueInr ?? 0).toLocaleString('en-IN')} INR`}
           </span>
           <button onClick={() => onNavigate('admin-analytics')} className="text-[11px] text-emerald-500 hover:underline font-bold mt-1 block">
             Growth Curves &rarr;
           </button>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-4 sm:p-5 rounded-3xl sh-neu-card sh-card-3d">
           <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
             Verified Sessions
           </span>
-          <span className="text-2xl font-black text-primary-hover mt-1 block">
-            {metrics?.totalWorkoutsLogged || 3} Workouts
+          <span className="text-xl sm:text-2xl font-black text-primary-hover mt-1 block">
+            {loading ? '—' : `${Number(metrics?.totalWorkoutsLogged ?? 0).toLocaleString('en-IN')} Workouts`}
           </span>
           <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">
-            Zero synthetic data
+            Live database count
           </span>
         </div>
       </div>

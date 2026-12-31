@@ -107,5 +107,4 @@ END $$;
 COMMIT;
 
 -- Rollback instructions (manual, only if needed):
--- DROP TABLE IF EXISTS public.gym_payout_transfers;
--- DROP TABLE IF EXISTS public.gym_payout_accounts;
+-- Disable policies and remove public.gym_payout_transfers before public.gym_payout_accounts.

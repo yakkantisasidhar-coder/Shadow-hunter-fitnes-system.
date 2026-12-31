@@ -61,7 +61,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#11203A]/95 backdrop-blur-md border-t border-[#E2E8F5] dark:border-[#1E3459] px-2 pt-1.5 shadow-[0_-4px_20px_-6px_rgba(16,41,77,0.08)] safe-area-pb"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 sh-glass-nav border-t border-white/80 dark:border-white/10 px-2 pt-1.5 safe-area-pb"
     >
       <div className="flex items-center justify-around gap-0.5 w-full max-w-lg mx-auto">
         {items.map((item) => {

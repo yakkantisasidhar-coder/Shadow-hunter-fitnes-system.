@@ -17,7 +17,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-[#F3F7FF] dark:bg-[#0C1628] text-[#101C32] dark:text-white">
+    <div className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-[#F3F7FF] dark:bg-[#0C1628] sh-ambient-bg text-[#101C32] dark:text-white">
       <DesktopSidebar
         currentScreen={currentScreen}
         onNavigate={onNavigate}

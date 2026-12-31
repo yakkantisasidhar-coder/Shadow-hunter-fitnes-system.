@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Users, Search, ShieldAlert, ArrowLeft, CheckCircle2, XCircle, Shield } from 'lucide-react';
 import { api } from '../../services/api';
 import { UserProfile } from '../../types';
+import { RoleBadge, resolveVerifiedBadgeRole } from '../../components/common/RoleBadge';
 
 interface UserAdministrationScreenProps {
   onNavigate: (screen: string) => void;
@@ -60,8 +61,8 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
           </p>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <div className="relative min-w-[240px]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="relative flex-1 sm:min-w-[240px]">
             <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
             <input
               type="text"
@@ -115,14 +116,7 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
                       </span>
                     </td>
                     <td className="py-3.5 px-4 font-bold">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] uppercase font-black ${
-                        u.role === 'super_admin' ? 'bg-rose-500/10 text-rose-500' :
-                        u.role === 'gym_owner' ? 'bg-primary-hover/10 text-primary-hover' :
-                        u.role === 'gym_member' ? 'bg-amber-500/10 text-amber-500' :
-                        'bg-primary/10 text-primary dark:text-primary-light'
-                      }`}>
-                        {u.role.replace('_', ' ')}
-                      </span>
+                      <RoleBadge role={resolveVerifiedBadgeRole(u)} size="sm" />
                     </td>
                     <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
                       {u.gymName || 'Global Platform'}
