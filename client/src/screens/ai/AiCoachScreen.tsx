@@ -1,5 +1,20 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Send, Sparkles, User, Bot, AlertCircle, Trash2, RefreshCw, Shield, HelpCircle } from 'lucide-react';
+import {
+  Send,
+  Sparkles,
+  User,
+  Bot,
+  AlertCircle,
+  Trash2,
+  RefreshCw,
+  Paperclip,
+  Image as ImageIcon,
+  X,
+  Copy,
+  Check,
+  Square,
+  Download
+} from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { ChatMessage } from '../../types';
@@ -10,23 +25,36 @@ interface AiCoachScreenProps {
 
 interface AiEngineStatus {
   configured: boolean;
+  visionSupported?: boolean;
+  imageGenConfigured?: boolean;
   model: string;
+  imageModel?: string;
   engine: string;
   liveGeminiBlocked: boolean;
   status: string;
   userRole: string;
   contextType: string;
-  rateLimitRemaining?: number;
+}
+
+interface DisplayMessage extends ChatMessage {
+  attachedImage?: string;
+  generatedImage?: string;
+  isError?: boolean;
 }
 
 export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState('');
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const [mode, setMode] = useState<'chat' | 'image'>('chat');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [aiStatus, setAiStatus] = useState<AiEngineStatus | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const fetchStatusAndHistory = async () => {
@@ -35,116 +63,205 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
         api.getAiStatus().catch(() => null),
         api.getChatHistory().catch(() => ({ history: [] }))
       ]);
-
       if (statusRes) setAiStatus(statusRes);
       if (historyRes?.history) setMessages(historyRes.history);
     } catch (err) {
-      console.error('Failed to load AI coach context:', err);
+      console.error('Failed to load AI assistant:', err);
     }
   };
 
   useEffect(() => {
     fetchStatusAndHistory();
-  }, [user]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, [user?.id]);
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  // Role-Specific Dynamic Prompts
   const suggestedPrompts = useMemo(() => {
-    const cType = aiStatus?.contextType || user?.role || 'athlete';
-
-    switch (cType) {
-      case 'super_admin':
-        return [
-          'Provide platform-wide compliance overview and facility benchmark',
-          'What are key indicators of multi-tenant security health?',
-          'How should we audit cross-gym access and authorization logs?',
-          'Analyze platform subscription churn trends'
-        ];
-      case 'gym_owner':
-        return [
-          'What are top member retention strategies for my fitness center?',
-          'How should I optimize peak hours equipment and floor distribution?',
-          'How to structure tiered 12-session and 24-session PT packages?',
-          'What automated communication reduces 30-day member drop-off?'
-        ];
-      case 'trainer':
-        return [
-          'How should I structure a 4-week periodized split for my assigned students?',
-          'What are key biomechanical form cues for beginner deadlifts?',
-          'How do I assess recovery when a client plateaus on compound lifts?',
-          'Recommend active recovery protocols between intense sessions'
-        ];
-      case 'gym_member':
-        return [
-          'Design an optimal 4-day barbell split utilizing gym equipment',
-          'How much daily protein do I need based on my bodyweight?',
-          'What is the ideal warm-up protocol before heavy barbell squats?',
-          'What should I eat 60 minutes before my gym training session?'
-        ];
-      default:
-        return [
-          'What is my optimal daily protein and calorie target?',
-          'How to safely apply progressive overload to barbell squats?',
-          'Design an express 30-minute chest and push hypertrophy session',
-          'What should I eat 60 minutes before training?'
-        ];
+    if (mode === 'image') {
+      return [
+        'Modern dark navy and electric blue gym motivation poster, minimal luxury aesthetic',
+        'Futuristic strength training banner with metallic silver barbell lighting',
+        'Clean high-protein meal prep photography flat-lay on dark slate',
+        'Minimalist athletic club emblem background with subtle gold rim light'
+      ];
     }
-  }, [aiStatus, user]);
-
-  const roleBadgeInfo = useMemo(() => {
     const cType = aiStatus?.contextType || user?.role || 'athlete';
-    switch (cType) {
-      case 'super_admin':
-        return { label: 'Platform Super Host Context', color: 'bg-primary-hover/10 text-primary-hover border-primary-hover/20' };
-      case 'gym_owner':
-        return { label: 'Facility Owner Context (Scoped to Your Gym)', color: 'bg-blue-500/10 text-blue-500 border-blue-500/20' };
-      case 'trainer':
-        return { label: 'Athletic Trainer Context (Assigned Roster Only)', color: 'bg-amber-500/10 text-amber-500 border-amber-500/20' };
-      case 'gym_member':
-        return { label: 'Gym Member Athlete Context', color: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' };
-      default:
-        return { label: 'Individual Athlete Context', color: 'bg-primary/10 text-primary border-primary/20' };
+    if (cType === 'super_admin') {
+      return [
+        'Explain multi-tenant Row Level Security best practices',
+        'Summarize strategies for SaaS gym retention & billing',
+        'Help me write a concise SQL query for monthly revenue',
+        'Explain how JWT expiration and token revocation work'
+      ];
     }
-  }, [aiStatus, user]);
+    if (cType === 'gym_owner') {
+      return [
+        'Write a 30-day member retention plan for my gym',
+        'How should I price 12-session and 24-session PT packages?',
+        'Draft a professional WhatsApp reminder for expiring memberships',
+        'Explain how compound interest works for business savings'
+      ];
+    }
+    if (cType === 'trainer') {
+      return [
+        'Build a 4-week progressive overload hypertrophy split',
+        'Key cues to coach safer deadlift form for beginners',
+        'How do I adjust training volume when a client is fatigued?',
+        'Explain the science behind sleep and muscle recovery'
+      ];
+    }
+    return [
+      'Design a 4-day push/pull/legs workout routine',
+      'Explain how to calculate daily protein & calorie needs',
+      'Explain quantum computing in simple everyday terms',
+      'Help me prepare for a software developer interview'
+    ];
+  }, [aiStatus, user, mode]);
 
-  const handleSend = async (textToSend?: string) => {
-    const prompt = (textToSend || input).trim();
-    if (!prompt || loading) return;
+  const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
+      setError('Unsupported image format for AI analysis. Please choose PNG, JPEG, WebP, or GIF.');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setError('Image is too large. Please select an image under 15MB.');
+      return;
+    }
+    setError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = String(reader.result || '');
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1280;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const scale = maxDim / Math.max(width, height);
+          width = Math.max(1, Math.round(width * scale));
+          height = Math.max(1, Math.round(height * scale));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setAttachedImage(raw);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        setAttachedImage(canvas.toDataURL('image/jpeg', 0.86));
+      };
+      img.onerror = () => setAttachedImage(raw);
+      img.src = raw;
+    };
+    reader.readAsDataURL(file);
+  };
 
-    if (prompt.length < 2) {
-      setError('Please enter a longer question.');
+  const handleStop = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+  };
+
+  const handleCopy = (id: string, text: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  const handleDownloadImage = (dataUrl: string, id: string) => {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `shadow-hunter-ai-${id}.png`;
+    a.click();
+  };
+
+  const handleSend = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
+    if (loading) return;
+    if (mode === 'image') {
+      if (text.length < 3) {
+        setError('Please describe the image you want to generate.');
+        return;
+      }
+      const userMsg: DisplayMessage = {
+        id: `local-${Date.now()}-u`,
+        role: 'user',
+        content: `Generate image: ${text}`,
+        timestamp: new Date().toISOString()
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput('');
+      setError('');
+      setLoading(true);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      try {
+        const res = await api.generateAiImage(text, controller.signal);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `local-${Date.now()}-img`,
+            role: 'assistant',
+            content: `Generated image for: "${text}"`,
+            generatedImage: res.imageUrl,
+            timestamp: new Date().toISOString()
+          }
+        ]);
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          setError(err?.message || 'Image generation failed.');
+        }
+      } finally {
+        abortRef.current = null;
+        setLoading(false);
+      }
       return;
     }
 
-    const userMsg: ChatMessage = {
-      id: `local-${Date.now()}`,
+    if (!text && !attachedImage) return;
+
+    const imageToSend = attachedImage;
+    const userMsg: DisplayMessage = {
+      id: `local-${Date.now()}-u`,
       role: 'user',
-      content: prompt,
+      content: text || 'Analyze this image.',
+      attachedImage: imageToSend || undefined,
       timestamp: new Date().toISOString()
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInput('');
-    setLoading(true);
+    setAttachedImage(null);
     setError('');
+    setLoading(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
-      const res = await api.sendChatMessage(prompt);
+      const res = await api.sendChatMessage(text, imageToSend, controller.signal);
       if (res?.reply) {
-        setMessages(prev => [...prev, res.reply]);
+        setMessages((prev) => [...prev, res.reply]);
       }
     } catch (err: any) {
-      setError(err?.message || 'Failed to receive coach response. Please try again.');
+      if (err?.name !== 'AbortError') {
+        setError(err?.message || 'Unable to get AI response.');
+      }
     } finally {
+      abortRef.current = null;
       setLoading(false);
     }
+  };
+
+  const handleRegenerate = () => {
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+    if (!lastUser || loading) return;
+    handleSend(lastUser.content);
   };
 
   const handleClearHistory = async () => {
@@ -153,190 +270,301 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
     setError('');
     try {
       const res = await api.clearChatHistory();
-      if (res?.history) {
-        setMessages(res.history);
-      }
+      if (res?.history) setMessages(res.history);
     } catch (err: any) {
-      setError(err?.message || 'Failed to reset conversation history.');
+      setError(err?.message || 'Failed to reset conversation.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto h-[calc(100vh-140px)] flex flex-col space-y-3">
-      {/* Header Info Banner */}
-      <div className="p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-md shadow-primary/25 shrink-0">
-            <Sparkles size={20} />
+    <div className="max-w-4xl mx-auto h-[calc(100dvh-150px)] min-h-[460px] flex flex-col gap-3">
+      {/* Premium Header */}
+      <div className="p-3.5 sm:p-4 rounded-3xl sh-glass border border-[#C5D0DF]/15 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0878F9] via-[#155EEF] to-[#10294D] flex items-center justify-center text-[#E5EAF2] shadow-[0_6px_18px_-4px_rgba(8,120,249,0.5)] shrink-0">
+            <Sparkles size={19} />
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
-                SHADOW HUNTER AI Performance Copilot
-              </h3>
-              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${roleBadgeInfo.color}`}>
-                {roleBadgeInfo.label}
-              </span>
-            </div>
-            <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
-              Calibrated to: {user?.fullName || 'Athlete'} &bull; Goal: {user?.fitnessGoal?.replace('_', ' ').toUpperCase() || 'GENERAL FITNESS'}
+          <div className="min-w-0">
+            <h3 className="text-sm font-black text-[#E5EAF2] truncate">
+              SHADOW HUNTER AI Assistant
+            </h3>
+            <p className="text-[10px] text-[#C5D0DF]/80 truncate">
+              Chat &bull; Image Vision &bull; AI Image Generation
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
-          {/* Honest Live Status Badge */}
+        <div className="flex items-center gap-2 flex-wrap">
           {aiStatus?.configured ? (
-            <span className="text-[10px] font-bold px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center space-x-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-              <span>Gemini AI Active</span>
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Live AI ({aiStatus.model})</span>
             </span>
           ) : (
-            <span className="text-[10px] font-bold px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center space-x-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
-              <span>Deterministic Coach &bull; Live Gemini Key Pending</span>
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#D6B15E]/15 text-[#D6B15E] border border-[#D6B15E]/30">
+              API Key Required (Server)
             </span>
           )}
-
-          {/* Clear History Button */}
           <button
+            type="button"
             onClick={() => setShowClearConfirm(true)}
-            className="p-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:text-red-500 hover:border-red-500/30 transition-colors"
-            title="Reset Conversation"
+            title="New Conversation"
+            className="sh-press p-2 rounded-xl border border-[#C5D0DF]/20 text-[#C5D0DF] hover:text-rose-400 hover:border-rose-400/30 transition-colors"
           >
-            <Trash2 size={16} />
+            <Trash2 size={15} />
           </button>
         </div>
       </div>
 
-      {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] space-y-4 shadow-sm">
+      {/* Mode Switcher: Chat vs Image Gen */}
+      <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#152238] border border-[#C5D0DF]/15 w-fit">
+        <button
+          type="button"
+          onClick={() => setMode('chat')}
+          className={`sh-press px-3.5 py-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5 ${
+            mode === 'chat'
+              ? 'bg-[#0878F9] text-white shadow-blue-sm'
+              : 'text-[#C5D0DF] hover:text-white'
+          }`}
+        >
+          <Bot size={13} />
+          <span>Chat & Vision</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode('image')}
+          className={`sh-press px-3.5 py-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5 ${
+            mode === 'image'
+              ? 'bg-gradient-to-r from-[#155EEF] to-[#D6B15E]/90 text-white shadow-sm'
+              : 'text-[#C5D0DF] hover:text-white'
+          }`}
+        >
+          <ImageIcon size={13} />
+          <span>Generate Image</span>
+        </button>
+      </div>
+
+      {/* Messages Area */}
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 rounded-3xl sh-glass border border-[#C5D0DF]/15 space-y-4">
         {messages.map((msg) => {
           const isUser = msg.role === 'user';
           return (
             <div
               key={msg.id}
-              className={`flex items-start space-x-3 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}
+              className={`flex items-start gap-2.5 ${isUser ? 'flex-row-reverse' : ''}`}
             >
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                   isUser
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'bg-primary/10 text-primary dark:text-primary-light ring-1 ring-primary/30'
+                    ? 'bg-[#0878F9] text-white'
+                    : 'bg-[#1C3150] text-[#D6B15E] border border-[#D6B15E]/30'
                 }`}
               >
                 {isUser ? <User size={15} /> : <Bot size={15} />}
               </div>
 
-              <div
-                className={`max-w-[85%] rounded-3xl p-4 text-xs leading-relaxed ${
-                  isUser
-                    ? 'bg-primary text-white rounded-tr-none shadow-md shadow-primary/20'
-                    : 'bg-surface-light dark:bg-[#10294D] text-textPrimary-light dark:text-textPrimary-dark rounded-tl-none border border-surface-borderLight dark:border-[#1E3459]'
-                }`}
-              >
-                <div className="whitespace-pre-wrap font-medium">
-                  {msg.content}
+              <div className={`max-w-[85%] space-y-1.5 ${isUser ? 'items-end flex flex-col' : ''}`}>
+                <div
+                  className={`rounded-2xl p-3.5 text-xs leading-relaxed ${
+                    isUser
+                      ? 'bg-[#0878F9] text-white rounded-tr-sm shadow-blue-sm'
+                      : 'bg-[#152238] text-[#E5EAF2] rounded-tl-sm border border-[#C5D0DF]/15'
+                  }`}
+                >
+                  {msg.attachedImage && (
+                    <img
+                      src={msg.attachedImage}
+                      alt="Uploaded attachment"
+                      className="max-h-52 rounded-xl mb-2 object-contain border border-white/15"
+                    />
+                  )}
+                  <div className="whitespace-pre-wrap font-medium">{msg.content}</div>
+                  {msg.generatedImage && (
+                    <div className="mt-2.5 space-y-2">
+                      <img
+                        src={msg.generatedImage}
+                        alt={msg.content}
+                        className="max-w-full max-h-80 rounded-2xl border border-[#D6B15E]/30 shadow-lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadImage(msg.generatedImage!, msg.id)}
+                        className="sh-press px-3 py-1.5 rounded-xl bg-[#0878F9] text-white text-[11px] font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Download size={13} />
+                        <span>Download Image</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <span className={`block text-[9px] mt-2 opacity-60 text-right ${isUser ? 'text-white' : ''}`}>
-                  {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
+
+                {!isUser && (
+                  <div className="flex items-center gap-2 px-1">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(msg.id, msg.content)}
+                      className="text-[10px] font-semibold text-[#8FA1B8] hover:text-[#E5EAF2] inline-flex items-center gap-1"
+                    >
+                      {copiedId === msg.id ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+                      <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRegenerate}
+                      disabled={loading}
+                      className="text-[10px] font-semibold text-[#8FA1B8] hover:text-[#E5EAF2] inline-flex items-center gap-1 disabled:opacity-40"
+                    >
+                      <RefreshCw size={11} />
+                      <span>Regenerate</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
 
+        {messages.length <= 1 && !loading && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+            {suggestedPrompts.map((p, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleSend(p)}
+                className="sh-press text-left p-3 rounded-2xl bg-[#152238]/80 hover:bg-[#1C3150] border border-[#C5D0DF]/15 text-[11px] font-medium text-[#C5D0DF] hover:text-[#E5EAF2] transition-colors"
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        )}
+
         {loading && (
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center ring-1 ring-primary/30">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#1C3150] text-[#D6B15E] border border-[#D6B15E]/30 flex items-center justify-center">
               <Bot size={15} />
             </div>
-            <div className="px-4 py-3 rounded-2xl bg-surface-light dark:bg-[#10294D] rounded-tl-none flex items-center space-x-1.5 border border-surface-borderLight dark:border-[#1E3459]">
-              <span className="w-2 h-2 rounded-full bg-primary animate-bounce" />
-              <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:0.2s]" />
-              <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:0.4s]" />
+            <div className="px-4 py-3 rounded-2xl bg-[#152238] border border-[#C5D0DF]/15 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#0878F9] animate-bounce" />
+              <span className="w-2 h-2 rounded-full bg-[#0878F9] animate-bounce [animation-delay:0.15s]" />
+              <span className="w-2 h-2 rounded-full bg-[#D6B15E] animate-bounce [animation-delay:0.3s]" />
             </div>
           </div>
         )}
-
-        {error && (
-          <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center space-x-2">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Suggested Prompts Strip */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
-        {suggestedPrompts.map((prompt, i) => (
-          <button
-            key={i}
-            onClick={() => handleSend(prompt)}
-            className="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary whitespace-nowrap transition-colors"
-          >
-            {prompt}
-          </button>
-        ))}
+      {error && (
+        <div className="p-3 rounded-2xl bg-rose-500/12 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+          <AlertCircle size={15} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Composer */}
+      <div className="p-2.5 sm:p-3 rounded-3xl sh-glass border border-[#C5D0DF]/20 space-y-2">
+        {attachedImage && (
+          <div className="relative inline-block">
+            <img
+              src={attachedImage}
+              alt="Preview"
+              className="h-16 w-16 rounded-xl object-cover border border-[#0878F9]/40"
+            />
+            <button
+              type="button"
+              onClick={() => setAttachedImage(null)}
+              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow"
+            >
+              <X size={11} />
+            </button>
+          </div>
+        )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+          className="flex items-center gap-2"
+        >
+          {mode === 'chat' && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleImagePick}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Attach Image for AI Analysis"
+                className="sh-press p-2.5 rounded-2xl bg-[#152238] border border-[#C5D0DF]/20 text-[#C5D0DF] hover:text-[#0878F9] hover:border-[#0878F9]/40 transition-colors shrink-0"
+              >
+                <Paperclip size={17} />
+              </button>
+            </>
+          )}
+
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={
+              mode === 'image'
+                ? 'Describe the image you want to generate...'
+                : 'Ask anything, or attach a photo to analyze...'
+            }
+            className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#091426]/80 border border-[#C5D0DF]/15 text-xs text-[#E5EAF2] placeholder:text-[#8FA1B8] focus:outline-none focus:border-[#0878F9]"
+          />
+
+          {loading ? (
+            <button
+              type="button"
+              onClick={handleStop}
+              className="sh-press px-4 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0"
+            >
+              <Square size={13} fill="currentColor" />
+              <span>Stop</span>
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={mode === 'chat' ? !input.trim() && !attachedImage : input.trim().length < 3}
+              className="sh-press px-4 py-2.5 rounded-2xl gradient-btn-primary text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40 shrink-0"
+            >
+              {mode === 'image' ? <ImageIcon size={15} /> : <Send size={15} />}
+              <span className="hidden sm:inline">{mode === 'image' ? 'Generate' : 'Send'}</span>
+            </button>
+          )}
+        </form>
       </div>
 
-      {/* Input Form */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSend();
-        }}
-        className="flex items-center space-x-2"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask for custom workouts, macro targets, student periodization, or gym analytics..."
-          className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || loading}
-          className="p-3 rounded-2xl gradient-btn-primary text-white disabled:opacity-40 transition-transform active:scale-95 shadow-md shadow-primary/20 cursor-pointer"
-        >
-          <Send size={16} />
-        </button>
-      </form>
-
-      {/* Health & Clinical Disclaimer */}
-      <p className="text-[10px] text-center text-surface-mutedLight dark:text-[#94A6C2] opacity-75">
-        Educational athletic and operational guidance only. Not medical diagnosis or prescription. Multi-tenant privacy boundaries strictly enforced.
-      </p>
-
-      {/* Clear Conversation Confirmation Modal */}
+      {/* Clear Confirm Modal */}
       {showClearConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
-            <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
-              Reset Conversation?
-            </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
-              This will clear your current chat history and restart your AI coach calibration session. This cannot be undone.
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="sh-glass-modal rounded-3xl p-6 max-w-sm w-full border border-[#C5D0DF]/20 space-y-4">
+            <h4 className="text-base font-black text-[#E5EAF2]">Start New Conversation?</h4>
+            <p className="text-xs text-[#C5D0DF]">
+              This clears your current chat history and starts a fresh session.
             </p>
-            <div className="flex space-x-2 pt-2">
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="flex-1 py-2.5 rounded-xl border border-[#C5D0DF]/25 text-xs font-bold text-[#E5EAF2]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleClearHistory}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold"
               >
-                Reset Chat
+                Clear Chat
               </button>
             </div>
           </div>

@@ -357,7 +357,7 @@ gymsRouter.get('/', async (req, res, next) => {
   res.json({ gyms });
 });
 
-// Register Gym (Gym Owner)
+// Register Gym (Requires Super Admin-granted Gym Owner access AND verified active subscription)
 gymsRouter.post('/register', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -366,7 +366,66 @@ gymsRouter.post('/register', requireAuth, async (req: AuthenticatedRequest, res:
     return res.status(400).json({ error: 'Gym name, address, and contact phone are required' });
   }
 
-  const cleanName = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().substring(0, 4);
+  // Server-side authorization & verified subscription payment gate
+  if (req.user.role !== 'super_admin') {
+    if (getActiveBackend() === 'postgres') {
+      try {
+        const eligibility = await withDbContext({ userId: req.user.id, gymId: null }, async (db) => {
+          const profRes = await db.query(
+            `SELECT role, subscription_tier, subscription_status, subscription_expires_at
+             FROM public.user_profiles WHERE user_id = $1 LIMIT 1`,
+            [req.user!.id]
+          );
+          const accessRes = await db.query(
+            `SELECT gym_id, role, status FROM public.user_gym_access
+             WHERE user_id = $1 AND role = 'gym_owner' AND status = 'active' LIMIT 1`,
+            [req.user!.id]
+          );
+          const p = profRes.rows[0];
+          const hasOwnerGrant = req.user!.role === 'gym_owner' || p?.role === 'gym_owner' || Boolean(accessRes.rows[0]);
+          const tier = String(p?.subscription_tier || 'free').toLowerCase();
+          const subStatus = String(p?.subscription_status || '').toLowerCase();
+          const notExpired = !p?.subscription_expires_at || new Date(p.subscription_expires_at).getTime() > Date.now();
+          const hasPaidSubscription = tier !== 'free' && (subStatus === 'active' || subStatus === '') && notExpired;
+          return { hasOwnerGrant, hasPaidSubscription };
+        });
+        if (!eligibility.hasOwnerGrant) {
+          return res.status(403).json({
+            error: 'Forbidden: Gym Owner access granted by Super Admin is required before registering a gym.'
+          });
+        }
+        if (!eligibility.hasPaidSubscription) {
+          return res.status(402).json({
+            error: 'Subscription Required: Please complete a verified Gym Owner subscription payment before registering your gym.'
+          });
+        }
+      } catch (err) {
+        return next(err);
+      }
+    } else {
+      const profile = dbStore.getUserProfile(req.user.id);
+      const hasOwnerGrant =
+        req.user.role === 'gym_owner' ||
+        profile?.role === 'gym_owner' ||
+        Object.values(profile?.gymAccess || {}).some((g) => g.status === 'active' && g.role === 'gym_owner');
+      if (!hasOwnerGrant) {
+        return res.status(403).json({
+          error: 'Forbidden: Gym Owner access granted by Super Admin is required before registering a gym.'
+        });
+      }
+      const tier = String(profile?.subscriptionTier || 'free').toLowerCase();
+      const subStatus = String((profile as any)?.subscriptionStatus || '').toLowerCase();
+      const notExpired = !(profile as any)?.subscriptionExpiresAt || new Date((profile as any).subscriptionExpiresAt).getTime() > Date.now();
+      const hasPaidSubscription = tier !== 'free' && (subStatus === 'active' || subStatus === '') && notExpired;
+      if (!hasPaidSubscription) {
+        return res.status(402).json({
+          error: 'Subscription Required: Please complete a verified Gym Owner subscription payment before registering your gym.'
+        });
+      }
+    }
+  }
+
+  const cleanName = String(name).replace(/[^a-zA-Z0-9]/g, '').toUpperCase().substring(0, 4);
   const joinCode = `${cleanName}${Math.floor(1000 + Math.random() * 9000)}`;
 
   if (getActiveBackend() === 'postgres') {
@@ -402,7 +461,7 @@ gymsRouter.post('/register', requireAuth, async (req: AuthenticatedRequest, res:
     capacity: Number(capacity) || 200,
     memberCount: 1,
     facilities: facilities || ['Weightlifting Area', 'Cardio Deck', 'Locker Rooms'],
-    status: 'approved', // Auto-approved for development/demo, super admin can suspend
+    status: 'pending', // Requires Super Admin verification before appearing as verified
     partnershipTier: partnershipTier as 'standard' | 'premium_collaboration',
     announcementsCount: 1,
     createdAt: new Date().toISOString()
@@ -410,13 +469,12 @@ gymsRouter.post('/register', requireAuth, async (req: AuthenticatedRequest, res:
 
   dbStore.getData().gyms.push(newGym);
 
-  // Upgrade user role to gym_owner
+  // Preserve primary account role and existing SH ID / Firebase identity
   const profile = dbStore.getUserProfile(req.user.id);
   if (profile) {
-    profile.role = 'gym_owner';
     profile.gymId = newGym.id;
     profile.gymName = newGym.name;
-    profile.gymStatus = 'approved';
+    profile.gymStatus = 'pending';
     dbStore.setUserProfile(req.user.id, profile);
   }
 

@@ -233,10 +233,19 @@ class ApiService {
     return this.request('/ai/history', { method: 'DELETE' });
   }
 
-  public sendChatMessage(message: string) {
+  public sendChatMessage(message: string, imageData?: string | null, signal?: AbortSignal) {
     return this.request('/ai/chat', {
       method: 'POST',
-      body: JSON.stringify({ message })
+      body: JSON.stringify({ message, ...(imageData ? { imageData } : {}) }),
+      signal
+    });
+  }
+
+  public generateAiImage(prompt: string, signal?: AbortSignal) {
+    return this.request('/ai/generate-image', {
+      method: 'POST',
+      body: JSON.stringify({ prompt }),
+      signal
     });
   }
 

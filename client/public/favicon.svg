@@ -1,16 +1,27 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#10294D" />
+    <linearGradient id="shBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#091426" />
+      <stop offset="60%" stop-color="#10294D" />
+      <stop offset="100%" stop-color="#155EEF" />
+    </linearGradient>
+    <linearGradient id="shSilver" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5EAF2" />
+      <stop offset="100%" stop-color="#9EB0C9" />
+    </linearGradient>
+    <linearGradient id="shBlue" x1="18" y1="18" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#559BFF" />
       <stop offset="100%" stop-color="#0878F9" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bg)" />
-  <rect x="9" y="29" width="46" height="4.5" rx="2.25" fill="#7BC0FF" />
-  <rect x="11" y="22" width="4.5" height="18.5" rx="1.8" fill="#FFFFFF" />
-  <rect x="16.5" y="24.5" width="3" height="13.5" rx="1.2" fill="#7BC0FF" />
-  <rect x="48.5" y="22" width="4.5" height="18.5" rx="1.8" fill="#FFFFFF" />
-  <rect x="44.5" y="24.5" width="3" height="13.5" rx="1.2" fill="#7BC0FF" />
-  <path d="M32 13L18 49H24.5L32 29L39.5 49H46L32 13Z" fill="#FFFFFF" />
-  <path d="M32 23L27.5 35H36.5L32 23Z" fill="#7BC0FF" />
+  <rect width="64" height="64" rx="16" fill="url(#shBg)" />
+  <!-- Geometric Shield Frame -->
+  <path d="M32 6L52 14V31C52 44 43 53 32 58C21 53 12 44 12 31V14L32 6Z" stroke="url(#shSilver)" stroke-width="2" fill="rgba(9,20,38,0.65)" />
+  <!-- Champagne Gold Apex Crown Mark -->
+  <polygon points="32,10 35.5,14.5 32,16.5 28.5,14.5" fill="#D6B15E" />
+  <!-- Symmetrical Geometric SH Monogram -->
+  <path d="M29 21H21L17.5 26L26 32L29.5 34.5L26 39H17.5" stroke="url(#shSilver)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 21V42M46.5 21V42M34 31.5H46.5" stroke="url(#shBlue)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Subtle Silver Cross Highlight -->
+  <line x1="20" y1="47.5" x2="44" y2="47.5" stroke="#D6B15E" stroke-width="1.6" stroke-linecap="round" opacity="0.85" />
 </svg>

@@ -22,6 +22,7 @@ export const GymRegistrationScreen: React.FC<GymRegistrationScreenProps> = ({ on
   ]);
   const [newFacility, setNewFacility] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [registeredGym, setRegisteredGym] = useState<any>(null);
 
   const addFacility = () => {
@@ -35,6 +36,7 @@ export const GymRegistrationScreen: React.FC<GymRegistrationScreenProps> = ({ on
     if (!name || !address || !phone) return;
 
     setLoading(true);
+    setSubmitError(null);
     try {
       const res = await api.registerGym({
         name,
@@ -47,8 +49,8 @@ export const GymRegistrationScreen: React.FC<GymRegistrationScreenProps> = ({ on
       });
       setRegisteredGym(res.gym);
       await refreshUser();
-    } catch (err) {
-      console.error('Gym registration error:', err);
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Unable to register gym. Ensure you have active Gym Owner access and subscription.');
     } finally {
       setLoading(false);
     }
@@ -112,6 +114,11 @@ export const GymRegistrationScreen: React.FC<GymRegistrationScreenProps> = ({ on
       </div>
 
       <form onSubmit={handleSubmit} className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        {submitError && (
+          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-bold">
+            {submitError}
+          </div>
+        )}
         <div>
           <label className="block text-xs font-bold mb-1">Commercial Facility Name</label>
           <input

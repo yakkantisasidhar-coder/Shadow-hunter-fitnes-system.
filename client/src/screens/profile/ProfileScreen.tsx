@@ -354,9 +354,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => onNavigate('public-member', user?.id || 'user-athlete-1')}
+            onClick={() => onNavigate('public-member', user?.id || '')}
             className="px-4 py-2 rounded-xl bg-primary/10 text-primary border border-primary/20 text-xs font-bold hover:bg-primary hover:text-white transition-colors"
           >
             Preview Public Card
@@ -380,6 +380,65 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
           </button>
         </div>
       </div>
+
+      {/* Exclusive Gym Owner Onboarding: Register Your Gym (only for verified Gym Owners) */}
+      {(badgeRole === 'gym_owner' || user?.role === 'super_admin') && (() => {
+        const hasPaidSub =
+          Boolean(user?.subscriptionTier && user.subscriptionTier !== 'free') &&
+          (user?.subscriptionStatus === 'active' || !user?.subscriptionStatus);
+        const hasRegisteredGym = Boolean(user?.gymId);
+        return (
+          <div className="p-5 sm:p-6 rounded-3xl sh-glass border border-[#D6B15E]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Building2 size={18} className="text-[#D6B15E] shrink-0" />
+                <h3 className="text-sm font-black uppercase tracking-wider text-[#E5EAF2]">
+                  {hasRegisteredGym ? 'Gym Facility Portal' : 'Register Your Gym'}
+                </h3>
+                {hasRegisteredGym && (
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                    {user?.gymVerificationStatus || user?.gymStatus || 'Pending Verification'}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#C5D0DF]/85 leading-relaxed">
+                {hasRegisteredGym
+                  ? `Manage ${user?.gymName || 'your facility'}, trainers, members, branding, and payouts.`
+                  : hasPaidSub
+                  ? 'Your Gym Owner access and subscription are active. Register your gym facility to submit it for Super Admin verification.'
+                  : 'Complete a verified Gym Owner subscription plan to unlock gym registration and facility management.'}
+              </p>
+            </div>
+            <div className="shrink-0">
+              {hasRegisteredGym ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('gym-manage')}
+                  className="sh-press w-full sm:w-auto px-5 py-2.5 rounded-xl gradient-btn-primary text-white text-xs font-bold whitespace-nowrap"
+                >
+                  Open Gym Portal
+                </button>
+              ) : hasPaidSub || user?.role === 'super_admin' ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('gym-register')}
+                  className="sh-press w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#155EEF] to-[#D6B15E] text-white text-xs font-extrabold whitespace-nowrap shadow-md"
+                >
+                  Register Your Gym
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('subscriptions')}
+                  className="sh-press w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#D6B15E]/50 text-[#D6B15E] text-xs font-bold hover:bg-[#D6B15E]/10 whitespace-nowrap"
+                >
+                  View Gym Owner Plans
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Edit Form or Stats View */}
       {isEditing ? (
