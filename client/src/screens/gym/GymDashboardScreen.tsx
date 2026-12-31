@@ -69,11 +69,11 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
               </div>
               <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" />
             </div>
-            <h2 className="text-2xl md:text-3xl font-black">
+            <h2 className="sh-page-title text-white">
               {gym?.name || 'My Gym Facility'}
             </h2>
             <p className="text-xs text-white/80 mt-1">
-              {gym?.address}, {gym?.city} &bull; Join Code: <strong className="text-primary-light">{gym?.joinCode}</strong>
+              {gym?.address}, {gym?.city} &bull; Join Code: <strong className="sh-id text-primary-light">{gym?.joinCode}</strong>
             </p>
           </div>
 

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { DesktopSidebar } from './DesktopSidebar';
 import { TopHeader } from './TopHeader';
 import { MobileBottomNav } from './MobileBottomNav';
+import { useAuth } from '../../context/AuthContext';
+import { resolveVerifiedBadgeRole } from '../common/RoleBadge';
 
 interface MainLayoutProps {
   currentScreen: string;
@@ -15,9 +17,14 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   children
 }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const { user } = useAuth();
+  const rolePersona = resolveVerifiedBadgeRole(user);
 
   return (
-    <div className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-[#F3F7FF] dark:bg-[#091426] sh-ambient-bg text-[#101C32] dark:text-[#E5EAF2]">
+    <div
+      data-role-persona={rolePersona}
+      className="flex h-[100dvh] w-full max-w-full overflow-hidden bg-[#F3F7FF] dark:bg-[#091426] sh-ambient-bg text-[#101C32] dark:text-[#E5EAF2]"
+    >
       <DesktopSidebar
         currentScreen={currentScreen}
         onNavigate={onNavigate}

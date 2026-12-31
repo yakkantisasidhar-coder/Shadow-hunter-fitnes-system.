@@ -91,10 +91,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <BrandLogo size={26} />
         </div>
         <div className="min-w-0">
-          <h1 className="text-sm md:text-base font-extrabold text-[#101C32] dark:text-white truncate tracking-tight">
+          <h1 className="font-display text-sm md:text-base font-bold text-[#101C32] dark:text-white truncate tracking-tight">
             {getScreenTitle(currentScreen)}
           </h1>
-          <p className="text-[10px] text-[#5B6B82] dark:text-[#94A6C2] hidden sm:block truncate">
+          <p className="font-ui text-[10px] text-[#5B6B82] dark:text-[#94A6C2] hidden sm:block truncate tracking-wide">
             {user?.gymName && (resolveVerifiedBadgeRole(user) === 'gym_owner' || (user.role !== 'super_admin' && user.role !== 'individual'))
               ? `${user.gymName} • Powered by Shadow Hunter`
               : 'SHADOW HUNTER FITNESS SYSTEM'}
@@ -105,9 +105,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       {/* Verified Identity & Quick Controls */}
       <div className="flex items-center space-x-1.5 sm:space-x-2.5 flex-shrink-0">
         {user?.shId && (
-          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] text-xs font-bold text-[#0878F9]">
+          <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-[#F3F7FF] dark:bg-[#162947] border border-[#E2E8F5] dark:border-[#1E3459] text-xs font-semibold text-[#0878F9]">
             <Shield size={13} />
-            <span>SH ID: {user.shId}</span>
+            <span className="sh-id">SH ID: {user.shId}</span>
           </div>
         )}
         {user && (

@@ -288,7 +288,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
           </div>
           <div>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
-              <h2 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-textPrimary-light dark:text-textPrimary-dark">
                 {user?.fullName || 'Athlete'}
               </h2>
               <RoleBadge role={badgeRole} size="md" />
@@ -331,7 +331,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
             {user?.shId && (
               <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-xl bg-primary-hover/10 border border-primary-hover/25 text-xs font-bold text-primary-hover dark:text-primary">
                 <Shield size={13} />
-                <span>SH ID: {user.shId}</span>
+                <span className="sh-id">SH ID: {user.shId}</span>
                 <button
                   type="button"
                   onClick={() => {

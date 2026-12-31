@@ -200,7 +200,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
               <RoleBadge role="super_admin" size="sm" />
             </div>
 
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight leading-tight">
+            <h2 className="sh-page-title text-white">
               Central Super Administrator Control Panel
             </h2>
             <p className="text-xs sm:text-sm text-white/80 mt-2 leading-relaxed max-w-xl">
@@ -261,7 +261,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
                 {kpi.value === null ? (
                   <div className="h-7 w-20 rounded-lg sh-skeleton" />
                 ) : (
-                  <span className={`text-xl sm:text-2xl font-black tracking-tight tabular-nums block ${kpi.accent}`}>
+                  <span className={`font-display text-2xl sm:text-[28px] font-bold tracking-tight tabular-nums leading-tight block ${kpi.accent}`}>
                     {kpi.value}
                   </span>
                 )}
@@ -312,7 +312,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
                   <div className={`w-11 h-11 rounded-2xl sh-icon-3d flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform ${mod.color}`}>
                     <Icon size={21} />
                   </div>
-                  <h4 className="text-sm sm:text-base font-black text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
+                  <h4 className="sh-card-title text-textPrimary-light dark:text-textPrimary-dark group-hover:text-primary transition-colors">
                     {mod.title}
                   </h4>
                   <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1.5 leading-relaxed">

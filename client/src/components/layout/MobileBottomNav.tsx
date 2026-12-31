@@ -90,8 +90,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
                   className={`transition-transform duration-200 ${isActive ? 'scale-105' : ''}`}
                 />
                 <span
-                  className={`text-[10px] mt-1 tracking-tight leading-none truncate max-w-full ${
-                    isActive ? 'font-extrabold text-white' : 'font-semibold'
+                  className={`font-ui text-[10px] mt-1 tracking-tight leading-none truncate max-w-full ${
+                    isActive ? 'font-bold text-white' : 'font-semibold'
                   }`}
                 >
                   {item.label}

@@ -16,6 +16,22 @@
   --text-secondary: #C5D0DF;
   --text-muted: #8FA1B8;
 
+  /* Global Typography System */
+  --font-heading: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Sora', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-stat: 'Rajdhani', 'Sora', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Role personality defaults (overridden by data-role-persona) */
+  --role-heading-font: var(--font-heading);
+  --role-heading-weight: 700;
+  --role-heading-track: -0.02em;
+  --role-stat-font: var(--font-display);
+  --role-stat-track: -0.025em;
+  --role-ui-track: -0.005em;
+
   /* Premium ambient shadow system */
   --shadow-control: 0 2px 10px -2px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(229, 234, 242, 0.08);
   --shadow-card: 0 12px 30px -12px rgba(2, 8, 20, 0.65), 0 1px 3px rgba(8, 120, 249, 0.08);
@@ -25,30 +41,23 @@
   --shadow-primary: 0 10px 26px -8px rgba(8, 120, 249, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-html.dark {
-  background-color: #091426;
-  color-scheme: dark;
-}
-
-html.dark body {
-  background-color: #091426;
-  color: #E5EAF2;
-}
-
 html {
   background-color: #F3F7FF;
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
+  font-family: var(--font-body);
 }
 
 html.dark {
-  background-color: #0C1628;
+  background-color: #091426;
   color-scheme: dark;
 }
 
 body {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -57,8 +66,160 @@ body {
 }
 
 html.dark body {
-  background-color: #0C1628;
-  color: #FFFFFF;
+  background-color: #091426;
+  color: #E5EAF2;
+}
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--role-heading-font);
+    letter-spacing: var(--role-heading-track);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-weight: var(--role-heading-weight);
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-weight: var(--role-heading-weight);
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-weight: 600;
+    line-height: 1.28;
+  }
+
+  button,
+  a,
+  nav {
+    font-family: var(--font-ui);
+    letter-spacing: var(--role-ui-track);
+  }
+
+  input,
+  textarea,
+  select {
+    font-family: var(--font-body);
+  }
+}
+
+/* Role-based Typography Personalities */
+[data-role-persona="super_admin"] {
+  --role-heading-font: var(--font-display);
+  --role-heading-weight: 700;
+  --role-heading-track: -0.03em;
+  --role-stat-font: var(--font-display);
+  --role-stat-track: -0.03em;
+  --role-ui-track: 0em;
+}
+
+[data-role-persona="gym_owner"] {
+  --role-heading-font: var(--font-heading);
+  --role-heading-weight: 700;
+  --role-heading-track: -0.02em;
+  --role-stat-font: var(--font-display);
+  --role-stat-track: -0.025em;
+  --role-ui-track: -0.005em;
+}
+
+[data-role-persona="trainer"] {
+  --role-heading-font: var(--font-heading);
+  --role-heading-weight: 700;
+  --role-heading-track: -0.015em;
+  --role-stat-font: var(--font-stat);
+  --role-stat-track: 0.02em;
+  --role-ui-track: 0.005em;
+}
+
+[data-role-persona="gym_member"] {
+  --role-heading-font: var(--font-heading);
+  --role-heading-weight: 600;
+  --role-heading-track: -0.015em;
+  --role-stat-font: var(--font-display);
+  --role-stat-track: -0.02em;
+  --role-ui-track: 0em;
+}
+
+[data-role-persona="individual"] {
+  --role-heading-font: var(--font-heading);
+  --role-heading-weight: 600;
+  --role-heading-track: -0.02em;
+  --role-stat-font: var(--font-display);
+  --role-stat-track: -0.025em;
+  --role-ui-track: -0.005em;
+}
+
+/* Standardized Typography Scale Helpers */
+@layer components {
+  .sh-page-title {
+    font-family: var(--role-heading-font);
+    font-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.125rem); /* 28–34px */
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: var(--role-heading-track);
+  }
+
+  .sh-section-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); /* 20–24px */
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.018em;
+  }
+
+  .sh-card-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1rem, 0.94rem + 0.25vw, 1.1875rem); /* 16–19px */
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+  }
+
+  .sh-body {
+    font-family: var(--font-body);
+    font-size: clamp(0.875rem, 0.85rem + 0.15vw, 1rem); /* 14–16px */
+    line-height: 1.55;
+  }
+
+  .sh-supporting {
+    font-family: var(--font-body);
+    font-size: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem); /* 12–13px */
+    line-height: 1.45;
+  }
+
+  .sh-kpi {
+    font-family: var(--role-stat-font);
+    font-size: clamp(1.75rem, 1.45rem + 0.9vw, 2.25rem); /* 28–36px */
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: var(--role-stat-track);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sh-stat-athletic {
+    font-family: var(--font-stat);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+
+  .sh-btn-text {
+    font-family: var(--font-ui);
+    font-size: clamp(0.875rem, 0.85rem + 0.12vw, 1rem); /* 14–16px */
+    font-weight: 600;
+    letter-spacing: 0.005em;
+  }
+
+  .sh-id {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* Safe-area utilities for notched & home-bar mobile devices */

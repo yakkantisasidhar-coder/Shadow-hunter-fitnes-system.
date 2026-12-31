@@ -228,10 +228,10 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           )}
           {!collapsed && (
             <div className="leading-tight overflow-hidden">
-              <span className="font-extrabold text-sm tracking-wide text-[#10294D] dark:text-white block truncate">
+              <span className="font-display font-bold text-sm tracking-wide text-[#10294D] dark:text-white block truncate">
                 {gymBrand?.name ? gymBrand.name.toUpperCase() : 'SHADOW HUNTER'}
               </span>
-              <span className="text-[10px] font-bold text-[#0878F9] uppercase tracking-widest block truncate">
+              <span className="font-ui text-[10px] font-bold text-[#0878F9] uppercase tracking-widest block truncate">
                 {gymBrand?.name ? 'GYM PORTAL' : 'FITNESS SYSTEM'}
               </span>
             </div>
@@ -257,9 +257,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                   onClick={() => onNavigate(item.id)}
                   title={collapsed ? item.label : undefined}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`sh-press w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-150 ${
+                  className={`sh-press font-ui w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-[13px] transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#0878F9] text-white font-bold shadow-blue-sm'
+                      ? 'bg-[#0878F9] text-white font-semibold shadow-blue-sm'
                       : 'font-medium text-[#5B6B82] dark:text-[#C4D1E6] hover:text-[#10294D] dark:hover:text-white hover:bg-[#F3F7FF] dark:hover:bg-[#162947]'
                   } ${collapsed ? 'justify-center px-0' : ''}`}
                 >

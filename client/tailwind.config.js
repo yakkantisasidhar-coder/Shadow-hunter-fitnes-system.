@@ -47,7 +47,12 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        heading: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'Space Grotesk', 'system-ui', 'sans-serif'],
+        ui: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+        stat: ['Rajdhani', 'Sora', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {
         soft: '0 4px 20px -4px rgba(16, 41, 77, 0.08)',

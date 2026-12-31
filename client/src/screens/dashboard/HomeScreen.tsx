@@ -82,7 +82,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
               <Crown size={11} className="text-amber-300 shrink-0" />
               <span>{user?.subscriptionTier ? `${user.subscriptionTier.toUpperCase()} MEMBER` : 'ACTIVE ATHLETE'}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-tight">
+            <h2 className="sh-page-title text-white">
               Stronger Than Yesterday
             </h2>
             <p className="text-xs sm:text-sm text-[#C4D1E6] leading-snug">

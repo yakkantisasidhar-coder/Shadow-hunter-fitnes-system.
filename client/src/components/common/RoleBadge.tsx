@@ -48,10 +48,10 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
 
   const sizeClasses =
     size === 'sm'
-      ? 'px-2 py-0.5 text-[9px] gap-1'
+      ? 'font-ui px-2 py-0.5 text-[9px] gap-1'
       : size === 'lg'
-      ? 'px-3.5 py-1.5 text-xs gap-1.5'
-      : 'px-2.5 py-1 text-[10px] gap-1.5';
+      ? 'font-ui px-3.5 py-1.5 text-xs gap-1.5'
+      : 'font-ui px-2.5 py-1 text-[10px] gap-1.5';
 
   const iconSize = size === 'sm' ? 11 : size === 'lg' ? 15 : 13;
 
