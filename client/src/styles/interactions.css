@@ -1,0 +1,254 @@
+/* ==========================================================================
+   SHADOW HUNTER — 20 Interactive Button Effects
+   Lightweight CSS-only micro-interactions respecting prefers-reduced-motion.
+   ========================================================================== */
+
+.sh-fx-soft-press {
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.sh-fx-soft-press:active {
+  transform: scale(0.96);
+  filter: brightness(0.95);
+}
+
+.sh-fx-magnetic {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sh-fx-magnetic:hover {
+  transform: translateY(-2px) scale(1.015);
+}
+
+.sh-fx-liquid {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+.sh-fx-liquid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(214, 177, 94, 0.28), rgba(196, 122, 69, 0.22));
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+.sh-fx-liquid:hover::before {
+  transform: translateY(0);
+}
+
+.sh-fx-slide {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+.sh-fx-slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateX(-100%);
+  transition: transform 0.28s ease;
+  z-index: -1;
+}
+.sh-fx-slide:hover::before {
+  transform: translateX(0);
+}
+
+.sh-fx-border-draw {
+  position: relative;
+}
+.sh-fx-border-draw::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid #D6B15E;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+}
+.sh-fx-border-draw:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sh-fx-glow-ring {
+  transition: box-shadow 0.22s ease;
+}
+.sh-fx-glow-ring:hover {
+  box-shadow: 0 0 0 3px rgba(214, 177, 94, 0.28);
+}
+
+.sh-fx-shadow-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sh-fx-shadow-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.42);
+}
+
+.sh-fx-arrow-slide svg:last-child {
+  transition: transform 0.2s ease;
+}
+.sh-fx-arrow-slide:hover svg:last-child {
+  transform: translateX(3px);
+}
+
+.sh-fx-text-roll {
+  transition: letter-spacing 0.2s ease;
+}
+.sh-fx-text-roll:hover {
+  letter-spacing: 0.03em;
+}
+
+.sh-fx-split-fill {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+.sh-fx-split-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(214, 177, 94, 0.16);
+  transform: scaleX(0);
+  transition: transform 0.26s ease;
+  z-index: -1;
+}
+.sh-fx-split-fill:hover::before {
+  transform: scaleX(1);
+}
+
+.sh-fx-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.sh-fx-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 50%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.sh-fx-ripple:active::after {
+  inset: 0;
+  transform: scale(1.6);
+  opacity: 1;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.sh-fx-elastic {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sh-fx-elastic:hover {
+  transform: scale(1.03);
+}
+.sh-fx-elastic:active {
+  transform: scale(0.96);
+}
+
+.sh-fx-morph {
+  transition: border-radius 0.24s ease, background-color 0.24s ease;
+}
+.sh-fx-morph:hover {
+  border-radius: 9999px;
+}
+
+@keyframes sh-fx-shimmer-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.sh-fx-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.sh-fx-shimmer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.sh-fx-shimmer:hover::before {
+  animation: sh-fx-shimmer-sweep 0.75s ease forwards;
+}
+
+.sh-fx-tilt {
+  transition: transform 0.22s ease;
+}
+.sh-fx-tilt:hover {
+  transform: perspective(500px) rotateX(2deg) translateY(-1px);
+}
+
+.sh-fx-offset {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sh-fx-offset:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 rgba(214, 177, 94, 0.55);
+}
+
+.sh-fx-icon-reveal svg {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.sh-fx-icon-reveal:hover svg {
+  transform: scale(1.12);
+}
+
+.sh-fx-underline {
+  position: relative;
+}
+.sh-fx-underline::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 4px;
+  height: 1.5px;
+  background: #D6B15E;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s ease;
+}
+.sh-fx-underline:hover::after {
+  transform: scaleX(1);
+}
+
+.sh-fx-flip {
+  transition: transform 0.28s ease;
+}
+.sh-fx-flip:hover {
+  transform: perspective(400px) rotateY(6deg);
+}
+
+.sh-fx-particle {
+  transition: box-shadow 0.22s ease, transform 0.16s ease;
+}
+.sh-fx-particle:active {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 6px rgba(214, 177, 94, 0.18);
+}
+
+/* ==========================================================================
+   16 Premium Loading Animations
+   ========================================================================== */
+@keyframes sh-ld-spin { to { transform: rotate(360deg); } }
+@keyframes sh-ld-bounce { 0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+@keyframes sh-ld-wave { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+@keyframes sh-ld-pulse { 0%, 100% { transform: scale(0.8); opacity: 0.4; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes sh-ld-glide { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+@keyframes sh-ld-sand { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(180deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="sh-fx-"],
+  [class*="sh-fx-"]::before,
+  [class*="sh-fx-"]::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

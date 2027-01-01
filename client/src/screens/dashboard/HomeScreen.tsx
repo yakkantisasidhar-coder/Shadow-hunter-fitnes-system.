@@ -134,6 +134,72 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
   const targetWeight = user?.targetWeight || 80.0;
   const weightDifference = (currentWeight - targetWeight).toFixed(1);
 
+  const hasGymOwnerAccess =
+    user?.role === 'gym_owner' ||
+    Object.values(user?.gymAccess || {}).some((g) => g.status === 'active' && g.role === 'gym_owner');
+  const isPureGymOwner = hasGymOwnerAccess && user?.role !== 'super_admin';
+
+  // Gym Owners manage commercial gym operations, not personal fitness shortcuts
+  if (isPureGymOwner) {
+    return (
+      <div className="space-y-5">
+        <div className="sh-hero-glass sh-hero-gym rounded-[24px] p-5 sm:p-6 md:p-7 text-white">
+          <p className="font-ui text-[10px] font-bold uppercase tracking-[0.16em] text-[#D6B15E] mb-1.5">
+            Gym Owner Command
+          </p>
+          <h2 className="sh-page-title sh-title-metallic">
+            {user?.gymName || 'Commercial Gym Portal'}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#D5D2CE] mt-1.5 max-w-xl">
+            Manage members, trainers, workout programmes, billing, payouts, and gym operations from your business hub.
+          </p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            <button
+              type="button"
+              onClick={() => onNavigate('gym-manage')}
+              className="sh-fx-liquid sh-fx-soft-press px-4 py-2 rounded-[14px] bg-[#C47A45] text-white text-xs font-bold"
+            >
+              Open Gym Portal
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('gym-members')}
+              className="sh-fx-soft-press px-4 py-2 rounded-[14px] bg-white/10 border border-white/15 text-white text-xs font-semibold"
+            >
+              Member Roster
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('gym-trainers')}
+              className="sh-fx-soft-press px-4 py-2 rounded-[14px] bg-white/10 border border-white/15 text-white text-xs font-semibold"
+            >
+              Trainer Staff
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: 'Member Roster', sub: 'Approvals & SH IDs', screen: 'gym-members', accent: 'text-[#16A878]' },
+            { label: 'Trainer Staff', sub: 'Assignments & PT', screen: 'gym-trainers', accent: 'text-[#2787F5]' },
+            { label: 'Billing & Revenue', sub: 'Payments & dues', screen: 'gym-billing', accent: 'text-[#D6B15E]' },
+            { label: 'Workout Programmes', sub: 'Gym library & plans', screen: 'programs', accent: 'text-[#C47A45]' }
+          ].map((tile) => (
+            <button
+              key={tile.screen}
+              type="button"
+              onClick={() => onNavigate(tile.screen)}
+              className="sh-exec-panel sh-fx-shadow-lift sh-fx-soft-press rounded-[20px] p-4 text-left"
+            >
+              <span className={`font-heading text-sm font-bold block ${tile.accent}`}>{tile.label}</span>
+              <span className="text-[11px] text-[#77736E] dark:text-[#9A9590] mt-1 block">{tile.sub}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Featured Hero Banner — Glassmorphism Athletic Card */}
