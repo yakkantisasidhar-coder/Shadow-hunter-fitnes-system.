@@ -124,7 +124,9 @@ function AppContent() {
     if (user && prevUserIdRef.current !== user.id) {
       prevUserIdRef.current = user.id;
       if (['login', 'register', 'verify-email', 'home'].includes(currentScreen)) {
-        setCurrentScreen(resolveDefaultDashboard(user));
+        const defaultScreen = resolveDefaultDashboard(user);
+        setCurrentScreen(defaultScreen);
+        window.history.replaceState({ shScreen: defaultScreen }, '');
       }
     } else if (!user) {
       prevUserIdRef.current = null;
@@ -136,19 +138,50 @@ function AppContent() {
     const token = params.get('token');
     const path = window.location.pathname;
 
+    let initialScreen = 'home';
+    let initialParam: string | undefined;
+
     if (path.includes('verify-email') || params.get('screen') === 'verify-email') {
-      setCurrentScreen('verify-email');
-      if (token) setScreenParam(token);
+      initialScreen = 'verify-email';
+      initialParam = token || undefined;
+      setCurrentScreen(initialScreen);
+      if (initialParam) setScreenParam(initialParam);
     } else if (path.includes('reset-password') || params.get('screen') === 'reset-password') {
-      setCurrentScreen('reset-password');
-      if (token) setScreenParam(token);
+      initialScreen = 'reset-password';
+      initialParam = token || undefined;
+      setCurrentScreen(initialScreen);
+      if (initialParam) setScreenParam(initialParam);
     }
+
+    // Seed initial history entry so Android system back stays inside the app safely
+    if (!window.history.state?.shScreen) {
+      window.history.replaceState({ shScreen: initialScreen, shParam: initialParam }, '');
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state;
+      if (state && typeof state.shScreen === 'string') {
+        setCurrentScreen(state.shScreen);
+        setScreenParam(typeof state.shParam === 'string' ? state.shParam : undefined);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const navigate = (screen: string, param?: string) => {
+    if (screen !== currentScreen || param !== screenParam) {
+      window.history.pushState({ shScreen: screen, shParam: param }, '');
+    }
     setCurrentScreen(screen);
     setScreenParam(param);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scrollEl = document.getElementById('sh-main-scroll');
+    if (scrollEl) {
+      scrollEl.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
   if (isLoading) {

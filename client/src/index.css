@@ -82,6 +82,10 @@ html {
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
   font-family: var(--font-body);
+  /* Prevent accidental Android Chrome / PWA pull-to-refresh & swipe-back overscroll */
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
 }
 
 html.dark {
@@ -97,6 +101,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
   background-color: var(--bg-primary);
   color: var(--text-primary);
 }
@@ -283,10 +290,25 @@ html.dark body {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Global responsive guardrails: prevent accidental overflow without breaking layouts */
+/* Global responsive guardrails: prevent accidental overflow & pull-to-refresh chaining */
 html, body, #root {
   max-width: 100%;
   overflow-x: clip;
+  overscroll-behavior: none;
+}
+
+/* Keep horizontal tables/carousels self-contained so swipes never trigger browser back */
+.overflow-x-auto {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Main scroll area stays silky-smooth vertically without triggering browser reload/swipe */
+.sh-main-scroll {
+  overscroll-behavior-y: contain;
+  overscroll-behavior-x: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 main img,
