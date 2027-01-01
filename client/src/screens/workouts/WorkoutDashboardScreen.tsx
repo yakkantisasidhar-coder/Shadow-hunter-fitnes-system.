@@ -33,8 +33,8 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
 
   return (
     <div className="space-y-6">
-      {/* Header Banner with Athletic Photography */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#202124] border border-[#34383E] text-white p-5 sm:p-6">
+      {/* Header Banner — Glassmorphism Athletic Card */}
+      <div className="sh-hero-glass sh-hero-individual rounded-2xl text-white p-5 sm:p-6">
         <FitnessImage
           src={FITNESS_PHOTOS.strengthBarbell}
           alt="Strength training workout"
@@ -53,7 +53,7 @@ export const WorkoutDashboardScreen: React.FC<WorkoutDashboardScreenProps> = ({ 
               <Dumbbell size={11} />
               <span>Training Hub</span>
             </span>
-            <h2 className="sh-page-title text-white">
+            <h2 className="sh-page-title sh-title-metallic">
               Workout Training Hub
             </h2>
             <p className="text-xs sm:text-sm text-[#D5D2CE] mt-1 max-w-lg">

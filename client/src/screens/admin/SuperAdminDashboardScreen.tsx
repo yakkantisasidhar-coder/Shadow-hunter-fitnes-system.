@@ -172,21 +172,15 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
 
   return (
     <div className="space-y-6 pb-2">
-      {/* Executive Super Admin Hero — Metallic Charcoal, Dark Chocolate & Champagne Gold */}
-      <div
-        className="relative overflow-hidden rounded-2xl p-5 sm:p-6 md:p-7 text-white border border-[#D6B15E]/28"
-        style={{
-          background:
-            'linear-gradient(135deg, #1B1D20 0%, #242220 42%, #382820 100%)'
-        }}
-      >
+      {/* Glossy Black Glassmorphism Super Admin Hero */}
+      <div className="sh-hero-glass sh-hero-admin rounded-2xl p-5 sm:p-6 md:p-7 text-white">
         {/* Fine metallic top edge rule */}
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-[1px]"
           style={{
             background:
-              'linear-gradient(90deg, transparent 0%, rgba(214,177,94,0.65) 45%, rgba(196,122,69,0.35) 75%, transparent 100%)'
+              'linear-gradient(90deg, transparent 0%, rgba(214,177,94,0.78) 45%, rgba(196,122,69,0.40) 75%, transparent 100%)'
           }}
         />
         <div className="relative z-10 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
@@ -199,7 +193,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
               <RoleBadge role="super_admin" size="sm" />
             </div>
 
-            <h2 className="sh-page-title text-white">
+            <h2 className="sh-page-title sh-title-metallic">
               Central Super Administrator Control Panel
             </h2>
             <p className="text-xs sm:text-sm text-[#D5D2CE] mt-1.5 leading-relaxed max-w-xl">

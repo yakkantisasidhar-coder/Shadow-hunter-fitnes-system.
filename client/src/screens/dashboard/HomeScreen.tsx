@@ -67,8 +67,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Featured Hero Banner — Grounded Graphite & Purple/Coral (Individual) Athletic Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#202124] border border-[#34383E] text-white p-4 sm:p-6">
+      {/* Featured Hero Banner — Glassmorphism Athletic Card */}
+      <div className="sh-hero-glass sh-hero-individual rounded-2xl text-white p-4 sm:p-6">
         <FitnessImage
           src={FITNESS_PHOTOS.heroAthlete}
           alt="Athletic training"
@@ -88,7 +88,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
               <Crown size={11} className="text-[#D6B15E] shrink-0" />
               <span>{user?.subscriptionTier ? `${user.subscriptionTier.toUpperCase()} MEMBER` : 'ACTIVE ATHLETE'}</span>
             </div>
-            <h2 className="sh-page-title text-white">
+            <h2 className="sh-page-title sh-title-metallic">
               Stronger Than Yesterday
             </h2>
             <p className="text-xs sm:text-sm text-[#D5D2CE] leading-snug">

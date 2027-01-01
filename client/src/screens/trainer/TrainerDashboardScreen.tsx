@@ -245,11 +245,9 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
   return (
     <div className="space-y-6">
       {/* ═══════════════════════════════════════
-          HEADER BANNER — Electric Blue & Royal Purple on Charcoal with Coaching Photography
+          HEADER BANNER — Graphite Glassmorphism with Electric Blue & Purple + Coaching Photo
          ═══════════════════════════════════════ */}
-      <div
-        className="relative overflow-hidden rounded-2xl p-5 md:p-7 text-white border border-[#2787F5]/30 bg-[#202124]"
-      >
+      <div className="sh-hero-glass sh-hero-trainer rounded-2xl p-5 md:p-7 text-white">
         <FitnessImage
           src={FITNESS_PHOTOS.trainerCoach}
           alt="Athletic trainer coaching"
@@ -268,7 +266,7 @@ export const TrainerDashboardScreen: React.FC<TrainerDashboardScreenProps> = ({ 
               <Dumbbell size={12} className="text-[#8055D9]" />
               <span>Trainer Portal</span>
             </div>
-            <h2 className="sh-page-title text-white">
+            <h2 className="sh-page-title sh-title-metallic">
               Trainer Dashboard
             </h2>
             <p className="text-xs text-[#D5D2CE] mt-1">

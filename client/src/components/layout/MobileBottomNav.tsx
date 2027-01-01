@@ -72,6 +72,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
           {items.map((item) => {
             const Icon = item.icon;
             const isActive = currentScreen === item.id;
+            const isAdminEntry = item.id === 'admin' && role === 'super_admin';
             return (
               <button
                 key={item.id}
@@ -80,7 +81,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
                 className={`relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1.5 px-1 rounded-xl transition-all duration-200 active:scale-[0.96] ${
-                  isActive
+                  isAdminEntry
+                    ? isActive
+                      ? 'sh-bottom-nav-admin-active font-bold'
+                      : 'sh-bottom-nav-admin font-semibold opacity-95 hover:opacity-100'
+                    : isActive
                     ? 'sh-bottom-nav-item-active font-bold'
                     : 'text-[#5C5852] dark:text-[#9A9590] hover:text-[#202124] dark:hover:text-[#E5E2DD] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                 }`}
@@ -96,7 +101,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
                   size={19}
                   strokeWidth={isActive ? 2.1 : 1.65}
                   className={`transition-transform duration-200 ${
-                    isActive ? 'scale-105 text-[#8C562E] dark:text-[#D6B15E]' : ''
+                    isAdminEntry
+                      ? 'text-[#D6B15E] ' + (isActive ? 'scale-105' : '')
+                      : isActive
+                      ? 'scale-105 text-[#8C562E] dark:text-[#D6B15E]'
+                      : ''
                   }`}
                 />
                 <span

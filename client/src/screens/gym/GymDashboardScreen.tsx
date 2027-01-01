@@ -59,10 +59,8 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
 
   return (
     <div className="space-y-6">
-      {/* Gym Banner — Copper & Emerald on Dark Chocolate/Graphite with Gym Interior Photography */}
-      <div
-        className="relative overflow-hidden rounded-2xl p-5 md:p-7 text-white border border-[#C47A45]/30 bg-[#202124]"
-      >
+      {/* Gym Banner — Dark Chocolate Glassmorphism with Copper & Emerald + Gym Interior Photo */}
+      <div className="sh-hero-glass sh-hero-gym rounded-2xl p-5 md:p-7 text-white">
         <FitnessImage
           src={FITNESS_PHOTOS.gymInterior}
           alt={gym?.name || 'Commercial gym interior'}
@@ -84,7 +82,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
               </div>
               <RoleBadge role={resolveVerifiedBadgeRole(user)} size="sm" />
             </div>
-            <h2 className="sh-page-title text-white">
+            <h2 className="sh-page-title sh-title-metallic">
               {gym?.name || 'My Gym Facility'}
             </h2>
             <p className="text-xs text-[#D5D2CE] mt-1">
