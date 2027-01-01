@@ -1,7 +1,7 @@
 import { Router, Response, NextFunction } from 'express';
 import { dbStore } from '../db/store.js';
 import { getActiveBackend } from '../db/pg.js';
-import { adminRepository, RepositoryNotFoundError } from '../db/repositories/index.js';
+import { adminRepository, RepositoryNotFoundError, RepositoryAuthorizationError } from '../db/repositories/index.js';
 import { requireAuth, requireSuperAdmin, AuthenticatedRequest } from '../middleware/auth.js';
 import {
   UserRole,
@@ -91,6 +91,7 @@ adminRouter.post('/users/:id/suspend', async (req: AuthenticatedRequest, res: Re
       return res.json({ profile: user });
     } catch (err) {
       if (err instanceof RepositoryNotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof RepositoryAuthorizationError) return res.status(403).json({ error: err.message });
       return next(err);
     }
   }
@@ -103,6 +104,10 @@ adminRouter.post('/users/:id/suspend', async (req: AuthenticatedRequest, res: Re
   }
 
   profile.isSuspended = !!suspend;
+  if (suspend) {
+    profile.sessionsRevokedAt = new Date().toISOString();
+    profile.tokenVersion = (profile.tokenVersion || 1) + 1;
+  }
   dbStore.setUserProfile(targetUserId, profile);
 
   dbStore.addAuditLog({
@@ -115,6 +120,18 @@ adminRouter.post('/users/:id/suspend', async (req: AuthenticatedRequest, res: Re
     details: `${suspend ? 'Suspended' : 'Restored'} user account ${profile.email}`,
     ipAddress: req.ip || '127.0.0.1'
   });
+
+  // Persist notification for Super Admin
+  dbStore.getData().notifications.unshift({
+    id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    userId: req.user!.id,
+    title: suspend ? 'Account Suspended' : 'Account Restored',
+    message: `${suspend ? 'Suspended' : 'Restored'} account ${profile.email}.`,
+    type: 'system' as any,
+    read: false,
+    createdAt: new Date().toISOString()
+  });
+  dbStore.save();
 
   res.json({ profile });
 });

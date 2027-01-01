@@ -581,6 +581,10 @@ class ApiService {
     return this.request('/notifications/mark-all-read', { method: 'POST' });
   }
 
+  public deleteNotification(id: string) {
+    return this.request(`/notifications/${id}`, { method: 'DELETE' });
+  }
+
   // Super Admin
   public getAdminMetrics() {
     return this.request('/admin/metrics');

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sun, Moon, Bell, Menu, Shield } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
 import { BrandLogo, FITNESS_PHOTOS } from '../ui/BrandLogo';
 import { RoleBadge, resolveVerifiedBadgeRole } from '../common/RoleBadge';
 
@@ -18,10 +19,42 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onNavigate,
   collapsed,
   onToggleCollapse,
-  unreadCount = 2
+  unreadCount: unreadCountProp
 }) => {
   const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
+  const [liveUnreadCount, setLiveUnreadCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setLiveUnreadCount(0);
+      return;
+    }
+    let active = true;
+    const loadUnread = () => {
+      api.getNotifications()
+        .then((res) => {
+          if (!active) return;
+          const count =
+            typeof res.unreadCount === 'number'
+              ? res.unreadCount
+              : (res.notifications || []).filter((n: any) => !n.read).length;
+          setLiveUnreadCount(count);
+        })
+        .catch(() => {});
+    };
+    loadUnread();
+    const onUpdated = () => loadUnread();
+    window.addEventListener('sh:notifications-updated', onUpdated);
+    const interval = window.setInterval(loadUnread, 60000);
+    return () => {
+      active = false;
+      window.removeEventListener('sh:notifications-updated', onUpdated);
+      window.clearInterval(interval);
+    };
+  }, [user?.id]);
+
+  const unreadCount = unreadCountProp !== undefined ? unreadCountProp : liveUnreadCount;
 
   const getScreenTitle = (screen: string) => {
     const titles: Record<string, string> = {
@@ -137,7 +170,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         >
           <Bell size={18} />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C47A45]" />
+            <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C47A45] text-white text-[9px] font-bold flex items-center justify-center leading-none">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
           )}
         </button>
 

@@ -62,40 +62,98 @@ export const adminRepository = {
       const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
       params.push(limit, offset);
       const res = await db.query(
-        `SELECT * FROM public.user_profiles ${where} ORDER BY created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+        `SELECT up.*, u.is_active AS user_is_active
+         FROM public.user_profiles up
+         LEFT JOIN public.users u ON u.id = up.user_id
+         ${where}
+         ORDER BY up.created_at DESC
+         LIMIT $${params.length - 1} OFFSET $${params.length}`,
         params
       );
-      return res.rows;
+      return res.rows.map((r: any) => ({
+        id: r.user_id || r.id,
+        userId: r.user_id || r.id,
+        shId: r.sh_id || undefined,
+        email: r.email || '',
+        fullName: r.full_name || 'Athlete',
+        role: r.role || 'individual',
+        subRoles: r.sub_roles || [],
+        gymId: r.gym_id || undefined,
+        gymName: r.gym_name || undefined,
+        gymStatus: r.gym_status || 'none',
+        subscriptionTier: r.subscription_tier || 'free',
+        isSuspended: Boolean(r.is_suspended || r.user_is_active === false),
+        avatarUrl: r.avatar_url || r.custom_avatar_url || undefined,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at
+      }));
     });
   },
 
   async setUserSuspension(ctx: VerifiedDbContext, targetUserId: string, suspended: boolean, actorEmail: string) {
     const userId = await assertSuperAdminDb(ctx);
     return withDbContext({ userId, gymId: null }, async (db) => {
-      const userRes = await db.query(
-        `UPDATE public.users SET is_active = $2, updated_at = NOW() WHERE id = $1 RETURNING id, email, role, is_active`,
-        [targetUserId, !suspended]
+      const targetRes = await db.query<{ id: string; email: string; role: string }>(
+        `SELECT id, email, role FROM public.users WHERE id = $1`,
+        [targetUserId]
       );
-      if (!userRes.rows[0]) {
+      const target = targetRes.rows[0];
+      if (!target) {
         throw new RepositoryNotFoundError(`User '${targetUserId}' not found.`);
       }
+      if (target.role === 'super_admin') {
+        throw new RepositoryAuthorizationError('Cannot suspend a Super Admin account.');
+      }
+
+      const userRes = await db.query(
+        `UPDATE public.users
+         SET is_active = $2,
+             updated_at = NOW()
+         WHERE id = $1
+         RETURNING id, email, role, is_active`,
+        [targetUserId, !suspended]
+      );
       await db.query(
-        `UPDATE public.user_profiles SET is_suspended = $2, updated_at = NOW() WHERE user_id = $1`,
+        `UPDATE public.user_profiles
+         SET is_suspended = $2,
+             sessions_revoked_at = CASE WHEN $2 THEN NOW() ELSE sessions_revoked_at END,
+             token_version = CASE WHEN $2 THEN COALESCE(token_version, 1) + 1 ELSE COALESCE(token_version, 1) END,
+             updated_at = NOW()
+         WHERE user_id = $1`,
         [targetUserId, suspended]
       );
+      const rand = Math.random().toString(36).slice(2, 8);
       await db.query(
         `INSERT INTO public.audit_logs (id, actor_id, actor_email, actor_role, action, target_type, target_id, details)
          VALUES ($1, $2, $3, 'super_admin', $4, 'user', $5, $6)`,
         [
-          `audit-${Date.now()}`,
+          `audit-${Date.now()}-${rand}`,
           userId,
           actorEmail,
           suspended ? 'SUSPEND_USER' : 'RESTORE_USER',
           targetUserId,
-          `${suspended ? 'Suspended' : 'Restored'} user ${targetUserId}`
+          `${suspended ? 'Suspended' : 'Restored'} user ${target.email} (${targetUserId})`
         ]
       );
-      return userRes.rows[0];
+      // Persist notification for Super Admin audit trail (non-fatal if schema differs)
+      try {
+        await db.query(
+          `INSERT INTO public.notifications (id, user_id, title, message, type, read, created_at)
+           VALUES ($1, $2, $3, $4, 'system', FALSE, NOW())`,
+          [
+            `notif-${Date.now()}-${rand}`,
+            userId,
+            suspended ? 'Account Suspended' : 'Account Restored',
+            `${suspended ? 'Suspended' : 'Restored'} account ${target.email}.`
+          ]
+        );
+      } catch {
+        // Ignore notification insert failure so core suspension never rolls back
+      }
+      return {
+        ...userRes.rows[0],
+        isSuspended: suspended
+      };
     });
   },
 

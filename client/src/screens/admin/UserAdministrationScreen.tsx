@@ -13,6 +13,9 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<UserProfile | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchUsers = async () => {
     try {
@@ -21,8 +24,9 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
         role: roleFilter !== 'All' ? roleFilter : undefined
       });
       setUsers(res.users || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load users:', err);
+      setFeedback({ type: 'error', text: err?.message || 'Failed to load user directory.' });
     } finally {
       setLoading(false);
     }
@@ -32,12 +36,27 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
     fetchUsers();
   }, [search, roleFilter]);
 
-  const handleToggleSuspend = async (userId: string, currentStatus: boolean | undefined) => {
+  const handleConfirmSuspendToggle = async () => {
+    if (!confirmTarget) return;
+    const targetId = confirmTarget.id;
+    const nextSuspend = !confirmTarget.isSuspended;
+    setBusyUserId(targetId);
+    setFeedback(null);
     try {
-      await api.suspendUser(userId, !currentStatus);
-      fetchUsers();
+      await api.suspendUser(targetId, nextSuspend);
+      setFeedback({
+        type: 'success',
+        text: nextSuspend
+          ? `Suspended account for ${confirmTarget.email}. Active sessions have been revoked.`
+          : `Restored account access for ${confirmTarget.email}.`
+      });
+      setConfirmTarget(null);
+      await fetchUsers();
+      window.dispatchEvent(new Event('sh:notifications-updated'));
     } catch (err: any) {
-      alert(`Action failed: ${err.message}`);
+      setFeedback({ type: 'error', text: err?.message || 'Failed to update account status.' });
+    } finally {
+      setBusyUserId(null);
     }
   };
 
@@ -88,6 +107,18 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
       </div>
 
       <div className="sh-exec-divider" />
+
+      {feedback && (
+        <div
+          className={`p-3 rounded-xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#16A878]/10 text-[#16A878] border-[#16A878]/30'
+              : 'bg-[#F07862]/10 text-[#F07862] border-[#F07862]/30'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
 
       {/* Users Table */}
       <div className="sh-exec-panel overflow-hidden">
@@ -140,14 +171,16 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
                     <td className="py-3.5 px-4 text-right">
                       {u.role !== 'super_admin' && (
                         <button
-                          onClick={() => handleToggleSuspend(u.id, u.isSuspended)}
-                          className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
+                          type="button"
+                          disabled={busyUserId === u.id}
+                          onClick={() => setConfirmTarget(u)}
+                          className={`sh-press px-3 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 ${
                             u.isSuspended
-                              ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20'
-                              : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500/20'
+                              ? 'bg-[#16A878]/12 text-[#16A878] border border-[#16A878]/30 hover:bg-[#16A878]/20'
+                              : 'bg-[#F07862]/12 text-[#F07862] border border-[#F07862]/30 hover:bg-[#F07862]/20'
                           }`}
                         >
-                          {u.isSuspended ? 'Restore Access' : 'Suspend Account'}
+                          {busyUserId === u.id ? 'Updating...' : u.isSuspended ? 'Restore Access' : 'Suspend Account'}
                         </button>
                       )}
                     </td>
@@ -158,6 +191,68 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
           </div>
         )}
       </div>
+
+      {/* Confirmation Modal */}
+      {confirmTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="sh-exec-panel w-full max-w-md p-5 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                confirmTarget.isSuspended
+                  ? 'bg-[#16A878]/15 text-[#16A878]'
+                  : 'bg-[#F07862]/15 text-[#F07862]'
+              }`}>
+                <ShieldAlert size={18} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-heading text-sm font-bold text-[#202124] dark:text-white">
+                  {confirmTarget.isSuspended ? 'Restore Account Access?' : 'Suspend User Account?'}
+                </h3>
+                <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
+                  {confirmTarget.isSuspended
+                    ? 'This user will regain access to permitted application features.'
+                    : 'This will immediately revoke active sessions and block access to protected features until restored.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-lg bg-[#F5F2EC] dark:bg-[#181A1D] border border-[#E3DDD4] dark:border-[#2E3136] text-xs space-y-1">
+              <p className="font-bold text-[#202124] dark:text-white">{confirmTarget.fullName}</p>
+              <p className="text-[#77736E] dark:text-[#9A9590]">{confirmTarget.email}</p>
+              {confirmTarget.shId && (
+                <p className="sh-id text-[11px] text-[#A66B3F] dark:text-[#D6B15E]">SH ID: {confirmTarget.shId}</p>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={busyUserId === confirmTarget.id}
+                onClick={() => setConfirmTarget(null)}
+                className="px-3.5 py-2 rounded-lg border border-[#E3DDD4] dark:border-[#34383E] text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyUserId === confirmTarget.id}
+                onClick={handleConfirmSuspendToggle}
+                className={`sh-press px-4 py-2 rounded-lg text-white text-xs font-semibold disabled:opacity-50 ${
+                  confirmTarget.isSuspended
+                    ? 'bg-[#16A878] hover:bg-[#139168]'
+                    : 'bg-[#F07862] hover:bg-[#DF6650]'
+                }`}
+              >
+                {busyUserId === confirmTarget.id
+                  ? 'Processing...'
+                  : confirmTarget.isSuspended
+                  ? 'Confirm Restore'
+                  : 'Confirm Suspend'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -20,7 +20,10 @@ notificationsRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res:
     }
   }
 
-  const notifications = dbStore.getData().notifications.filter(n => n.userId === req.user?.id);
+  const notifications = dbStore
+    .getData()
+    .notifications.filter(n => n.userId === req.user?.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const unreadCount = notifications.filter(n => !n.read).length;
 
   res.json({ notifications, unreadCount });
@@ -65,6 +68,28 @@ notificationsRouter.post('/mark-all-read', requireAuth, async (req: Authenticate
       n.read = true;
     }
   });
+  dbStore.save();
+  res.json({ success: true });
+});
+
+// Delete Own Notification
+notificationsRouter.delete('/:id', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+
+  if (getActiveBackend() === 'postgres') {
+    try {
+      const deleted = await communicationRepository.deleteOwnNotification({ userId: req.user.id }, String(req.params.id));
+      if (!deleted) return res.status(404).json({ error: 'Notification not found' });
+      return res.json({ success: true });
+    } catch (err) {
+      return next(err);
+    }
+  }
+
+  const data = dbStore.getData();
+  const idx = data.notifications.findIndex(n => n.id === req.params.id && n.userId === req.user?.id);
+  if (idx === -1) return res.status(404).json({ error: 'Notification not found' });
+  data.notifications.splice(idx, 1);
   dbStore.save();
   res.json({ success: true });
 });

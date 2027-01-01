@@ -20,7 +20,16 @@ export const communicationRepository = {
          LIMIT $2 OFFSET $3`,
         [userId, limit, offset]
       );
-      return res.rows;
+      return res.rows.map((r: any) => ({
+        id: r.id,
+        userId: r.user_id || userId,
+        title: r.title,
+        message: r.message,
+        type: r.type || 'system',
+        read: Boolean(r.read),
+        createdAt: r.created_at,
+        link: r.link || undefined
+      }));
     });
   },
 
@@ -31,7 +40,17 @@ export const communicationRepository = {
         `UPDATE public.notifications SET read = TRUE WHERE id = $1 AND user_id = $2 RETURNING *`,
         [notificationId, userId]
       );
-      return res.rows[0] || null;
+      const r: any = res.rows[0];
+      if (!r) return null;
+      return {
+        id: r.id,
+        userId: r.user_id || userId,
+        title: r.title,
+        message: r.message,
+        type: r.type || 'system',
+        read: Boolean(r.read),
+        createdAt: r.created_at
+      };
     });
   },
 
@@ -43,6 +62,17 @@ export const communicationRepository = {
         [userId]
       );
       return res.rowCount ?? 0;
+    });
+  },
+
+  async deleteOwnNotification(ctx: VerifiedDbContext, notificationId: string) {
+    const userId = assertUserContext(ctx);
+    return withDbContext({ userId, gymId: null }, async (db) => {
+      const res = await db.query(
+        `DELETE FROM public.notifications WHERE id = $1 AND user_id = $2 RETURNING id`,
+        [notificationId, userId]
+      );
+      return (res.rowCount ?? 0) > 0;
     });
   },
 
