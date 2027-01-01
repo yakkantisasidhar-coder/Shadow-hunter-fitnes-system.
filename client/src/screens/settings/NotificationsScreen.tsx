@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bell, CheckCheck, Flame, Trophy, Building2, CreditCard, Trash2, AlertCircle } from 'lucide-react';
 import { api } from '../../services/api';
 import { AppNotification } from '../../types';
+import { GlassSectionHeader } from '../../components/ui/GlassSectionHeader';
 
 interface NotificationsScreenProps {
   onNavigate: (screen: string) => void;
@@ -99,32 +100,31 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onNavi
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h2 className="sh-section-title font-bold text-[#202124] dark:text-white flex items-center gap-2">
-            <span>Notification Center</span>
-            {unreadCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-[#C47A45] text-white text-[10px] font-bold">
-                {unreadCount} new
-              </span>
-            )}
-          </h2>
-          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
-            Workout reminders, challenge achievements, payment confirmations, and system notices.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleMarkAll}
-          disabled={unreadCount === 0}
-          className="sh-press px-3.5 py-1.5 rounded-lg border border-[#E3DDD4] dark:border-[#34383E] bg-[#FFFEFC] dark:bg-[#202124] text-xs font-semibold flex items-center space-x-1.5 hover:border-[#D6B15E]/50 disabled:opacity-40 transition-colors"
-        >
-          <CheckCheck size={14} />
-          <span>Mark All Read</span>
-        </button>
-      </div>
+      {/* Glassmorphism Header */}
+      <GlassSectionHeader
+        eyebrow="Alerts & Activity"
+        title="Notification Center"
+        subtitle="Workout reminders, challenge achievements, payment confirmations, and system notices."
+        variant="individual"
+        badge={
+          unreadCount > 0 ? (
+            <span className="px-2 py-0.5 rounded-full bg-[#C47A45] text-white text-[10px] font-bold">
+              {unreadCount} new
+            </span>
+          ) : undefined
+        }
+        actions={
+          <button
+            type="button"
+            onClick={handleMarkAll}
+            disabled={unreadCount === 0}
+            className="sh-press px-3.5 py-1.5 rounded-lg border border-white/20 bg-white/10 text-white text-xs font-semibold flex items-center space-x-1.5 hover:bg-white/18 disabled:opacity-40 transition-colors"
+          >
+            <CheckCheck size={14} />
+            <span>Mark All Read</span>
+          </button>
+        }
+      />
 
       {error && (
         <div className="p-3 rounded-xl bg-[#F07862]/10 border border-[#F07862]/30 text-[#F07862] text-xs font-semibold flex items-center gap-2">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Building2, ArrowLeft, CheckCircle2, ShieldAlert, Check, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { Gym } from '../../types';
+import { GlassSectionHeader } from '../../components/ui/GlassSectionHeader';
 
 interface GymAdministrationScreenProps {
   onNavigate: (screen: string) => void;
@@ -37,31 +38,30 @@ export const GymAdministrationScreen: React.FC<GymAdministrationScreenProps> = (
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
-        <div>
-          <button
-            onClick={() => onNavigate('admin')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
-          >
-            <ArrowLeft size={16} />
-            <span>Back to Super Admin Dashboard</span>
-          </button>
-          <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
-            Gym Facility Approvals & Licensing
-          </h2>
-          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
-            Authorizing partner facilities, commercial join codes, and partnership tier compliance.
-          </p>
-        </div>
-
-        <button
-          onClick={() => onNavigate('gym-register')}
-          className="sh-press px-4 py-2 rounded-lg gradient-btn-primary text-white text-xs font-semibold"
-        >
-          + Register Gym
-        </button>
-      </div>
+      {/* Glassmorphism Admin Header */}
+      <GlassSectionHeader
+        eyebrow="Super Admin Console"
+        title="Gym Facility Approvals & Licensing"
+        subtitle="Authorizing partner facilities, commercial join codes, and partnership tier compliance."
+        variant="admin"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => onNavigate('admin')}
+              className="flex items-center space-x-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/10 text-xs font-semibold text-white hover:bg-white/15 transition-colors"
+            >
+              <ArrowLeft size={14} />
+              <span>Dashboard</span>
+            </button>
+            <button
+              onClick={() => onNavigate('gym-register')}
+              className="sh-press px-4 py-2 rounded-lg gradient-btn-primary text-white text-xs font-semibold"
+            >
+              + Register Gym
+            </button>
+          </div>
+        }
+      />
 
       <div className="sh-exec-divider" />
 

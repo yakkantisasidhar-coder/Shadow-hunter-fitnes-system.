@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Landmark, CheckCircle2, XCircle, AlertTriangle, Ban, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api';
+import { GlassSectionHeader } from '../../components/ui/GlassSectionHeader';
 
 interface AdminPayoutManagementScreenProps {
   onNavigate: (screen: string) => void;
@@ -51,24 +52,21 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="sh-section-title font-bold text-[#202124] dark:text-white flex items-center gap-2">
-            <Landmark className="text-[#A66B3F] dark:text-[#D6B15E]" size={22} strokeWidth={1.75} />
-            <span>Gym Payout Management</span>
-          </h2>
-          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
-            Review masked gym bank registrations, approve payout eligibility, and audit settlement transfers.
-          </p>
-        </div>
-        <button
-          onClick={loadAll}
-          className="sh-press px-4 py-2 rounded-lg border border-[#E3DDD4] dark:border-[#34383E] bg-[#FFFEFC] dark:bg-[#202124] text-xs font-semibold flex items-center gap-1.5 hover:border-[#D6B15E]/60 transition-colors"
-        >
-          <RefreshCw size={14} strokeWidth={1.75} />
-          <span>Refresh</span>
-        </button>
-      </div>
+      <GlassSectionHeader
+        eyebrow="Treasury & Settlements"
+        title="Gym Payout Management"
+        subtitle="Review masked gym bank registrations, approve payout eligibility, and audit settlement transfers."
+        variant="admin"
+        actions={
+          <button
+            onClick={loadAll}
+            className="sh-press px-4 py-2 rounded-lg border border-white/15 bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-white/15 transition-colors"
+          >
+            <RefreshCw size={14} strokeWidth={1.75} />
+            <span>Refresh</span>
+          </button>
+        }
+      />
 
       {providerStatus && (
         <div className="p-4 rounded-xl bg-[#EFEBE4] dark:bg-[#241E19] border border-[#C47A45]/30 text-xs">

@@ -105,7 +105,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <header
-      className="min-h-14 sh-glass-nav border-b border-[#E3DDD4] dark:border-[#2E3136] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sticky top-0 z-30"
+      className="min-h-14 sh-topbar-glass px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sticky top-0 z-30"
       style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
     >
       <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
@@ -124,7 +124,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <BrandLogo size={24} />
         </div>
         <div className="min-w-0">
-          <h1 className="font-display text-sm md:text-[15px] font-bold text-[#202124] dark:text-white truncate tracking-tight">
+          <h1 className="font-display text-sm md:text-[15px] font-bold text-[#202124] dark:text-[#F5F2EC] dark:sh-title-metallic-light truncate tracking-tight">
             {getScreenTitle(currentScreen)}
           </h1>
           <p className="font-ui text-[10px] text-[#77736E] dark:text-[#9A9590] hidden sm:block truncate tracking-wide">
