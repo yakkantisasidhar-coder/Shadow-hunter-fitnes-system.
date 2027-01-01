@@ -51,24 +51,58 @@ class ApiService {
   public async request<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${API_BASE}${endpoint}`;
     const headers = { ...this.getHeaders(), ...(options.headers as any) };
+    const method = (options.method || 'GET').toUpperCase();
+    const canRetry = method === 'GET';
+    const maxAttempts = canRetry ? 2 : 1;
 
-    const response = await fetch(url, {
-      ...options,
-      headers
-    });
-
-    if (!response.ok) {
-      let errorMsg = `HTTP Error ${response.status}`;
+    let lastError: any = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = typeof window !== 'undefined' ? window.setTimeout(() => controller.abort(), 25000) : null;
       try {
-        const errorData = await response.json();
-        errorMsg = errorData.error || errorData.message || errorMsg;
-      } catch (e) {
-        // use default error message
-      }
-      throw new Error(errorMsg);
-    }
+        const response = await fetch(url, {
+          ...options,
+          headers,
+          signal: options.signal || controller.signal
+        });
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
 
-    return response.json();
+        if (!response.ok) {
+          let errorMsg = `HTTP Error ${response.status}`;
+          try {
+            const errorData = await response.json();
+            errorMsg = errorData.error || errorData.message || errorMsg;
+          } catch {
+            // keep default status error message
+          }
+          throw new Error(errorMsg);
+        }
+
+        return response.json();
+      } catch (err: any) {
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
+        lastError = err;
+        const isAbort = err?.name === 'AbortError';
+        const isNetworkError =
+          isAbort ||
+          err instanceof TypeError ||
+          /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''));
+
+        if (isNetworkError && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 800));
+          continue;
+        }
+        if (isNetworkError) {
+          throw new Error(
+            isAbort
+              ? 'The server took too long to respond. Please check your connection and try again.'
+              : 'Unable to reach the server right now. Please check your internet connection or try again in a few seconds.'
+          );
+        }
+        throw err;
+      }
+    }
+    throw lastError || new Error('Request failed.');
   }
 
   // Auth

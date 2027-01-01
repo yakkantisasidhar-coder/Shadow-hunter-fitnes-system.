@@ -180,11 +180,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const loginWithGoogle = useCallback(async (): Promise<UserProfile> => {
-    const { idToken } = await firebaseSignInWithGoogle();
-    const res = await api.firebaseLogin(idToken);
-    api.setToken(res.token, res.user.id);
-    setUser(res.user);
-    return res.user;
+    try {
+      const { idToken } = await firebaseSignInWithGoogle();
+      if (!idToken) {
+        throw new Error('Could not retrieve Google authentication token. Please try again.');
+      }
+      const res = await api.firebaseLogin(idToken);
+      api.setToken(res.token, res.user.id);
+      setUser(res.user);
+      return res.user;
+    } catch (err: any) {
+      const code = err?.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        throw new Error('Google sign-in was cancelled. Please try again when ready.');
+      }
+      if (code === 'auth/popup-blocked') {
+        throw new Error('Your browser blocked the Google sign-in popup. Please allow popups and try again.');
+      }
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        throw new Error(`Domain '${host}' is not authorized in Firebase Authentication.`);
+      }
+      if (code === 'auth/network-request-failed') {
+        throw new Error('Network error during Google sign-in. Please check your connection and try again.');
+      }
+      if (code === 'auth/account-exists-with-different-credential') {
+        throw new Error('An account already exists with this email using a different sign-in method. Please sign in with email and password.');
+      }
+      throw err;
+    }
   }, []);
 
   const logout = useCallback(() => {

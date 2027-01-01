@@ -85,6 +85,19 @@ export const WorkoutPlayerScreen: React.FC<WorkoutPlayerScreenProps> = ({ onNavi
   const [inputWeight, setInputWeight] = useState<number>(60);
   const [inputReps, setInputReps] = useState<number>(8);
 
+  // Always initialize every new workout session strictly from zero
+  useEffect(() => {
+    setCurrentIndex(0);
+    setCurrentSet(1);
+    setIsResting(false);
+    setRestTimer(60);
+    setWorkoutSeconds(0);
+    setIsPaused(false);
+    setIsCompleted(false);
+    setLoggedSets({});
+    setLogError(null);
+  }, [programId]);
+
   // Load program from API if programId is provided
   useEffect(() => {
     if (!programId) return;

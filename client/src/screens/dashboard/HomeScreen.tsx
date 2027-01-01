@@ -25,10 +25,37 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
   const { user } = useAuth();
+  const getLocalDateKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const todayKey = getLocalDateKey();
+  const waterStorageKey = `sh_water_${user?.id || 'guest'}_${todayKey}`;
+  const stepsStorageKey = `sh_steps_${user?.id || 'guest'}_${todayKey}`;
+
   const [nutrition, setNutrition] = useState<any>(null);
   const [recentWorkouts, setRecentWorkouts] = useState<any[]>([]);
-  const [waterAmount, setWaterAmount] = useState<number>(2250);
+  const [waterAmount, setWaterAmount] = useState<number>(0);
+  const [stepsToday, setStepsToday] = useState<number>(() => {
+    try {
+      return Number(localStorage.getItem(stepsStorageKey) || 0) || 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [stepInput, setStepInput] = useState<string>('');
+  const [waterBusy, setWaterBusy] = useState(false);
   const [loading, setLoading] = useState<boolean>(true);
+  const stepGoal = 10000;
+
+  useEffect(() => {
+    try {
+      const savedSteps = Number(localStorage.getItem(stepsStorageKey) || 0);
+      setStepsToday(Number.isFinite(savedSteps) && savedSteps >= 0 ? savedSteps : 0);
+    } catch {
+      setStepsToday(0);
+    }
+  }, [stepsStorageKey]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -38,23 +65,65 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
           api.getWorkoutHistory()
         ]);
         setNutrition(nutrRes);
-        setWaterAmount(nutrRes.totals?.waterMl || 2000);
+        const serverWater = Number(nutrRes.totals?.waterMl ?? 0);
+        setWaterAmount(Number.isFinite(serverWater) && serverWater >= 0 ? serverWater : 0);
+        try {
+          localStorage.setItem(waterStorageKey, String(serverWater));
+        } catch {
+          // ignore
+        }
         setRecentWorkouts(workRes.history || []);
       } catch (err) {
         console.warn('Dashboard fetch fallback:', err);
+        try {
+          const cachedWater = Number(localStorage.getItem(waterStorageKey) || 0);
+          setWaterAmount(Number.isFinite(cachedWater) && cachedWater >= 0 ? cachedWater : 0);
+        } catch {
+          setWaterAmount(0);
+        }
       } finally {
         setLoading(false);
       }
     };
     fetchData();
-  }, [user]);
+  }, [user, waterStorageKey]);
 
-  const handleQuickAddWater = async (amount: number) => {
+  const handleAdjustWater = async (delta: number) => {
+    if (waterBusy) return;
+    setWaterBusy(true);
+    const nextLocal = Math.max(0, waterAmount + delta);
     try {
-      const res = await api.logWater(amount, 'add');
-      setWaterAmount(res.waterCurrentMl);
-    } catch (err) {
-      setWaterAmount(prev => prev + amount);
+      const res = await api.logWater(nextLocal, 'set');
+      const updated = Number(res.waterCurrentMl ?? nextLocal);
+      setWaterAmount(updated);
+      try {
+        localStorage.setItem(waterStorageKey, String(updated));
+      } catch {
+        // ignore
+      }
+    } catch {
+      setWaterAmount(nextLocal);
+      try {
+        localStorage.setItem(waterStorageKey, String(nextLocal));
+      } catch {
+        // ignore
+      }
+    } finally {
+      setWaterBusy(false);
+    }
+  };
+
+  const handleAddSteps = (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Math.floor(Number(stepInput));
+    if (!Number.isFinite(n) || n <= 0) return;
+    const next = Math.min(200000, stepsToday + n);
+    setStepsToday(next);
+    setStepInput('');
+    try {
+      localStorage.setItem(stepsStorageKey, String(next));
+    } catch {
+      // ignore
     }
   };
 
@@ -187,21 +256,73 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
               />
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleQuickAddWater(250)}
-              className="sh-press flex-1 py-1.5 text-[11px] font-bold rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors"
-            >
-              +250 ml
-            </button>
-            <button
-              onClick={() => handleQuickAddWater(500)}
-              className="sh-press flex-1 py-1.5 text-[11px] font-bold rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors"
-            >
-              +500 ml
-            </button>
+          <div className="grid grid-cols-4 gap-1.5">
+            {[150, 250, 350, 500].map((ml) => (
+              <button
+                key={ml}
+                type="button"
+                disabled={waterBusy}
+                onClick={() => handleAdjustWater(ml)}
+                className="sh-press py-1.5 text-[10px] font-bold rounded-lg bg-[#2787F5]/12 text-[#2787F5] hover:bg-[#2787F5]/22 transition-colors disabled:opacity-50"
+              >
+                +{ml}
+              </button>
+            ))}
           </div>
+          {waterAmount > 0 && (
+            <button
+              type="button"
+              disabled={waterBusy}
+              onClick={() => handleAdjustWater(-250)}
+              className="mt-1.5 w-full py-1 text-[10px] font-semibold rounded-lg text-[#77736E] dark:text-[#9A9590] hover:text-[#F07862] hover:bg-[#F07862]/10 transition-colors"
+            >
+              Undo −250 ml
+            </button>
+          )}
         </TiltCard>
+
+        {/* Daily Steps Card — Honest Sensor Notice + Manual Daily Log */}
+        <div className="sh-exec-panel rounded-[20px] p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#9A9590] uppercase tracking-wider">
+              Daily Steps
+            </span>
+            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#16A878]/12 text-[#16A878]">
+              Manual
+            </span>
+          </div>
+          <div className="my-2.5">
+            <div className="font-display text-2xl font-bold text-textPrimary-light dark:text-textPrimary-dark tabular-nums">
+              {stepsToday.toLocaleString()} <span className="text-xs font-normal text-surface-mutedLight dark:text-[#9A9590]">/ {stepGoal.toLocaleString()}</span>
+            </div>
+            <div className="w-full bg-surface-light dark:bg-[#26292E] h-2 rounded-full overflow-hidden mt-2">
+              <div
+                className="sh-progress-fill bg-[#16A878] h-full rounded-full transition-all"
+                style={{ width: `${Math.min(100, (stepsToday / stepGoal) * 100)}%` }}
+              />
+            </div>
+            <p className="text-[10px] text-[#77736E] dark:text-[#9A9590] mt-1">
+              ~{(stepsToday * 0.00076).toFixed(2)} km &bull; ~{Math.round(stepsToday * 0.04)} kcal &bull; Browser step sensor unavailable
+            </p>
+          </div>
+          <form onSubmit={handleAddSteps} className="flex gap-1.5">
+            <input
+              type="number"
+              min={1}
+              max={100000}
+              value={stepInput}
+              onChange={(e) => setStepInput(e.target.value)}
+              placeholder="Add steps"
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#F5F2EC] dark:bg-[#181A1D] border border-[#E3DDD4] dark:border-[#34383E] text-[11px]"
+            />
+            <button
+              type="submit"
+              className="sh-press px-3 py-1.5 rounded-lg bg-[#16A878] text-white text-[11px] font-bold"
+            >
+              Add
+            </button>
+          </form>
+        </div>
 
         {/* Body Weight Progress Card */}
         <div className="p-4 sm:p-5 rounded-3xl sh-neu-card sh-card-3d flex flex-col justify-between">
