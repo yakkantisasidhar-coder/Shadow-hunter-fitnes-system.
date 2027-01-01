@@ -211,6 +211,9 @@ const shutdown = createGracefulShutdown({
 
 process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
 process.on('SIGINT',  () => { void shutdown('SIGINT'); });
+process.on('unhandledRejection', (reason: unknown) => {
+  console.error('[SHADOW HUNTER] Unhandled promise rejection:', sanitizePgErrorMessage(reason));
+});
 
 async function startServer() {
   const startup = await initializeBackendOnStartup();
@@ -219,6 +222,10 @@ async function startServer() {
   server = app.listen(PORT, () => {
     console.log(`[SHADOW HUNTER] Fitness Backend & Client listening on port ${PORT} (Active DB: ${startup.backend})`);
   });
+  // Reverse-proxy-safe HTTP timeouts to prevent slowloris & premature 502s behind Render/ALB
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
+  server.requestTimeout = 30_000;
 }
 
 startServer().catch((err: unknown) => {

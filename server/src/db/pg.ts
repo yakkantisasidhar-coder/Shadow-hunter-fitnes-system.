@@ -81,12 +81,14 @@ export function buildPgPoolConfig(): PoolConfig {
   const max = Number(process.env.PG_POOL_MAX) || 10;
   const idleTimeoutMillis = Number(process.env.PG_IDLE_TIMEOUT_MS) || 30_000;
   const connectionTimeoutMillis = Number(process.env.PG_CONNECTION_TIMEOUT_MS) || 5_000;
+  const statementTimeoutMs = Number(process.env.PG_STATEMENT_TIMEOUT_MS) || 15_000;
 
   return {
     connectionString,
     max: Math.max(1, max),
     idleTimeoutMillis: Math.max(1_000, idleTimeoutMillis),
     connectionTimeoutMillis: Math.max(500, connectionTimeoutMillis),
+    statement_timeout: Math.max(1_000, statementTimeoutMs),
     allowExitOnIdle: process.env.NODE_ENV === 'test',
     ssl: buildPgSslConfig()
   };
