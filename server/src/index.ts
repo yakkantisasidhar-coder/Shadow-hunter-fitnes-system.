@@ -37,6 +37,7 @@ const __dirname = path.dirname(__filename);
 const CLIENT_DIST = path.join(__dirname, '../../client/dist');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5000;
 
 // Trust Render / reverse-proxy headers for accurate req.ip rate limiting & HTTPS detection
@@ -51,6 +52,8 @@ app.use((_req, res, next) => {
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -119,7 +122,7 @@ app.use(
   })
 );
 app.use(
-  ['/api/auth/firebase-login', '/api/auth/verify-email-otp', '/api/auth/resend-verification-otp', '/api/auth/forgot-password', '/api/auth/reset-password'],
+  ['/api/auth/register', '/api/auth/firebase-login', '/api/auth/verify-email-otp', '/api/auth/resend-verification-otp', '/api/auth/forgot-password', '/api/auth/reset-password'],
   rateLimiter({
     windowMs: 60 * 1000,
     maxRequests: Number(process.env.RATE_LIMIT_AUTH_SENSITIVE_MAX) || 15,
