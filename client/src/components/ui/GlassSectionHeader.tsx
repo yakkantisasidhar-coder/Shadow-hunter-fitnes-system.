@@ -31,7 +31,7 @@ export const GlassSectionHeader: React.FC<GlassSectionHeaderProps> = ({
   variant = 'individual',
   className = ''
 }) => (
-  <div className={`sh-hero-glass ${VARIANT_CLASS[variant]} rounded-2xl p-4 sm:p-5 md:p-6 text-white ${className}`}>
+  <div className={`sh-hero-glass ${VARIANT_CLASS[variant]} rounded-[24px] p-4 sm:p-5 md:p-6 text-white ${className}`}>
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 h-[1px]"

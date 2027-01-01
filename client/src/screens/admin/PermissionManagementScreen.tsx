@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ShieldCheck, ArrowLeft, Key, Check, Users, Building2, CheckCircle2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { UserProfile, Gym, UserRole, SubRole } from '../../types';
+import { GlassSectionHeader } from '../../components/ui/GlassSectionHeader';
 
 interface PermissionManagementScreenProps {
   onNavigate: (screen: string) => void;
@@ -79,22 +80,22 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div>
-        <button
-          onClick={() => onNavigate('admin')}
-          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
-        >
-          <ArrowLeft size={16} />
-          <span>Back to Super Admin Dashboard</span>
-        </button>
-        <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
-          Granular RBAC & Role Management
-        </h2>
-        <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
-          Server-side role assignment scoped to individual commercial gyms or platform-wide Super Admin authorities.
-        </p>
-      </div>
+      {/* Glassmorphism Header */}
+      <GlassSectionHeader
+        eyebrow="Security & Access"
+        title="Granular RBAC & Role Management"
+        subtitle="Server-side role assignment scoped to individual commercial gyms or platform-wide Super Admin authorities."
+        variant="admin"
+        actions={
+          <button
+            onClick={() => onNavigate('admin')}
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-[14px] border border-white/15 bg-white/10 text-xs font-semibold text-white hover:bg-white/15 transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Dashboard</span>
+          </button>
+        }
+      />
 
       {successMsg && (
         <div className="p-3 rounded-xl bg-[#16A878]/10 border border-[#16A878]/25 text-[#16A878] text-xs font-semibold flex items-center space-x-2">

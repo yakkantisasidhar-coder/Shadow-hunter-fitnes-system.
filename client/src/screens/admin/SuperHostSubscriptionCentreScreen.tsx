@@ -19,6 +19,7 @@ import {
   Lock
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { GlassSectionHeader } from '../../components/ui/GlassSectionHeader';
 
 interface SuperHostSubscriptionCentreScreenProps {
   onNavigate: (screen: string, param?: string) => void;
@@ -100,29 +101,22 @@ export const SuperHostSubscriptionCentreScreen: React.FC<SuperHostSubscriptionCe
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
-        <div>
+      {/* Glassmorphism Header */}
+      <GlassSectionHeader
+        eyebrow="Master Clearance"
+        title="Subscription & Entitlement Centre"
+        subtitle="Centrally lookup gyms by permanent ID or registered email, manage SaaS plan tiers, adjust member/staff limits, and enforce entitlements."
+        variant="admin"
+        actions={
           <button
             onClick={() => onNavigate('admin')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-[14px] border border-white/15 bg-white/10 text-xs font-semibold text-white hover:bg-white/15 transition-colors"
           >
-            <ArrowLeft size={16} />
-            <span>Back to Super Admin Dashboard</span>
+            <ArrowLeft size={14} />
+            <span>Dashboard</span>
           </button>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="sh-section-title font-bold text-[#202124] dark:text-white">
-              Super Host Subscription & Entitlement Control Centre
-            </h2>
-            <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#D6B15E]/15 text-[#A66B3F] dark:text-[#D6B15E] border border-[#D6B15E]/30">
-              Master Clearance
-            </span>
-          </div>
-          <p className="text-xs text-[#77736E] dark:text-[#9A9590] mt-1">
-            Centrally lookup gyms by permanent ID or registered email, manage SaaS plan tiers, adjust member/staff limits, and enforce entitlements.
-          </p>
-        </div>
-      </div>
+        }
+      />
 
       {/* Search Bar */}
       <div className="sh-exec-panel px-4 py-3 flex items-center space-x-3">
