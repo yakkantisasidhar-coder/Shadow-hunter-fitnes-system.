@@ -156,47 +156,46 @@ function AppContent() {
       <div
         role="status"
         aria-live="polite"
-        className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center bg-[#060D1A] text-white select-none"
+        className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center bg-[#151719] text-white select-none"
         style={{
           paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
           paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
           paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
           paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
           backgroundImage:
-            'radial-gradient(circle at 50% 38%, rgba(8, 120, 249, 0.22) 0%, rgba(16, 41, 77, 0.28) 38%, rgba(6, 13, 26, 1) 76%)'
+            'radial-gradient(circle at 50% 38%, rgba(166, 107, 63, 0.16) 0%, rgba(56, 40, 32, 0.28) 38%, rgba(21, 23, 25, 1) 76%)'
         }}
       >
-        {/* Subtle ambient glow ring behind logo */}
+        {/* Subtle ambient bronze ring behind logo */}
         <div
           aria-hidden="true"
-          className="sh-splash-glow pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-[#0878F9]/20 blur-3xl"
+          className="sh-splash-glow pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-[#A66B3F]/15 blur-3xl"
         />
 
         {/* Perfectly centered splash composition */}
         <div className="sh-splash-enter relative z-10 w-full max-w-xs sm:max-w-sm flex flex-col items-center text-center">
           {/* Logo emblem container */}
           <div className="relative mb-6 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-[28px] bg-[#0878F9]/30 blur-xl" aria-hidden="true" />
-            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[26px] bg-gradient-to-br from-[#10294D] via-[#0E3A7A] to-[#0878F9] border border-white/15 shadow-[0_18px_48px_rgba(8,120,249,0.42)] flex items-center justify-center">
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#202124] via-[#2C241E] to-[#382820] border border-[#D6B15E]/35 flex items-center justify-center">
               <BrandLogo size={52} variant="inverted" />
             </div>
           </div>
 
           {/* Application Title */}
-          <h1 className="text-xl sm:text-2xl font-black tracking-[0.14em] text-white leading-tight break-words">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[0.14em] text-white leading-tight break-words">
             SHADOW HUNTER
           </h1>
-          <p className="mt-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.26em] text-[#559BFF]">
+          <p className="mt-1.5 font-ui text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] text-[#D6B15E]">
             Fitness System
           </p>
 
           {/* Animated sleek loading bar */}
           <div className="mt-8 w-44 sm:w-52 h-1 rounded-full bg-white/10 overflow-hidden relative">
-            <div className="sh-splash-bar absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-to-r from-[#0878F9] via-[#559BFF] to-[#0878F9]" />
+            <div className="sh-splash-bar absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-to-r from-[#A66B3F] via-[#D6B15E] to-[#A66B3F]" />
           </div>
 
           {/* Status caption safely contained inside mobile bounds */}
-          <p className="mt-4 max-w-[260px] text-[11px] sm:text-xs font-medium text-[#94A6C2] tracking-wide leading-relaxed">
+          <p className="mt-4 max-w-[260px] text-[11px] sm:text-xs font-medium text-[#9A9590] tracking-wide leading-relaxed">
             Preparing your training environment...
           </p>
         </div>

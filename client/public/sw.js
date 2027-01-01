@@ -1,7 +1,7 @@
 // Shadow Hunter Fitness System - Production Service Worker
 // Caches static app shell only. Never caches API calls, Firebase Auth, or Razorpay payments.
 
-const CACHE_NAME = 'shadow-hunter-pwa-v1';
+const CACHE_NAME = 'shadow-hunter-pwa-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/__/auth/')) return;
 
   // Always fetch fresh manifest and service worker
-  if (url.pathname === '/sw.js') return;
+  if (url.pathname === '/sw.js' || url.pathname === '/manifest.json') return;
 
   // Navigation requests: network-first with cached app-shell fallback
   if (request.mode === 'navigate') {
