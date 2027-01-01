@@ -111,10 +111,10 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-black">{acc.gymName || acc.gymId}</p>
-                    <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                    <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                       {acc.accountHolderName} &bull; <span className="font-mono">{acc.maskedAccountNumber}</span> &bull; IFSC <span className="font-mono">{acc.ifscCode}</span>
                     </p>
-                    <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                    <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                       {acc.bankName} ({acc.branchName}){acc.upiId ? ` • UPI: ${acc.upiId}` : ''}
                     </p>
                   </div>
@@ -128,7 +128,7 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
                   placeholder="Optional review note or correction request..."
                   value={notes[acc.gymId] || ''}
                   onChange={(e) => setNotes({ ...notes, [acc.gymId]: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs"
                 />
 
                 <div className="flex flex-wrap gap-2">
@@ -168,15 +168,15 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
       </div>
 
       {/* Platform Transfer Ledger */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
+      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-3">
         <h3 className="text-sm font-black">Platform Payout Transfer Ledger ({transfers.length})</h3>
         {transfers.length === 0 ? (
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">No transfers recorded.</p>
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">No transfers recorded.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] text-[10px] uppercase text-surface-mutedLight">
+                <tr className="border-b border-surface-borderLight dark:border-[#34383E] text-[10px] uppercase text-surface-mutedLight">
                   <th className="py-2 pr-3">Gym</th>
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">Amount</th>
@@ -187,7 +187,7 @@ export const AdminPayoutManagementScreen: React.FC<AdminPayoutManagementScreenPr
               </thead>
               <tbody>
                 {transfers.map((t) => (
-                  <tr key={t.id} className="border-b border-surface-borderLight/50 dark:border-[#1E3459]/50">
+                  <tr key={t.id} className="border-b border-surface-borderLight/50 dark:border-[#34383E]/50">
                     <td className="py-2.5 pr-3 font-bold whitespace-nowrap">{t.gymName || t.gymId}</td>
                     <td className="py-2.5 pr-3 whitespace-nowrap">{new Date(t.initiatedAt).toLocaleDateString()}</td>
                     <td className="py-2.5 pr-3 font-bold whitespace-nowrap">₹{Number(t.amountInr).toLocaleString('en-IN')}</td>

@@ -45,7 +45,7 @@ export const WorkoutProgramsScreen: React.FC<WorkoutProgramsScreenProps> = ({ on
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Periodized Training Programs
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+        <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
           Scientifically calibrated multi-week workout splits tailored for hypertrophy, strength, or metabolic conditioning.
         </p>
       </div>
@@ -61,7 +61,7 @@ export const WorkoutProgramsScreen: React.FC<WorkoutProgramsScreenProps> = ({ on
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 isSelected
                   ? 'bg-primary text-white shadow-md shadow-primary/25 scale-105'
-                  : 'bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:border-primary/40'
+                  : 'bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight dark:text-[#9A9590] hover:border-primary/40'
               }`}
             >
               {cat}
@@ -78,7 +78,7 @@ export const WorkoutProgramsScreen: React.FC<WorkoutProgramsScreenProps> = ({ on
           {programs.map((prog) => (
             <div
               key={prog.id}
-              className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden flex flex-col justify-between group"
+              className="rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm overflow-hidden flex flex-col justify-between group"
             >
               {/* Program Cover Card Header */}
               <div className={`p-6 bg-gradient-to-tr ${prog.coverGradient} text-white`}>
@@ -95,21 +95,21 @@ export const WorkoutProgramsScreen: React.FC<WorkoutProgramsScreenProps> = ({ on
 
               {/* Body Content */}
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
+                <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] leading-relaxed">
                   {prog.description}
                 </p>
 
-                <div className="grid grid-cols-3 gap-2 py-3 border-y border-surface-borderLight dark:border-[#1E3459] text-center">
+                <div className="grid grid-cols-3 gap-2 py-3 border-y border-surface-borderLight dark:border-[#34383E] text-center">
                   <div>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase block">Duration</span>
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] uppercase block">Duration</span>
                     <span className="text-xs font-black">{prog.durationWeeks} Weeks</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase block">Frequency</span>
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] uppercase block">Frequency</span>
                     <span className="text-xs font-black">{prog.daysPerWeek} Days/Wk</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase block">Exercises</span>
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] uppercase block">Exercises</span>
                     <span className="text-xs font-black">{prog.exercises.length} Drills</span>
                   </div>
                 </div>

@@ -197,7 +197,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Top Banner */}
-      <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-[#0C1628] via-[#162947] to-primary text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-[#151719] via-[#2A2D32] to-primary text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary/30 text-white text-[10px] font-black uppercase tracking-wider mb-2 border border-primary/40">
             <ShieldCheck size={13} className="text-primary-light" />
@@ -220,13 +220,13 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-surface-borderLight dark:border-[#1E3459] gap-4">
+      <div className="flex border-b border-surface-borderLight dark:border-[#34383E] gap-4">
         <button
           onClick={() => setActiveTab('console')}
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'console'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <Key size={16} />
@@ -238,7 +238,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'history'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <History size={16} />
@@ -262,7 +262,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
       {activeTab === 'console' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Registered Users Selector (5 Cols) */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#11203A] rounded-3xl border border-surface-borderLight dark:border-[#1E3459] shadow-sm p-5 space-y-4">
+          <div className="lg:col-span-5 bg-white dark:bg-[#202124] rounded-3xl border border-surface-borderLight dark:border-[#34383E] shadow-sm p-5 space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-xs font-black uppercase tracking-wider text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
                 <Users size={16} className="text-primary" />
@@ -272,13 +272,13 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
 
             {/* Search Box */}
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={14} />
+              <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#9A9590]" size={14} />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by 10-digit SH ID, name, or email..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary font-medium"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs focus:outline-none focus:ring-2 focus:ring-primary font-medium"
               />
             </div>
 
@@ -295,7 +295,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                       isSelected
                         ? 'border-primary bg-primary/10 shadow-sm'
-                        : 'border-surface-borderLight dark:border-[#1E3459] hover:bg-surface-light/40 dark:hover:bg-[#10294D]/40'
+                        : 'border-surface-borderLight dark:border-[#34383E] hover:bg-surface-light/40 dark:hover:bg-[#26292E]/40'
                     }`}
                   >
                     <div className="flex items-center space-x-3">
@@ -309,7 +309,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                           </p>
                           <RoleBadge role={resolveVerifiedBadgeRole(u)} size="sm" />
                         </div>
-                        <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] truncate">
+                        <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] truncate">
                           {u.email}
                         </p>
                         <p className="text-[10px] font-mono text-primary truncate mt-0.5">
@@ -319,7 +319,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                     </div>
 
                     {activeGrants.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-surface-borderLight dark:border-[#1E3459] flex flex-wrap gap-1">
+                      <div className="mt-2.5 pt-2 border-t border-surface-borderLight dark:border-[#34383E] flex flex-wrap gap-1">
                         {activeGrants.map((ag: any, idx: number) => (
                           <span
                             key={idx}
@@ -339,16 +339,16 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
           {/* Right Column: Authorization Workflow Form (7 Cols) */}
           <div className="lg:col-span-7 space-y-5">
             {selectedUser ? (
-              <form onSubmit={handleConfirmAuthorization} className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-6">
+              <form onSubmit={handleConfirmAuthorization} className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-6">
                 {/* Workflow Step Indicator */}
-                <div className="pb-4 border-b border-surface-borderLight dark:border-[#1E3459]">
+                <div className="pb-4 border-b border-surface-borderLight dark:border-[#34383E]">
                   <span className="text-[10px] font-black uppercase text-primary dark:text-primary-light tracking-widest">
                     Role Assignment Workflow
                   </span>
                   <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark mt-0.5">
                     Authorize: {selectedUser.fullName}
                   </h3>
-                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
                     Account: {selectedUser.email} &bull; User ID: <span className="font-mono">{selectedUser.id}</span>
                   </p>
                 </div>
@@ -365,11 +365,11 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                       className={`p-3 rounded-2xl border text-left font-bold transition-all cursor-pointer ${
                         grantRole === 'gym_owner'
                           ? 'border-primary bg-primary/10 shadow-sm'
-                          : 'border-surface-borderLight dark:border-[#1E3459]'
+                          : 'border-surface-borderLight dark:border-[#34383E]'
                       }`}
                     >
                       <p className="font-black text-primary dark:text-primary-light">Gym Owner / Director</p>
-                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] font-normal">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] font-normal">
                         Full operational, billing, and member authority over selected facilities.
                       </span>
                     </button>
@@ -380,11 +380,11 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                       className={`p-3 rounded-2xl border text-left font-bold transition-all cursor-pointer ${
                         grantRole === 'gym_staff'
                           ? 'border-primary bg-primary/10 shadow-sm'
-                          : 'border-surface-borderLight dark:border-[#1E3459]'
+                          : 'border-surface-borderLight dark:border-[#34383E]'
                       }`}
                     >
                       <p className="font-black text-primary">Gym Manager / Staff</p>
-                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] font-normal">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] font-normal">
                         Roster check-ins, attendance, and member inquiries oversight.
                       </span>
                     </button>
@@ -408,7 +408,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                           className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
                             isChecked
                               ? 'border-primary bg-primary/10'
-                              : 'border-surface-borderLight dark:border-[#1E3459]'
+                              : 'border-surface-borderLight dark:border-[#34383E]'
                           }`}
                         >
                           <div className="flex items-center space-x-2.5">
@@ -419,7 +419,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                             </div>
                             <div>
                               <p className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{g.name}</p>
-                              <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">{g.city} &bull; Code: {g.joinCode}</span>
+                              <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590]">{g.city} &bull; Code: {g.joinCode}</span>
                             </div>
                           </div>
 
@@ -466,7 +466,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                           className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start space-x-2.5 ${
                             isGranted
                               ? 'border-primary bg-primary/10'
-                              : 'border-surface-borderLight dark:border-[#1E3459]'
+                              : 'border-surface-borderLight dark:border-[#34383E]'
                           }`}
                         >
                           <div className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 mt-0.5 ${
@@ -476,7 +476,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                           </div>
                           <div>
                             <p className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{perm.label}</p>
-                            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] leading-tight block mt-0.5">
+                            <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] leading-tight block mt-0.5">
                               {perm.desc}
                             </span>
                           </div>
@@ -487,12 +487,12 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-4 border-t border-surface-borderLight dark:border-[#1E3459] flex flex-col sm:flex-row justify-between items-center gap-3">
+                <div className="pt-4 border-t border-surface-borderLight dark:border-[#34383E] flex flex-col sm:flex-row justify-between items-center gap-3">
                   <div className="flex items-center space-x-2">
                     {Object.keys(selectedUser.gymAccess || {}).map((gid) => {
                       const gObj = selectedUser.gymAccess[gid];
                       return (
-                        <div key={gid} className="flex items-center space-x-1.5 p-1 px-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] text-[10px]">
+                        <div key={gid} className="flex items-center space-x-1.5 p-1 px-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] text-[10px]">
                           <span className="font-bold">{gid}:</span>
                           <button
                             type="button"
@@ -525,7 +525,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                 </div>
               </form>
             ) : (
-              <div className="p-12 text-center bg-white dark:bg-[#11203A] rounded-3xl border border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight">
+              <div className="p-12 text-center bg-white dark:bg-[#202124] rounded-3xl border border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight">
                 <Users className="mx-auto mb-2 opacity-30" size={40} />
                 <p className="font-bold">Select any registered user on the left to configure Gym Owner privileges.</p>
               </div>
@@ -536,17 +536,17 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
 
       {/* TAB 2: COMPLETE AUTHORIZATION HISTORY */}
       {activeTab === 'history' && (
-        <div className="bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] rounded-3xl shadow-sm p-6 space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
+        <div className="bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] rounded-3xl shadow-sm p-6 space-y-4">
+          <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#34383E]">
             <div>
               <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Immutable Role Authorization Audit History
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+              <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
                 Permanent ledger recording all Super Host privilege grants, revocations, and granular updates.
               </p>
             </div>
-            <span className="text-[10px] font-mono text-surface-mutedLight dark:text-[#94A6C2]">
+            <span className="text-[10px] font-mono text-surface-mutedLight dark:text-[#9A9590]">
               {authHistory.length} Recorded Entries
             </span>
           </div>
@@ -554,7 +554,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light/50 dark:bg-[#10294D]/50 text-surface-mutedLight dark:text-[#94A6C2] font-black uppercase text-[10px]">
+                <tr className="border-b border-surface-borderLight dark:border-[#34383E] bg-surface-light/50 dark:bg-[#26292E]/50 text-surface-mutedLight dark:text-[#9A9590] font-black uppercase text-[10px]">
                   <th className="py-2.5 px-3">Timestamp</th>
                   <th className="py-2.5 px-3">Super Host Actor</th>
                   <th className="py-2.5 px-3">Authorization Action</th>
@@ -564,8 +564,8 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
               </thead>
               <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
                 {authHistory.map((item) => (
-                  <tr key={item.id} className="hover:bg-surface-light/30 dark:hover:bg-[#10294D]/30">
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                  <tr key={item.id} className="hover:bg-surface-light/30 dark:hover:bg-[#26292E]/30">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                       {new Date(item.timestamp).toLocaleString()}
                     </td>
                     <td className="py-2.5 px-3 font-bold text-textPrimary-light dark:text-textPrimary-dark">
@@ -584,7 +584,7 @@ export const GymAccessControlScreen: React.FC<GymAccessControlScreenProps> = ({ 
                     <td className="py-2.5 px-3 font-mono text-[11px]">
                       {item.targetId}
                     </td>
-                    <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#94A6C2]">
+                    <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#9A9590]">
                       {item.details}
                     </td>
                   </tr>

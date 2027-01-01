@@ -48,10 +48,10 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onNavi
 
   return (
     <div className="min-h-[80vh] flex flex-col justify-center max-w-md mx-auto px-4">
-      <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#1E3459]">
+      <div className="bg-white dark:bg-[#202124] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#34383E]">
         <button
           onClick={() => onNavigate('login')}
-          className="flex items-center space-x-1 text-xs text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-6 transition-colors"
+          className="flex items-center space-x-1 text-xs text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-6 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Sign In</span>
@@ -60,7 +60,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onNavi
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Set New Password
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 mb-6">
+        <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1 mb-6">
           Enter your reset verification token and choose a new, secure password.
         </p>
 
@@ -70,7 +70,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onNavi
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Password Updated Successfully
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               Your password has been changed. You can now sign in using your new credentials.
             </p>
             <button
@@ -97,7 +97,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onNavi
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="Enter reset token from email"
-                className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                 required
               />
             </div>
@@ -107,19 +107,19 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onNavi
                 New Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
+                <Lock className="absolute left-3 top-3 text-surface-mutedLight dark:text-[#9A9590]" size={16} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-surface-mutedLight dark:text-[#94A6C2]"
+                  className="absolute right-3 top-3 text-surface-mutedLight dark:text-[#9A9590]"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -131,13 +131,13 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onNavi
                 Confirm New Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
+                <Lock className="absolute left-3 top-3 text-surface-mutedLight dark:text-[#9A9590]" size={16} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
               </div>

@@ -119,21 +119,21 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
             <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-wider">
               SUPER ADMIN &bull; PLATFORM NETWORK
             </span>
-            <span className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-medium">
+            <span className="text-xs text-surface-mutedLight dark:text-[#9A9590] font-medium">
               Multi-Facility Governance
             </span>
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
             Commercial Gym Network & Ownership Claims
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
             Full platform roster of commercial fitness facilities, ownership claim verifications, anti-collision guards, and license lifecycle controls.
           </p>
         </div>
 
         <button
           onClick={loadData}
-          className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors flex items-center space-x-1.5 self-start md:self-auto cursor-pointer shadow-sm"
+          className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors flex items-center space-x-1.5 self-start md:self-auto cursor-pointer shadow-sm"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Refresh Network</span>
@@ -142,20 +142,20 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
 
       {/* KPI Metrics Banner */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Total Facilities
           </span>
           <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
             {gyms.length} Commercial Clubs
           </span>
-          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 block">
             Across {new Set(gyms.map(g => g.city)).size} Municipalities
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Verified Active Owners
           </span>
           <span className="text-2xl font-black text-emerald-500 mt-1 block">
@@ -166,8 +166,8 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Pending Claims Under Review
           </span>
           <span className="text-2xl font-black text-amber-500 mt-1 block">
@@ -178,14 +178,14 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Network Member Load
           </span>
           <span className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">
             {gyms.reduce((sum, g) => sum + (g.totalMembers || 0), 0)} Athletes
           </span>
-          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 block">
             Aggregated Live Memberships
           </span>
         </div>
@@ -203,7 +203,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
             {claims.filter(c => c.status === 'pending_review' || c.status === 'under_review').map(claim => (
               <div
                 key={claim.id}
-                className="p-5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between space-y-3"
+                className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex flex-col justify-between space-y-3"
               >
                 <div>
                   <div className="flex justify-between items-start">
@@ -220,21 +220,21 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                     </span>
                   </div>
 
-                  <div className="mt-3 space-y-1 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+                  <div className="mt-3 space-y-1 text-xs text-surface-mutedLight dark:text-[#9A9590]">
                     <div><strong>Business Reg #:</strong> {claim.businessRegistrationNumber}</div>
                     <div><strong>Phone:</strong> {claim.claimantPhone}</div>
                     {claim.physicalAddressProof && (
                       <div><strong>Address Proof:</strong> {claim.physicalAddressProof}</div>
                     )}
                     {claim.reviewNotes && (
-                      <div className="italic text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+                      <div className="italic text-[11px] text-surface-mutedLight dark:text-[#9A9590] mt-1">
                         Notes: {claim.reviewNotes}
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex items-center justify-end space-x-2">
+                <div className="pt-3 border-t border-surface-borderLight dark:border-[#34383E] flex items-center justify-end space-x-2">
                   <button
                     onClick={() => {
                       setSelectedClaim(claim);
@@ -254,21 +254,21 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
       {/* FILTER & SEARCH CONTROLS */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-3">
         <div className="relative w-full md:w-80">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-surface-mutedLight dark:text-[#94A6C2]" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-surface-mutedLight dark:text-[#9A9590]" />
           <input
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search gym, city, or gym ID..."
-            className="w-full pl-10 pr-4 py-2 rounded-2xl border border-surface-borderLight dark:border-[#1E3459] bg-white dark:bg-[#11203A] text-xs font-medium"
+            className="w-full pl-10 pr-4 py-2 rounded-2xl border border-surface-borderLight dark:border-[#34383E] bg-white dark:bg-[#202124] text-xs font-medium"
           />
         </div>
 
-        <div className="flex items-center space-x-1.5 p-1 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold">
+        <div className="flex items-center space-x-1.5 p-1 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold">
           <button
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-              statusFilter === 'all' ? 'bg-primary text-white shadow-sm' : 'text-surface-mutedLight dark:text-[#94A6C2]'
+              statusFilter === 'all' ? 'bg-primary text-white shadow-sm' : 'text-surface-mutedLight dark:text-[#9A9590]'
             }`}
           >
             All Facilities ({gyms.length})
@@ -276,7 +276,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
           <button
             onClick={() => setStatusFilter('verified')}
             className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-              statusFilter === 'verified' ? 'bg-primary text-white shadow-sm' : 'text-surface-mutedLight dark:text-[#94A6C2]'
+              statusFilter === 'verified' ? 'bg-primary text-white shadow-sm' : 'text-surface-mutedLight dark:text-[#9A9590]'
             }`}
           >
             Verified ({gyms.filter(g => g.claimStatus === 'verified').length})
@@ -284,7 +284,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
           <button
             onClick={() => setStatusFilter('pending_review')}
             className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-              statusFilter === 'pending_review' ? 'bg-primary text-white shadow-sm' : 'text-surface-mutedLight dark:text-[#94A6C2]'
+              statusFilter === 'pending_review' ? 'bg-primary text-white shadow-sm' : 'text-surface-mutedLight dark:text-[#9A9590]'
             }`}
           >
             Pending Claims ({gyms.filter(g => g.claimStatus === 'pending_review').length})
@@ -293,11 +293,11 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
       </div>
 
       {/* GYMS NETWORK ROSTER TABLE */}
-      <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+      <div className="rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] font-bold uppercase text-[10px]">
+              <tr className="border-b border-surface-borderLight dark:border-[#34383E] bg-surface-light dark:bg-[#26292E] text-surface-mutedLight dark:text-[#9A9590] font-bold uppercase text-[10px]">
                 <th className="py-3 px-4">Gym Facility</th>
                 <th className="py-3 px-4">Owner Account</th>
                 <th className="py-3 px-4">Location</th>
@@ -315,13 +315,13 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                       <img
                         src={gym.logoUrl}
                         alt={gym.name}
-                        className="w-10 h-10 rounded-2xl object-cover border border-surface-borderLight dark:border-[#1E3459]"
+                        className="w-10 h-10 rounded-2xl object-cover border border-surface-borderLight dark:border-[#34383E]"
                       />
                       <div>
                         <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                           {gym.name}
                         </span>
-                        <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] font-mono block">
+                        <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] font-mono block">
                           ID: {gym.id} &bull; Code: {gym.joinCode}
                         </span>
                       </div>
@@ -332,12 +332,12 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                     <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                       {gym.ownerName || 'Unassigned'}
                     </span>
-                    <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] block">
+                    <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] block">
                       {gym.ownerEmail || 'No verified owner'}
                     </span>
                   </td>
 
-                  <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#94A6C2]">
+                  <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#9A9590]">
                     <div className="flex items-center space-x-1">
                       <MapPin size={12} className="text-primary flex-shrink-0" />
                       <span>{gym.location}</span>
@@ -374,7 +374,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                     <button
                       onClick={() => setShowHistoryModal(gym)}
                       title="View Ownership Timeline"
-                      className="px-2.5 py-1 rounded-xl bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light font-bold text-[11px] border border-surface-borderLight dark:border-[#1E3459] cursor-pointer"
+                      className="px-2.5 py-1 rounded-xl bg-surface-light dark:bg-[#26292E] text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light font-bold text-[11px] border border-surface-borderLight dark:border-[#34383E] cursor-pointer"
                     >
                       <History size={13} className="inline mr-1" />
                       History
@@ -411,12 +411,12 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
       {/* MODAL 1: REVIEW CLAIM */}
       {selectedClaim && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-lg w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl space-y-4">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-lg w-full p-6 border border-surface-borderLight dark:border-[#34383E] shadow-2xl space-y-4">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
               Review Ownership Claim & Verification
             </h3>
 
-            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2 text-xs">
+            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] space-y-2 text-xs">
               <div><strong>Facility:</strong> {selectedClaim.gymName}</div>
               <div><strong>Claimant Name:</strong> {selectedClaim.claimantName}</div>
               <div><strong>Claimant Email:</strong> {selectedClaim.claimantEmail}</div>
@@ -428,7 +428,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
             </div>
 
             <div>
-              <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">
+              <label className="text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] block mb-1">
                 Super Admin Verification Notes & Audit Remarks
               </label>
               <textarea
@@ -436,7 +436,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                 value={reviewNotes}
                 onChange={e => setReviewNotes(e.target.value)}
                 placeholder="State verified corporate registration documents, phone verification details, or missing items..."
-                className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#34383E] bg-surface-light dark:bg-[#26292E] text-xs font-medium"
               />
             </div>
 
@@ -444,7 +444,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
               <button
                 type="button"
                 onClick={() => setSelectedClaim(null)}
-                className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]"
+                className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-surface-mutedLight dark:text-[#9A9590]"
               >
                 Cancel
               </button>
@@ -477,7 +477,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
       {/* MODAL 2: GYM OWNERSHIP TIMELINE & HISTORY */}
       {showHistoryModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-lg w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl space-y-4">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-lg w-full p-6 border border-surface-borderLight dark:border-[#34383E] shadow-2xl space-y-4">
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
@@ -485,21 +485,21 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                 </h3>
                 <p className="text-xs text-primary font-bold">{showHistoryModal.name}</p>
               </div>
-              <button onClick={() => setShowHistoryModal(null)} className="text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light">
+              <button onClick={() => setShowHistoryModal(null)} className="text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light">
                 &times;
               </button>
             </div>
 
             <div className="max-h-80 overflow-y-auto space-y-3">
               {(showHistoryModal.ownershipHistory || []).map((h: any, i: number) => (
-                <div key={i} className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs space-y-1">
+                <div key={i} className="p-3 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs space-y-1">
                   <div className="flex justify-between items-center font-bold">
                     <span className="text-primary">{h.action}</span>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">{new Date(h.date).toLocaleDateString()}</span>
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590]">{new Date(h.date).toLocaleDateString()}</span>
                   </div>
                   <div><strong>Owner:</strong> {h.ownerName} (ID: {h.ownerId})</div>
                   <div><strong>Actor:</strong> {h.actor}</div>
-                  {h.notes && <div className="italic text-surface-mutedLight dark:text-[#94A6C2]">"{h.notes}"</div>}
+                  {h.notes && <div className="italic text-surface-mutedLight dark:text-[#9A9590]">"{h.notes}"</div>}
                 </div>
               ))}
             </div>
@@ -519,14 +519,14 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
       {/* MODAL 3: DIRECT OWNERSHIP ASSIGNMENT */}
       {ownershipModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-[#1E3459] shadow-2xl space-y-4">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-md w-full p-6 border border-surface-borderLight dark:border-[#34383E] shadow-2xl space-y-4">
             <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
               Assign or Revoke Ownership for {ownershipModal.name}
             </h3>
 
             <form onSubmit={handleTransferOwnership} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-1">
+                <label className="text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] block mb-1">
                   Assign New Owner User ID
                 </label>
                 <input
@@ -534,9 +534,9 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                   value={newOwnerUserId}
                   onChange={e => setNewOwnerUserId(e.target.value)}
                   placeholder="e.g. user-owner-1 or user-athlete-1 (leave blank to revoke)"
-                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-surface-borderLight dark:border-[#34383E] bg-surface-light dark:bg-[#26292E] text-xs font-bold"
                 />
-                <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">
+                <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-1 block">
                   Tip: Leaving blank and submitting will revoke ownership and set the facility to Unclaimed.
                 </span>
               </div>
@@ -545,7 +545,7 @@ export const AdminGymNetworkScreen: React.FC<AdminGymNetworkScreenProps> = ({ on
                 <button
                   type="button"
                   onClick={() => setOwnershipModal(null)}
-                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]"
+                  className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-surface-mutedLight dark:text-[#9A9590]"
                 >
                   Cancel
                 </button>

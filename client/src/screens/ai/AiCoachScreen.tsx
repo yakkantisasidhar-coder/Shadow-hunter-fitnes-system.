@@ -283,7 +283,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
       {/* Premium Header */}
       <div className="p-3.5 sm:p-4 rounded-3xl sh-glass border border-[#C5D0DF]/15 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0878F9] via-[#155EEF] to-[#10294D] flex items-center justify-center text-[#E5EAF2] shadow-[0_6px_18px_-4px_rgba(8,120,249,0.5)] shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#C47A45] via-[#155EEF] to-[#26292E] flex items-center justify-center text-[#E5EAF2] shadow-[0_6px_18px_-4px_rgba(8,120,249,0.5)] shrink-0">
             <Sparkles size={19} />
           </div>
           <div className="min-w-0">
@@ -325,7 +325,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
           onClick={() => setMode('chat')}
           className={`sh-press px-3.5 py-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5 ${
             mode === 'chat'
-              ? 'bg-[#0878F9] text-white shadow-blue-sm'
+              ? 'bg-[#C47A45] text-white shadow-blue-sm'
               : 'text-[#C5D0DF] hover:text-white'
           }`}
         >
@@ -358,7 +358,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                   isUser
-                    ? 'bg-[#0878F9] text-white'
+                    ? 'bg-[#C47A45] text-white'
                     : 'bg-[#1C3150] text-[#D6B15E] border border-[#D6B15E]/30'
                 }`}
               >
@@ -369,7 +369,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
                 <div
                   className={`rounded-2xl p-3.5 text-xs leading-relaxed ${
                     isUser
-                      ? 'bg-[#0878F9] text-white rounded-tr-sm shadow-blue-sm'
+                      ? 'bg-[#C47A45] text-white rounded-tr-sm shadow-blue-sm'
                       : 'bg-[#152238] text-[#E5EAF2] rounded-tl-sm border border-[#C5D0DF]/15'
                   }`}
                 >
@@ -391,7 +391,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
                       <button
                         type="button"
                         onClick={() => handleDownloadImage(msg.generatedImage!, msg.id)}
-                        className="sh-press px-3 py-1.5 rounded-xl bg-[#0878F9] text-white text-[11px] font-bold inline-flex items-center gap-1.5"
+                        className="sh-press px-3 py-1.5 rounded-xl bg-[#C47A45] text-white text-[11px] font-bold inline-flex items-center gap-1.5"
                       >
                         <Download size={13} />
                         <span>Download Image</span>
@@ -447,8 +447,8 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
               <Bot size={15} />
             </div>
             <div className="px-4 py-3 rounded-2xl bg-[#152238] border border-[#C5D0DF]/15 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#0878F9] animate-bounce" />
-              <span className="w-2 h-2 rounded-full bg-[#0878F9] animate-bounce [animation-delay:0.15s]" />
+              <span className="w-2 h-2 rounded-full bg-[#C47A45] animate-bounce" />
+              <span className="w-2 h-2 rounded-full bg-[#C47A45] animate-bounce [animation-delay:0.15s]" />
               <span className="w-2 h-2 rounded-full bg-[#D6B15E] animate-bounce [animation-delay:0.3s]" />
             </div>
           </div>
@@ -470,7 +470,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
             <img
               src={attachedImage}
               alt="Preview"
-              className="h-16 w-16 rounded-xl object-cover border border-[#0878F9]/40"
+              className="h-16 w-16 rounded-xl object-cover border border-[#C47A45]/40"
             />
             <button
               type="button"
@@ -502,7 +502,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 title="Attach Image for AI Analysis"
-                className="sh-press p-2.5 rounded-2xl bg-[#152238] border border-[#C5D0DF]/20 text-[#C5D0DF] hover:text-[#0878F9] hover:border-[#0878F9]/40 transition-colors shrink-0"
+                className="sh-press p-2.5 rounded-2xl bg-[#152238] border border-[#C5D0DF]/20 text-[#C5D0DF] hover:text-[#C47A45] hover:border-[#C47A45]/40 transition-colors shrink-0"
               >
                 <Paperclip size={17} />
               </button>
@@ -518,7 +518,7 @@ export const AiCoachScreen: React.FC<AiCoachScreenProps> = () => {
                 ? 'Describe the image you want to generate...'
                 : 'Ask anything, or attach a photo to analyze...'
             }
-            className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#091426]/80 border border-[#C5D0DF]/15 text-xs text-[#E5EAF2] placeholder:text-[#8FA1B8] focus:outline-none focus:border-[#0878F9]"
+            className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#151719]/80 border border-[#C5D0DF]/15 text-xs text-[#E5EAF2] placeholder:text-[#8FA1B8] focus:outline-none focus:border-[#C47A45]"
           />
 
           {loading ? (

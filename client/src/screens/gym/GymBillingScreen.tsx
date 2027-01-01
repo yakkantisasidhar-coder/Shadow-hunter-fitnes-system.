@@ -178,7 +178,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
         <div>
           <button
             onClick={() => onNavigate('gym-manage')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Portal</span>
@@ -186,7 +186,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
           <h1 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Monthly Billing & Invoicing Desk
           </h1>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Automated monthly fee generation, cash/UPI receipt reconciliation, overdue tracking, and member payment ledger.
           </p>
         </div>
@@ -204,19 +204,19 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
 
       {/* Financial Summary KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             Total Billed Invoices
           </span>
           <p className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
             ₹{totalBilled.toLocaleString()}
           </p>
-          <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
+          <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 block">
             Across {invoices.length} invoices generated
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-wider text-emerald-500">
             Total Collections Received
           </span>
@@ -228,7 +228,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-wider text-rose-500">
             Outstanding Due Receivables
           </span>
@@ -242,13 +242,13 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
       </div>
 
       {/* Section Switcher Tabs */}
-      <div className="flex border-b border-surface-borderLight dark:border-[#1E3459] gap-4">
+      <div className="flex border-b border-surface-borderLight dark:border-[#34383E] gap-4">
         <button
           onClick={() => setActiveTab('invoices')}
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'invoices'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <FileText size={16} />
@@ -259,7 +259,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'payments'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <Receipt size={16} />
@@ -278,7 +278,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                 className={`px-3 py-1.5 rounded-xl font-bold capitalize transition-all whitespace-nowrap cursor-pointer ${
                   statusFilter === status
                     ? 'bg-primary text-white shadow-sm'
-                    : 'bg-white dark:bg-[#11203A] text-surface-mutedLight dark:text-[#94A6C2] border border-surface-borderLight dark:border-[#1E3459]'
+                    : 'bg-white dark:bg-[#202124] text-surface-mutedLight dark:text-[#9A9590] border border-surface-borderLight dark:border-[#34383E]'
                 }`}
               >
                 {status.replace('_', ' ')}
@@ -288,24 +288,24 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
         )}
 
         <div className="relative min-w-[280px]">
-          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#94A6C2]" size={16} />
+          <Search className="absolute left-3 top-2.5 text-surface-mutedLight dark:text-[#9A9590]" size={16} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={activeTab === 'invoices' ? "Search member, month, or receipt..." : "Search payment record, transaction ref..."}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
           />
         </div>
       </div>
 
       {/* VIEW A: INVOICES TABLE */}
       {activeTab === 'invoices' && (
-        <div className="bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] rounded-3xl shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] rounded-3xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light/50 dark:bg-[#10294D]/50 text-surface-mutedLight dark:text-[#94A6C2] font-black uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-surface-borderLight dark:border-[#34383E] bg-surface-light/50 dark:bg-[#26292E]/50 text-surface-mutedLight dark:text-[#9A9590] font-black uppercase text-[10px] tracking-wider">
                   <th className="py-3.5 px-4">Member Name</th>
                   <th className="py-3.5 px-4">Billing Period</th>
                   <th className="py-3.5 px-4">Due Date</th>
@@ -318,23 +318,23 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
               <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-10 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
+                    <td colSpan={7} className="text-center py-10 text-surface-mutedLight dark:text-[#9A9590] font-medium">
                       Loading invoice ledgers...
                     </td>
                   </tr>
                 ) : filteredInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-12 text-surface-mutedLight dark:text-[#94A6C2]">
+                    <td colSpan={7} className="text-center py-12 text-surface-mutedLight dark:text-[#9A9590]">
                       <FileText className="mx-auto mb-2 opacity-40" size={32} />
                       <p className="font-bold">No invoices matching the selected criteria.</p>
                     </td>
                   </tr>
                 ) : (
                   filteredInvoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-surface-light/30 dark:hover:bg-[#10294D]/30 transition-colors">
+                    <tr key={inv.id} className="hover:bg-surface-light/30 dark:hover:bg-[#26292E]/30 transition-colors">
                       <td className="py-3 px-4">
                         <p className="font-black text-textPrimary-light dark:text-textPrimary-dark">{inv.memberName}</p>
-                        <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">{inv.memberEmail}</p>
+                        <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">{inv.memberEmail}</p>
                         {inv.receiptNumber && (
                           <span className="text-[10px] text-primary dark:text-primary-light font-bold">
                             {inv.receiptNumber}
@@ -346,7 +346,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                         {inv.billingMonth}
                       </td>
 
-                      <td className="py-3 px-4 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
+                      <td className="py-3 px-4 text-surface-mutedLight dark:text-[#9A9590] font-medium">
                         {inv.dueDate}
                       </td>
 
@@ -380,7 +380,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                               <button
                                 onClick={() => handleSendReminder(inv.id)}
                                 title="Send Payment Reminder Alert"
-                                className="p-1.5 rounded-lg bg-surface-light dark:bg-[#10294D] hover:bg-primary hover:text-white text-surface-mutedLight dark:text-[#94A6C2] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-surface-light dark:bg-[#26292E] hover:bg-primary hover:text-white text-surface-mutedLight dark:text-[#9A9590] transition-colors cursor-pointer"
                               >
                                 <Send size={13} />
                               </button>
@@ -396,7 +396,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                                 transactionRef: 'VERIFIED_SETTLEMENT',
                                 recordedBy: 'Marcus Sterling'
                               })}
-                              className="px-2.5 py-1.5 rounded-lg bg-surface-light dark:bg-[#10294D] text-primary dark:text-primary-light font-bold text-[10px] hover:bg-primary hover:text-white transition-colors flex items-center space-x-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-surface-light dark:bg-[#26292E] text-primary dark:text-primary-light font-bold text-[10px] hover:bg-primary hover:text-white transition-colors flex items-center space-x-1 cursor-pointer"
                             >
                               <Receipt size={12} />
                               <span>Receipt</span>
@@ -415,11 +415,11 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
 
       {/* VIEW B: PAYMENT HISTORY & RECEIPTS TABLE */}
       {activeTab === 'payments' && (
-        <div className="bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] rounded-3xl shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] rounded-3xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light/50 dark:bg-[#10294D]/50 text-surface-mutedLight dark:text-[#94A6C2] font-black uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-surface-borderLight dark:border-[#34383E] bg-surface-light/50 dark:bg-[#26292E]/50 text-surface-mutedLight dark:text-[#9A9590] font-black uppercase text-[10px] tracking-wider">
                   <th className="py-3.5 px-4">Receipt #</th>
                   <th className="py-3.5 px-4">Member</th>
                   <th className="py-3.5 px-4">Payment Method</th>
@@ -432,14 +432,14 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
               <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
                 {filteredPayments.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-12 text-surface-mutedLight dark:text-[#94A6C2]">
+                    <td colSpan={7} className="text-center py-12 text-surface-mutedLight dark:text-[#9A9590]">
                       <Receipt className="mx-auto mb-2 opacity-40" size={32} />
                       <p className="font-bold">No payments recorded yet.</p>
                     </td>
                   </tr>
                 ) : (
                   filteredPayments.map((p) => (
-                    <tr key={p.id} className="hover:bg-surface-light/30 dark:hover:bg-[#10294D]/30 transition-colors">
+                    <tr key={p.id} className="hover:bg-surface-light/30 dark:hover:bg-[#26292E]/30 transition-colors">
                       <td className="py-3 px-4 font-black text-primary dark:text-primary-light">
                         {p.receiptNumber}
                       </td>
@@ -458,7 +458,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 font-mono text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                      <td className="py-3 px-4 font-mono text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                         {p.transactionRef}
                       </td>
 
@@ -466,14 +466,14 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                         ₹{p.amount}
                       </td>
 
-                      <td className="py-3 px-4 text-surface-mutedLight dark:text-[#94A6C2]">
+                      <td className="py-3 px-4 text-surface-mutedLight dark:text-[#9A9590]">
                         {new Date(p.recordedAt).toLocaleDateString()} &bull; {new Date(p.recordedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </td>
 
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => setActiveReceipt(p)}
-                          className="px-2.5 py-1 rounded-lg bg-surface-light dark:bg-[#10294D] text-primary dark:text-primary-light font-bold text-[10px] hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-surface-light dark:bg-[#26292E] text-primary dark:text-primary-light font-bold text-[10px] hover:bg-primary hover:text-white transition-colors cursor-pointer"
                         >
                           Print Receipt
                         </button>
@@ -490,8 +490,8 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
       {/* MODAL 1: BATCH GENERATE MONTHLY BILLS */}
       {showBatchModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#1E3459]">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#34383E] space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#34383E]">
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
                 <FileText size={18} className="text-primary" />
                 <span>Run Monthly Member Billing</span>
@@ -501,7 +501,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
               </button>
             </div>
 
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               This will batch-generate monthly dues for all {members.filter(m => m.status === 'active' || m.status === 'expired').length} active and renewing members according to their assigned membership plans.
             </p>
 
@@ -514,7 +514,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                   value={batchMonth}
                   onChange={(e) => setBatchMonth(e.target.value)}
                   placeholder="e.g. December 2026"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-bold"
                 />
               </div>
 
@@ -525,7 +525,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                   required
                   value={batchDueDate}
                   onChange={(e) => setBatchDueDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-medium"
                 />
               </div>
 
@@ -533,7 +533,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                 <button
                   type="button"
                   onClick={() => setShowBatchModal(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -553,8 +553,8 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
       {/* MODAL 2: RECORD PAYMENT (CASH / UPI / ONLINE) */}
       {selectedInvoice && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#1E3459]">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#34383E] space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#34383E]">
               <div>
                 <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Record Member Payment
@@ -577,9 +577,9 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                   max={selectedInvoice.amount - selectedInvoice.paidAmount}
                   value={paymentForm.amount}
                   onChange={(e) => setPaymentForm({ ...paymentForm, amount: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-black text-emerald-500 text-sm"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-black text-emerald-500 text-sm"
                 />
-                <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
+                <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 block">
                   Remaining Invoice Due: ₹{selectedInvoice.amount - selectedInvoice.paidAmount}
                 </span>
               </div>
@@ -595,7 +595,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                       className={`py-2 px-3 rounded-xl font-bold uppercase text-[11px] border transition-all cursor-pointer ${
                         paymentForm.paymentMethod === method
                           ? 'border-primary bg-primary text-white shadow-sm'
-                          : 'border-surface-borderLight dark:border-[#1E3459] bg-surface-light dark:bg-[#10294D] text-surface-mutedLight'
+                          : 'border-surface-borderLight dark:border-[#34383E] bg-surface-light dark:bg-[#26292E] text-surface-mutedLight'
                       }`}
                     >
                       {method}
@@ -611,7 +611,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                   value={paymentForm.transactionRef}
                   onChange={(e) => setPaymentForm({ ...paymentForm, transactionRef: e.target.value })}
                   placeholder={paymentForm.paymentMethod === 'cash' ? 'Cash Handed to Front Desk' : 'UPI UTR / Reference ID'}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-medium"
                 />
               </div>
 
@@ -621,7 +621,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                   type="text"
                   value={paymentForm.notes}
                   onChange={(e) => setPaymentForm({ ...paymentForm, notes: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-medium"
                 />
               </div>
 
@@ -629,7 +629,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
                 <button
                   type="button"
                   onClick={() => setSelectedInvoice(null)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -649,15 +649,15 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
       {/* MODAL 3: FORMAL PRINTABLE PAYMENT RECEIPT */}
       {activeReceipt && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
-            <div className="text-center pb-3 border-b border-surface-borderLight dark:border-[#1E3459] relative">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#34383E] space-y-4">
+            <div className="text-center pb-3 border-b border-surface-borderLight dark:border-[#34383E] relative">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-black text-sm mx-auto mb-2 shadow-md">
                 SH
               </div>
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Official Facility Payment Receipt
               </h3>
-              <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest font-bold">
+              <p className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] uppercase tracking-widest font-bold">
                 Apex Performance Athletic Club
               </p>
               <button
@@ -668,34 +668,34 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] space-y-2.5 text-xs font-medium">
+            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] space-y-2.5 text-xs font-medium">
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Receipt Number:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Receipt Number:</span>
                 <span className="font-mono font-bold text-primary dark:text-primary-light">{activeReceipt.receiptNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Member Name:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Member Name:</span>
                 <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{activeReceipt.memberName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Payment Method:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Payment Method:</span>
                 <span className="uppercase font-bold">{activeReceipt.paymentMethod || activeReceipt.method}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Transaction Ref:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Transaction Ref:</span>
                 <span className="font-mono text-[11px]">{activeReceipt.transactionRef}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Date & Time:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Date & Time:</span>
                 <span>{new Date(activeReceipt.date || activeReceipt.recordedAt).toLocaleString()}</span>
               </div>
-              <div className="pt-2 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between text-sm font-black">
+              <div className="pt-2 border-t border-surface-borderLight dark:border-[#34383E] flex justify-between text-sm font-black">
                 <span>Amount Paid:</span>
                 <span className="text-emerald-500">₹{activeReceipt.amount} INR</span>
               </div>
             </div>
 
-            <div className="text-center text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
+            <div className="text-center text-[10px] text-surface-mutedLight dark:text-[#9A9590]">
               <p>Authorized by {activeReceipt.recordedBy || 'Marcus Sterling'}</p>
               <p className="mt-0.5">Thank you for training with SHADOW HUNTER FITNESS SYSTEM.</p>
             </div>
@@ -703,7 +703,7 @@ export const GymBillingScreen: React.FC<GymBillingScreenProps> = ({ onNavigate }
             <div className="pt-2 flex justify-end space-x-2">
               <button
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold text-xs flex items-center space-x-1.5 hover:bg-primary hover:text-white cursor-pointer transition-colors"
+                className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] font-bold text-xs flex items-center space-x-1.5 hover:bg-primary hover:text-white cursor-pointer transition-colors"
               >
                 <Printer size={14} />
                 <span>Print / Save PDF</span>

@@ -180,7 +180,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
           email: user?.email || 'alex@shadowhunter.com',
         },
         theme: {
-          color: '#0878F9'
+          color: '#C47A45'
         },
         modal: {
           ondismiss: async () => {
@@ -217,7 +217,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Active Subscription Status Banner */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
             <span className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-primary-light">
@@ -251,7 +251,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
             {mySubscription?.planName || (user?.subscriptionTier ? `${user.subscriptionTier.toUpperCase()} Plan` : 'Free Starter')}
           </h3>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-surface-mutedLight dark:text-[#94A6C2] pt-1">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-surface-mutedLight dark:text-[#9A9590] pt-1">
             {mySubscription?.expiresAt && (
               <span className="flex items-center space-x-1">
                 <Calendar size={13} className="text-primary" />
@@ -274,7 +274,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
         <div className="flex items-center space-x-3 w-full md:w-auto">
           <button
             onClick={toggleHistory}
-            className="flex-1 md:flex-initial px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-all flex items-center justify-center space-x-1.5"
+            className="flex-1 md:flex-initial px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-all flex items-center justify-center space-x-1.5"
           >
             <History size={14} className="text-primary" />
             <span>{showHistory ? 'Hide Ledger' : 'Payment History'}</span>
@@ -317,7 +317,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
 
       {/* Payment History Accordion Table */}
       {showHistory && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Receipt size={18} className="text-primary" />
@@ -336,18 +336,18 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
           </div>
 
           {historyLoading ? (
-            <div className="py-8 text-center text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <div className="py-8 text-center text-xs text-surface-mutedLight dark:text-[#9A9590]">
               Loading payment ledger...
             </div>
           ) : paymentHistory.length === 0 ? (
-            <div className="py-8 text-center text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <div className="py-8 text-center text-xs text-surface-mutedLight dark:text-[#9A9590]">
               No transactions recorded yet for this account.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-surface-borderLight dark:border-[#1E3459] text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+                  <tr className="border-b border-surface-borderLight dark:border-[#34383E] text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Plan / Description</th>
                     <th className="py-2.5 px-3">Order / Payment ID</th>
@@ -359,8 +359,8 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                   {paymentHistory.map((tx) => {
                     const txDate = tx.date || (tx as any).createdAt;
                     return (
-                    <tr key={tx.id} className="hover:bg-surface-light dark:hover:bg-[#10294D]/50">
-                      <td className="py-3 px-3 text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                    <tr key={tx.id} className="hover:bg-surface-light dark:hover:bg-[#26292E]/50">
+                      <td className="py-3 px-3 text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                         {txDate ? `${new Date(txDate).toLocaleDateString()} ${new Date(txDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '—'}
                       </td>
                       <td className="py-3 px-3 font-bold text-textPrimary-light dark:text-textPrimary-dark">
@@ -371,7 +371,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                      <td className="py-3 px-3 font-mono text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                         <div>{tx.razorpayPaymentId || 'Pending'}</div>
                         <div className="text-[10px] opacity-75">{tx.razorpayOrderId}</div>
                       </td>
@@ -405,18 +405,18 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
         <h2 className="text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Subscription Memberships
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+        <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
           Invest in your physical peak performance. Transparent billing with zero virtual coins or hidden microtransactions.
         </p>
 
         {/* Category Switcher */}
-        <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] mt-3">
+        <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] mt-3">
           <button
             onClick={() => setPlanCategory('individual')}
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
               planCategory === 'individual'
                 ? 'bg-primary text-white shadow-sm'
-                : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+                : 'text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
             }`}
           >
             Individual Athlete Plans
@@ -426,7 +426,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
               planCategory === 'gym_collaboration'
                 ? 'bg-primary text-white shadow-sm'
-                : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+                : 'text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
             }`}
           >
             Commercial Gym Partnerships
@@ -436,7 +436,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
 
       {/* Gym Collaboration 50% Discount Voucher Dock */}
       {planCategory === 'individual' && (
-        <div className="max-w-xl mx-auto p-4 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="max-w-xl mx-auto p-4 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center space-x-2 text-xs">
             <Tag size={16} className="text-primary" />
             <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark">
@@ -450,7 +450,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
               value={discountCode}
               onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
               placeholder="e.g. APEX50"
-              className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold uppercase w-32 focus:outline-none focus:border-primary"
+              className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold uppercase w-32 focus:outline-none focus:border-primary"
             />
             <button
               onClick={handleApplyDiscount}
@@ -495,10 +495,10 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
           return (
             <div
               key={plan.id}
-              className={`p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border flex flex-col justify-between relative transition-all shadow-sm ${
+              className={`p-6 md:p-8 rounded-3xl bg-white dark:bg-[#202124] border flex flex-col justify-between relative transition-all shadow-sm ${
                 plan.popular
                   ? 'border-primary ring-2 ring-primary/40 shadow-xl'
-                  : 'border-surface-borderLight dark:border-[#1E3459]'
+                  : 'border-surface-borderLight dark:border-[#34383E]'
               }`}
             >
               {plan.popular && (
@@ -508,7 +508,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
               )}
 
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-surface-mutedLight dark:text-[#94A6C2] block">
+                <span className="text-[10px] font-black uppercase tracking-widest text-surface-mutedLight dark:text-[#9A9590] block">
                   {plan.billingCycle} Billing
                 </span>
                 <h3 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
@@ -517,7 +517,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
 
                 <div className="my-4">
                   {isDiscounted && (
-                    <span className="text-xs line-through text-surface-mutedLight dark:text-[#94A6C2] block">
+                    <span className="text-xs line-through text-surface-mutedLight dark:text-[#9A9590] block">
                       ₹{plan.priceInr}
                     </span>
                   )}
@@ -525,7 +525,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                     <span className="text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
                       ₹{price}
                     </span>
-                    <span className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+                    <span className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
                       / {plan.billingCycle}
                     </span>
                   </div>
@@ -536,11 +536,11 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                   )}
                 </div>
 
-                <div className="space-y-2.5 pt-4 border-t border-surface-borderLight dark:border-[#1E3459]">
+                <div className="space-y-2.5 pt-4 border-t border-surface-borderLight dark:border-[#34383E]">
                   {plan.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start space-x-2 text-xs">
                       <Check size={15} className="text-primary dark:text-primary-light flex-shrink-0 mt-0.5" />
-                      <span className="text-surface-mutedLight dark:text-[#94A6C2] font-medium leading-relaxed">
+                      <span className="text-surface-mutedLight dark:text-[#9A9590] font-medium leading-relaxed">
                         {feat}
                       </span>
                     </div>
@@ -553,7 +553,7 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
                 disabled={checkoutLoading || isCurrentTier}
                 className={`w-full mt-6 py-3 rounded-2xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
                   isCurrentTier
-                    ? 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] border border-surface-borderLight dark:border-[#1E3459]'
+                    ? 'bg-surface-light dark:bg-[#26292E] text-surface-mutedLight dark:text-[#9A9590] border border-surface-borderLight dark:border-[#34383E]'
                     : 'gradient-btn-primary text-white shadow-lg'
                 }`}
               >
@@ -582,40 +582,40 @@ export const SubscriptionPlansScreen: React.FC<SubscriptionPlansScreenProps> = (
       {/* Payment Success Receipt Modal */}
       {paymentSuccess && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4 text-center">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#34383E] space-y-4 text-center">
             <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
               <CheckCircle2 size={36} />
             </div>
             <h3 className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark">
               Payment Confirmed & Verified
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               Your transaction was verified via Razorpay HMAC SHA-256 server-side verification.
             </p>
 
-            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] text-xs space-y-2 text-left border border-surface-borderLight dark:border-[#1E3459]">
+            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] text-xs space-y-2 text-left border border-surface-borderLight dark:border-[#34383E]">
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Invoice Ref:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Invoice Ref:</span>
                 <span className="font-mono font-bold text-textPrimary-light dark:text-textPrimary-dark">{paymentSuccess.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Razorpay Payment ID:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Razorpay Payment ID:</span>
                 <span className="font-mono font-bold text-primary dark:text-primary-light">{paymentSuccess.razorpayPaymentId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Order Ref:</span>
-                <span className="font-mono text-surface-mutedLight dark:text-[#94A6C2]">{paymentSuccess.razorpayOrderId}</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Order Ref:</span>
+                <span className="font-mono text-surface-mutedLight dark:text-[#9A9590]">{paymentSuccess.razorpayOrderId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Plan:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Plan:</span>
                 <span className="font-bold text-textPrimary-light dark:text-textPrimary-dark">{paymentSuccess.planName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Amount Paid:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Amount Paid:</span>
                 <span className="font-black text-emerald-500">₹{paymentSuccess.amountInr} {paymentSuccess.currency}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-surface-mutedLight dark:text-[#94A6C2]">Mode:</span>
+                <span className="text-surface-mutedLight dark:text-[#9A9590]">Mode:</span>
                 <span className={`font-bold uppercase text-[10px] ${
                   lastOrderMode === 'live' ? 'text-emerald-500' : 'text-amber-500'
                 }`}>

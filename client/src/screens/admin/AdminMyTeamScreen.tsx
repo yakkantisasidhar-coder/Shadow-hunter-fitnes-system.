@@ -274,7 +274,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
   return (
     <div className="space-y-6">
       {/* ===== Header Banner ===== */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C1628] via-[#162947] to-primary p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#151719] via-[#2A2D32] to-primary p-6 md:p-8 text-white shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary/30 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2 border border-primary/40">
@@ -310,20 +310,20 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
 
       {/* ===== KPI Metrics ===== */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Total Members
           </span>
           <span className="text-2xl font-black text-primary dark:text-primary-light mt-1 block">
             {teamMembers.length}
           </span>
-          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 block">
             Staff accounts
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Active
           </span>
           <span className="text-2xl font-black text-emerald-500 mt-1 block">
@@ -334,8 +334,8 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Suspended
           </span>
           <span className="text-2xl font-black text-amber-500 mt-1 block">
@@ -346,8 +346,8 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">
             Pending Invitations
           </span>
           <span className="text-2xl font-black text-blue-500 mt-1 block">
@@ -360,13 +360,13 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
       </div>
 
       {/* ===== Tab Bar ===== */}
-      <div className="flex space-x-1 p-1 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm w-fit">
+      <div className="flex space-x-1 p-1 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm w-fit">
         <button
           onClick={() => setActiveTab('members')}
           className={`px-5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
             activeTab === 'members'
               ? 'bg-primary text-white shadow-md'
-              : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary'
+              : 'text-surface-mutedLight dark:text-[#9A9590] hover:text-primary'
           }`}
         >
           <span className="flex items-center space-x-1.5">
@@ -379,7 +379,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
           className={`px-5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
             activeTab === 'audit'
               ? 'bg-primary text-white shadow-md'
-              : 'text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary'
+              : 'text-surface-mutedLight dark:text-[#9A9590] hover:text-primary'
           }`}
         >
           <span className="flex items-center space-x-1.5">
@@ -394,13 +394,13 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
         <div className="space-y-6">
           {/* Search Bar */}
           <div className="relative w-full md:w-80">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-surface-mutedLight dark:text-[#94A6C2]" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-surface-mutedLight dark:text-[#9A9590]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, or role…"
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight dark:placeholder:text-surface-mutedDark focus:outline-none focus:border-primary transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight dark:placeholder:text-surface-mutedDark focus:outline-none focus:border-primary transition-colors"
             />
           </div>
 
@@ -408,32 +408,32 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
           {loading ? (
             <div className="text-center py-16">
               <RefreshCw size={24} className="animate-spin text-primary mx-auto mb-3" />
-              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">Loading team members…</p>
+              <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">Loading team members…</p>
             </div>
           ) : (
             <>
               {/* Members Table */}
-              <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+              <div className="rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-surface-borderLight dark:border-[#1E3459]">
-                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider">
+                      <tr className="border-b border-surface-borderLight dark:border-[#34383E]">
+                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider">
                           Member
                         </th>
-                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider">
+                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider">
                           Role
                         </th>
-                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider">
+                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider">
                           Status
                         </th>
-                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider">
+                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider">
                           Allowed Gyms
                         </th>
-                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider">
+                        <th className="text-left px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider">
                           Added
                         </th>
-                        <th className="text-right px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider">
+                        <th className="text-right px-5 py-3.5 text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider">
                           Actions
                         </th>
                       </tr>
@@ -441,7 +441,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                     <tbody>
                       {filteredMembers.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-5 py-12 text-center text-surface-mutedLight dark:text-[#94A6C2]">
+                          <td colSpan={6} className="px-5 py-12 text-center text-surface-mutedLight dark:text-[#9A9590]">
                             <Users size={32} className="mx-auto mb-2 opacity-30" />
                             <p className="text-sm font-bold">No team members found</p>
                             <p className="text-xs mt-1">Invite your first team member to get started.</p>
@@ -451,7 +451,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                         filteredMembers.map(member => (
                           <tr
                             key={member.id}
-                            className="border-b border-surface-borderLight dark:border-[#1E3459] last:border-b-0 hover:bg-surface-light dark:hover:bg-[#10294D] transition-colors"
+                            className="border-b border-surface-borderLight dark:border-[#34383E] last:border-b-0 hover:bg-surface-light dark:hover:bg-[#26292E] transition-colors"
                           >
                             {/* Name & Email */}
                             <td className="px-5 py-4">
@@ -463,7 +463,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                                   <p className="font-bold text-textPrimary-light dark:text-textPrimary-dark">
                                     {member.fullName || 'Unnamed'}
                                   </p>
-                                  <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                                  <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                                     {member.email}
                                   </p>
                                 </div>
@@ -494,12 +494,12 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                                   {member.allowedGyms.length} gym{member.allowedGyms.length !== 1 ? 's' : ''}
                                 </span>
                               ) : (
-                                <span className="text-surface-mutedLight dark:text-[#94A6C2]">None</span>
+                                <span className="text-surface-mutedLight dark:text-[#9A9590]">None</span>
                               )}
                             </td>
 
                             {/* Added Date */}
-                            <td className="px-5 py-4 text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                            <td className="px-5 py-4 text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                               {formatDate(member.invitedAt)}
                             </td>
 
@@ -553,7 +553,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                     {pendingInvites.map(invite => (
                       <div
                         key={invite.id}
-                        className="p-5 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between space-y-3"
+                        className="p-5 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex flex-col justify-between space-y-3"
                       >
                         <div>
                           <div className="flex justify-between items-start">
@@ -561,7 +561,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                               <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                                 {invite.email}
                               </h4>
-                              <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+                              <p className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
                                 Invited by: {invite.createdBy}
                               </p>
                             </div>
@@ -570,7 +570,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                             </span>
                           </div>
 
-                          <div className="mt-3 space-y-1 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+                          <div className="mt-3 space-y-1 text-xs text-surface-mutedLight dark:text-[#9A9590]">
                             <div className="flex items-center space-x-1.5">
                               <ShieldCheck size={12} />
                               <span>Role: <strong className="text-textPrimary-light dark:text-textPrimary-dark">{roleLabel(invite.role)}</strong></span>
@@ -604,7 +604,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
             </h3>
             <button
               onClick={loadAuditLogs}
-              className="px-4 py-2 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors cursor-pointer flex items-center space-x-1.5 shadow-sm"
+              className="px-4 py-2 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors cursor-pointer flex items-center space-x-1.5 shadow-sm"
             >
               <RefreshCw size={14} className={auditLoading ? 'animate-spin' : ''} />
               <span>Refresh Logs</span>
@@ -614,26 +614,26 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
           {auditLoading ? (
             <div className="text-center py-16">
               <RefreshCw size={24} className="animate-spin text-primary mx-auto mb-3" />
-              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">Loading audit logs…</p>
+              <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">Loading audit logs…</p>
             </div>
           ) : auditLogs.length === 0 ? (
-            <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm px-5 py-16 text-center">
-              <FileText size={32} className="mx-auto mb-2 opacity-30 text-surface-mutedLight dark:text-[#94A6C2]" />
+            <div className="rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm px-5 py-16 text-center">
+              <FileText size={32} className="mx-auto mb-2 opacity-30 text-surface-mutedLight dark:text-[#9A9590]" />
               <p className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">No audit entries</p>
-              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">Team audit events will appear here once actions are performed.</p>
+              <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">Team audit events will appear here once actions are performed.</p>
             </div>
           ) : (
-            <div className="rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm overflow-hidden">
               <div className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
                 {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="px-5 py-4 flex flex-col md:flex-row md:items-center gap-3 hover:bg-surface-light dark:hover:bg-[#10294D] transition-colors"
+                    className="px-5 py-4 flex flex-col md:flex-row md:items-center gap-3 hover:bg-surface-light dark:hover:bg-[#26292E] transition-colors"
                   >
                     {/* Timeline Dot */}
                     <div className="flex items-center space-x-3 md:w-48 shrink-0">
                       <div className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" />
-                      <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                      <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                         {formatDateTime(log.timestamp)}
                       </span>
                     </div>
@@ -643,7 +643,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                       <p className="text-xs font-bold text-primary dark:text-primary-light truncate">
                         {log.actorEmail}
                       </p>
-                      <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] uppercase font-bold">
+                      <p className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] uppercase font-bold">
                         {log.actorRole}
                       </p>
                     </div>
@@ -654,12 +654,12 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-primary/10 text-primary dark:text-primary-light whitespace-nowrap">
                           {log.action}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-surface-light dark:bg-[#26292E] text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                           {log.targetType}
                         </span>
                       </div>
                       {log.details && (
-                        <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 truncate">
+                        <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] mt-1 truncate">
                           {log.details}
                         </p>
                       )}
@@ -667,7 +667,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
 
                     {/* IP */}
                     {log.ipAddress && (
-                      <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] font-mono shrink-0">
+                      <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] font-mono shrink-0">
                         {log.ipAddress}
                       </span>
                     )}
@@ -682,29 +682,29 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
       {/* ===== MODAL: Invite Team Member ===== */}
       {showInviteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Invite Team Member
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+                <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
                   Send an invitation email with assigned role and permissions.
                 </p>
               </div>
               <button
                 onClick={() => { setShowInviteModal(false); resetInviteForm(); }}
-                className="p-2 rounded-xl hover:bg-surface-light dark:hover:bg-[#10294D] transition-colors cursor-pointer"
+                className="p-2 rounded-xl hover:bg-surface-light dark:hover:bg-[#26292E] transition-colors cursor-pointer"
               >
-                <X size={18} className="text-surface-mutedLight dark:text-[#94A6C2]" />
+                <X size={18} className="text-surface-mutedLight dark:text-[#9A9590]" />
               </button>
             </div>
 
             <form onSubmit={handleInvite} className="space-y-4">
               {/* Email */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -713,19 +713,19 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="colleague@company.com"
                   required
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
               {/* Role */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Role
                 </label>
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as TeamRole)}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark focus:outline-none focus:border-primary transition-colors cursor-pointer"
                 >
                   {ALL_ROLES.map(r => (
                     <option key={r.value} value={r.value}>{r.label}</option>
@@ -735,14 +735,14 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
 
               {/* Permissions */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Permissions
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {ALL_PERMISSIONS.map(perm => (
                     <label
                       key={perm}
-                      className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark cursor-pointer hover:border-primary transition-colors"
+                      className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark cursor-pointer hover:border-primary transition-colors"
                     >
                       <input
                         type="checkbox"
@@ -758,7 +758,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
 
               {/* Allowed Gyms */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Allowed Gym IDs <span className="normal-case font-normal">(comma-separated, leave empty for none)</span>
                 </label>
                 <input
@@ -766,7 +766,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                   value={inviteAllowedGyms}
                   onChange={(e) => setInviteAllowedGyms(e.target.value)}
                   placeholder="gym_id_1, gym_id_2"
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
@@ -775,7 +775,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                 <button
                   type="button"
                   onClick={() => { setShowInviteModal(false); resetInviteForm(); }}
-                  className="px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -800,29 +800,29 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
       {/* ===== MODAL: Edit Permissions ===== */}
       {editMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Edit Permissions
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+                <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
                   Update permissions and gym access for <strong className="text-primary">{editMember.fullName || editMember.email}</strong>.
                 </p>
               </div>
               <button
                 onClick={() => setEditMember(null)}
-                className="p-2 rounded-xl hover:bg-surface-light dark:hover:bg-[#10294D] transition-colors cursor-pointer"
+                className="p-2 rounded-xl hover:bg-surface-light dark:hover:bg-[#26292E] transition-colors cursor-pointer"
               >
-                <X size={18} className="text-surface-mutedLight dark:text-[#94A6C2]" />
+                <X size={18} className="text-surface-mutedLight dark:text-[#9A9590]" />
               </button>
             </div>
 
             <form onSubmit={handleEditPermissions} className="space-y-4">
               {/* Current Role (read-only) */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Current Role
                 </label>
                 <span className={`inline-block px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wide ${ROLE_COLORS[editMember.role] || ROLE_COLORS.custom_role}`}>
@@ -832,14 +832,14 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
 
               {/* Permissions */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Permissions
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {ALL_PERMISSIONS.map(perm => (
                     <label
                       key={perm}
-                      className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark cursor-pointer hover:border-primary transition-colors"
+                      className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark cursor-pointer hover:border-primary transition-colors"
                     >
                       <input
                         type="checkbox"
@@ -855,7 +855,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
 
               {/* Allowed Gyms */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] tracking-wider block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] tracking-wider block mb-1.5">
                   Allowed Gym IDs <span className="normal-case font-normal">(comma-separated, or "all")</span>
                 </label>
                 <input
@@ -863,7 +863,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                   value={editAllowedGyms}
                   onChange={(e) => setEditAllowedGyms(e.target.value)}
                   placeholder="gym_id_1, gym_id_2 or all"
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs text-textPrimary-light dark:text-textPrimary-dark placeholder:text-surface-mutedLight focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
@@ -872,7 +872,7 @@ export const AdminMyTeamScreen: React.FC<AdminMyTeamScreenProps> = ({ onNavigate
                 <button
                   type="button"
                   onClick={() => setEditMember(null)}
-                  className="px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

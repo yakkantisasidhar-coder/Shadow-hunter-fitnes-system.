@@ -45,10 +45,10 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onNavigate
 
   return (
     <div className="min-h-[80vh] flex flex-col justify-center max-w-md mx-auto px-4">
-      <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#1E3459] text-center">
+      <div className="bg-white dark:bg-[#202124] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#34383E] text-center">
         <button
           onClick={() => onNavigate('login')}
-          className="flex items-center space-x-1 text-xs text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-6 transition-colors"
+          className="flex items-center space-x-1 text-xs text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-6 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Sign In</span>
@@ -57,14 +57,14 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onNavigate
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mb-2">
           Verify Your Email
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mb-6">
+        <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mb-6">
           Confirming your email unlocks all features, challenges, and gym entitlements.
         </p>
 
         {status === 'loading' && (
           <div className="py-8 flex flex-col items-center space-y-3">
             <Loader2 className="animate-spin text-primary" size={40} />
-            <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs font-bold text-surface-mutedLight dark:text-[#9A9590]">
               Verifying security token...
             </p>
           </div>
@@ -76,7 +76,7 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onNavigate
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Email Verified!
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               {message}
             </p>
             <button
@@ -94,7 +94,7 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onNavigate
             <h4 className="text-sm font-bold text-red-500">
               Verification Failed
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               {message}
             </p>
             <button
@@ -117,7 +117,7 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ onNavigate
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="Paste token from verification email"
-                className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                 required
               />
             </div>

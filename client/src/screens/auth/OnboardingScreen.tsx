@@ -160,7 +160,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#1E3459]">
+      <div className="bg-white dark:bg-[#202124] rounded-3xl p-6 md:p-8 shadow-sm border border-surface-borderLight dark:border-[#34383E]">
         {/* Error / Success Feedback */}
         {errorMsg && (
           <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 flex items-center space-x-3 text-xs font-semibold">
@@ -190,7 +190,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                     className={`py-3 rounded-2xl text-xs font-bold capitalize border transition-all ${
                       gender === g
                         ? 'border-primary bg-primary/10 text-primary dark:text-primary-light'
-                        : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2]'
+                        : 'border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight dark:text-[#9A9590]'
                     }`}
                   >
                     {g}
@@ -208,7 +208,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                   max="110"
                   value={age}
                   onChange={e => setAge(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
               <div>
@@ -219,7 +219,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                   max="260"
                   value={height}
                   onChange={e => setHeight(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
@@ -234,7 +234,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                   step="0.5"
                   value={currentWeight}
                   onChange={e => setCurrentWeight(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
               <div>
@@ -246,15 +246,15 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                   step="0.5"
                   value={targetWeight}
                   onChange={e => setTargetWeight(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
 
             {/* Live Biometric Indicator */}
-            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459]">
+            <div className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E]">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] flex items-center space-x-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590] flex items-center space-x-1.5">
                   <Sparkles size={14} className="text-primary" />
                   <span>Real-time Biometric Analysis</span>
                 </span>
@@ -263,16 +263,16 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 rounded-xl bg-white dark:bg-[#11203A]">
-                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">Body Mass Index</span>
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#202124]">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] block">Body Mass Index</span>
                   <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{biometrics.bmi}</span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white dark:bg-[#11203A]">
-                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">Basal Metabolic</span>
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#202124]">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] block">Basal Metabolic</span>
                   <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{biometrics.bmr} <span className="text-[10px] font-normal">kcal</span></span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white dark:bg-[#11203A]">
-                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block">Daily Burn (TDEE)</span>
+                <div className="p-2.5 rounded-xl bg-white dark:bg-[#202124]">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] block">Daily Burn (TDEE)</span>
                   <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">{biometrics.tdee} <span className="text-[10px] font-normal">kcal</span></span>
                 </div>
               </div>
@@ -283,7 +283,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
         {/* STEP 2: Fitness Goals */}
         {step === 2 && (
           <div className="space-y-3">
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mb-2">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mb-2">
               Select your primary fitness objective to calibrate your workout programming and daily nutritional targets:
             </p>
             <div className="grid grid-cols-1 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
@@ -294,14 +294,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                   className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
                     fitnessGoal === g.id
                       ? 'border-primary bg-primary/10 shadow-sm'
-                      : 'border-surface-borderLight dark:border-[#1E3459] hover:border-primary/50'
+                      : 'border-surface-borderLight dark:border-[#34383E] hover:border-primary/50'
                   }`}
                 >
                   <div>
                     <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                       {g.label}
                     </h4>
-                    <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+                    <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
                       {g.desc}
                     </p>
                   </div>
@@ -309,7 +309,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                     className={`w-5 h-5 rounded-full border flex items-center justify-center ${
                       fitnessGoal === g.id
                         ? 'border-primary bg-primary text-white'
-                        : 'border-surface-borderLight dark:border-[#1E3459]'
+                        : 'border-surface-borderLight dark:border-[#34383E]'
                     }`}
                   >
                     {fitnessGoal === g.id && <Check size={12} strokeWidth={3} />}
@@ -334,7 +334,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                     className={`py-3 px-2 rounded-2xl text-xs font-bold capitalize border text-center transition-all ${
                       fitnessExperience === exp
                         ? 'border-primary bg-primary/10 text-primary dark:text-primary-light'
-                        : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2]'
+                        : 'border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight dark:text-[#9A9590]'
                     }`}
                   >
                     {exp}
@@ -354,7 +354,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                     className={`py-3 px-2 rounded-2xl text-xs font-bold capitalize border text-center transition-all ${
                       workoutLocation === loc
                         ? 'border-primary bg-primary/10 text-primary dark:text-primary-light'
-                        : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2]'
+                        : 'border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight dark:text-[#9A9590]'
                     }`}
                   >
                     {loc === 'hybrid' ? 'Home & Gym' : `${loc} Workouts`}
@@ -379,7 +379,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                     className={`p-3 rounded-2xl border text-left transition-all ${
                       activityLevel === act.id
                         ? 'border-primary bg-primary/10 text-primary dark:text-primary-light font-bold'
-                        : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2]'
+                        : 'border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight dark:text-[#9A9590]'
                     }`}
                   >
                     <div className="font-bold text-xs">{act.label}</div>
@@ -410,7 +410,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                 onChange={e => setAvailableWorkoutTime(Number(e.target.value))}
                 className="w-full accent-primary cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+              <div className="flex justify-between text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-1">
                 <span>20 min (Express)</span>
                 <span>45 min (Standard)</span>
                 <span>90 min (Extended)</span>
@@ -430,7 +430,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                         selected
                           ? 'border-primary bg-primary text-white shadow-sm'
-                          : 'border-surface-borderLight dark:border-[#1E3459] text-surface-mutedLight dark:text-[#94A6C2] hover:border-primary/50'
+                          : 'border-surface-borderLight dark:border-[#34383E] text-surface-mutedLight dark:text-[#9A9590] hover:border-primary/50'
                       }`}
                     >
                       {pref}
@@ -451,7 +451,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
                   {biometrics.targetCalories} kcal / day
                 </span>
               </div>
-              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+              <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                 Based on your {goalsList.find(g => g.id === fitnessGoal)?.label || 'goal'} and {availableWorkoutTime} min workout sessions, your daily plan will automatically track toward {biometrics.targetCalories} kcal.
               </p>
             </div>
@@ -459,12 +459,12 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onNavigate }
         )}
 
         {/* Wizard Controls */}
-        <div className="flex justify-between items-center mt-8 pt-6 border-t border-surface-borderLight dark:border-[#1E3459]">
+        <div className="flex justify-between items-center mt-8 pt-6 border-t border-surface-borderLight dark:border-[#34383E]">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => { setErrorMsg(null); setStep(step - 1); }}
-              className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
               <ArrowLeft size={16} />
               <span>Back</span>

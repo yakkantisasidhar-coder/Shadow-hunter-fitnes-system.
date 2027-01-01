@@ -31,7 +31,7 @@ export const PlatformAnalyticsScreen: React.FC<PlatformAnalyticsScreenProps> = (
         <div>
           <button
             onClick={() => onNavigate('admin')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
@@ -39,7 +39,7 @@ export const PlatformAnalyticsScreen: React.FC<PlatformAnalyticsScreenProps> = (
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Platform Analytics & Growth Telemetry
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Real-time subscriber velocity, cohort retention indices, and daily workout volume graphs.
           </p>
         </div>
@@ -51,8 +51,8 @@ export const PlatformAnalyticsScreen: React.FC<PlatformAnalyticsScreenProps> = (
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             Monthly Recurring Revenue (MRR)
           </span>
           <div className="text-2xl font-black text-emerald-500 mt-1">
@@ -63,39 +63,39 @@ export const PlatformAnalyticsScreen: React.FC<PlatformAnalyticsScreenProps> = (
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             90-Day Athlete Retention
           </span>
           <div className="text-2xl font-black text-primary dark:text-primary-light mt-1">
             87.4%
           </div>
-          <span className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-medium mt-1 block">
+          <span className="text-xs text-surface-mutedLight dark:text-[#9A9590] font-medium mt-1 block">
             Above commercial fitness benchmark (65%)
           </span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             Avg Daily Active Workouts
           </span>
           <div className="text-2xl font-black text-primary-hover mt-1">
             106 Sessions / Day
           </div>
-          <span className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-medium mt-1 block">
+          <span className="text-xs text-surface-mutedLight dark:text-[#9A9590] font-medium mt-1 block">
             Peak activity on Friday & Saturday
           </span>
         </div>
       </div>
 
       {/* Revenue Trend Graph */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
         <div className="flex justify-between items-center">
           <div>
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Monthly Subscription Revenue Trajectory (INR)
             </h3>
-            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590]">
               Consistent acceleration across individual and gym collaboration tiers
             </span>
           </div>

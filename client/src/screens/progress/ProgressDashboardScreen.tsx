@@ -42,7 +42,7 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Progress Analytics & Performance
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Visual trends across bodyweight changes, muscular measurements, and weekly workout volume.
           </p>
         </div>
@@ -50,7 +50,7 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
         <div className="flex items-center space-x-2">
           <button
             onClick={() => onNavigate('body-visualizer')}
-            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             Body Visualizer Model
           </button>
@@ -65,8 +65,8 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             Weight Trajectory
           </span>
           <div className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
@@ -77,39 +77,39 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
           </p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             Circumference Recomposition
           </span>
           <div className="text-2xl font-black text-primary dark:text-primary-light mt-1">
             Waist -3.0 cm
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-semibold mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] font-semibold mt-1">
             Chest +2.0 cm &bull; Arms +1.0 cm
           </p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
             Adherence Consistency
           </span>
           <div className="text-2xl font-black text-primary-hover mt-1">
             91% Adherence
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] font-semibold mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] font-semibold mt-1">
             18 workouts logged in last 30 days
           </p>
         </div>
       </div>
 
       {/* Interactive SVG Weight Trend Chart */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
         <div className="flex justify-between items-center">
           <div>
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Bodyweight Progression (kg)
             </h3>
-            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590]">
               Consistent downward trend aligning with metabolic target
             </span>
           </div>
@@ -133,7 +133,7 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
             {/* Trend Polyline */}
             <polyline
               fill="none"
-              stroke="#0878F9"
+              stroke="#C47A45"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -149,7 +149,7 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
               { x: 560, y: 118, val: '84.0' }
             ].map((pt, i) => (
               <g key={i}>
-                <circle cx={pt.x} cy={pt.y} r="5" fill="#0878F9" stroke="#FFFFFF" strokeWidth="2" />
+                <circle cx={pt.x} cy={pt.y} r="5" fill="#C47A45" stroke="#FFFFFF" strokeWidth="2" />
                 <text x={pt.x - 12} y={pt.y - 10} fill="currentColor" fontSize="11" fontWeight="bold" className="text-textPrimary-light dark:text-textPrimary-dark">
                   {pt.val} kg
                 </text>
@@ -163,13 +163,13 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div
           onClick={() => onNavigate('measurements')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-colors shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] hover:border-primary cursor-pointer transition-colors shadow-sm flex items-center justify-between"
         >
           <div>
             <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Body Circumference Log
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
               Review chest, waist, bicep, and thigh measurement history.
             </p>
           </div>
@@ -178,13 +178,13 @@ export const ProgressDashboardScreen: React.FC<ProgressDashboardScreenProps> = (
 
         <div
           onClick={() => onNavigate('progress-photos')}
-          className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] hover:border-primary cursor-pointer transition-colors shadow-sm flex items-center justify-between"
+          className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] hover:border-primary cursor-pointer transition-colors shadow-sm flex items-center justify-between"
         >
           <div>
             <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Side-by-Side Progress Photos
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
               Compare visual physical transformation across training months.
             </p>
           </div>

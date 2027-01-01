@@ -245,7 +245,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                   type="button"
                   onClick={handleCancelAvatarPreview}
                   disabled={avatarBusy}
-                  className="sh-press px-2.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-[10px] font-bold disabled:opacity-50"
+                  className="sh-press px-2.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-[10px] font-bold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -281,7 +281,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                     ? 'text-rose-500'
                     : avatarMsg.type === 'success'
                     ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-[#0878F9]'
+                    : 'text-[#C47A45]'
                 }`}
               >
                 {avatarMsg.text}
@@ -295,11 +295,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
               </h2>
               <RoleBadge role={badgeRole} size="md" />
             </div>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               {user?.email}
             </p>
             {badgeRole === 'gym_owner' && user?.gymName && (
-              <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-[#F3F7FF] via-white to-amber-50/70 dark:from-[#10294D] dark:via-[#11203A] dark:to-amber-950/30 border border-amber-300/40 flex items-center gap-3 text-left">
+              <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-[#F5F2EC] via-white to-amber-50/70 dark:from-[#26292E] dark:via-[#202124] dark:to-amber-950/30 border border-amber-300/40 flex items-center gap-3 text-left">
                 {user.gymLogoUrl ? (
                   <img
                     src={user.gymLogoUrl}
@@ -307,13 +307,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                     className="w-10 h-10 rounded-xl object-cover border border-amber-300/50 shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-xl bg-[#0878F9]/15 text-[#0878F9] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#C47A45]/15 text-[#C47A45] flex items-center justify-center shrink-0">
                     <Building2 size={18} />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-black text-[#101C32] dark:text-white truncate">
+                    <span className="text-xs font-black text-[#202124] dark:text-white truncate">
                       {user.gymName}
                     </span>
                     <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
@@ -322,7 +322,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                     </span>
                   </div>
                   {user.gymLocation && (
-                    <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] flex items-center gap-1 mt-0.5 truncate">
+                    <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] flex items-center gap-1 mt-0.5 truncate">
                       <MapPin size={11} className="shrink-0" />
                       <span className="truncate">{user.gymLocation}</span>
                     </p>
@@ -348,7 +348,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                 </button>
               </div>
             )}
-            <div className="flex items-center justify-center md:justify-start space-x-3 mt-2 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+            <div className="flex items-center justify-center md:justify-start space-x-3 mt-2 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590]">
               <span>Goal: {(user?.fitnessGoal || 'General Fitness').replace('_', ' ').toUpperCase()}</span>
               <span>&bull;</span>
               <span>{user?.workoutLocation === 'home' ? 'Home Athlete' : 'Gym Athlete'}</span>
@@ -365,7 +365,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
           </button>
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="px-4 py-2 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <Edit3 size={15} />
             <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
@@ -444,7 +444,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
 
       {/* Edit Form or Stats View */}
       {isEditing ? (
-        <form onSubmit={handleSave} className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <form onSubmit={handleSave} className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
           <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
             Update Personal Biometrics
           </h3>
@@ -456,7 +456,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                 required
               />
             </div>
@@ -466,7 +466,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                 type="number"
                 value={age}
                 onChange={(e) => setAge(Number(e.target.value))}
-                className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="w-full px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
               />
             </div>
           </div>
@@ -478,7 +478,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                 type="number"
                 value={height}
                 onChange={(e) => setHeight(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
               />
             </div>
             <div>
@@ -488,7 +488,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                 step="0.5"
                 value={currentWeight}
                 onChange={(e) => setCurrentWeight(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
               />
             </div>
             <div>
@@ -498,7 +498,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
                 step="0.5"
                 value={targetWeight}
                 onChange={(e) => setTargetWeight(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
               />
             </div>
           </div>
@@ -514,28 +514,28 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
         </form>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Current Weight</span>
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">Current Weight</span>
             <span className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">{user?.currentWeight || 84} kg</span>
-            <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 block">Target: {user?.targetWeight || 80} kg</span>
+            <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 block">Target: {user?.targetWeight || 80} kg</span>
           </div>
 
-          <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Height & BMI</span>
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">Height & BMI</span>
             <span className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block">{user?.height || 182} cm</span>
             <span className="text-[11px] text-emerald-500 font-bold mt-0.5 block">BMI: 25.4 (Healthy)</span>
           </div>
 
-          <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Membership Tier</span>
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">Membership Tier</span>
             <span className="text-xl font-black text-primary dark:text-primary-light mt-1 block uppercase">{user?.subscriptionTier || 'Free'}</span>
             <button onClick={() => onNavigate('subscriptions')} className="text-[11px] text-primary hover:underline font-bold mt-0.5 block">
               Upgrade Tier &rarr;
             </button>
           </div>
 
-          <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Affiliated Facility</span>
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">Affiliated Facility</span>
             <span className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark mt-1 block truncate">
               {user?.gymName || 'Individual Athlete'}
             </span>
@@ -548,7 +548,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
 
       {/* Pending Gym Membership Invitations */}
       {invitations.length > 0 && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-primary-hover/20 shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-primary-hover/20 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark flex items-center space-x-2">
               <Building2 size={16} className="text-primary-hover" />
@@ -562,13 +562,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onNavigate }) => {
             {invitations.map((inv) => (
               <div
                 key={inv.id}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
                   <p className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                     {inv.gymName || inv.gym_name || inv.gymId}
                   </p>
-                  <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                  <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                     Invited by {inv.invitedByName || inv.invited_by_name || 'Gym Owner'} &bull; Status: <span className="uppercase font-bold">{inv.status}</span>
                   </p>
                 </div>

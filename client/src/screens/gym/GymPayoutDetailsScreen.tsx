@@ -113,7 +113,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
           <ArrowLeft size={16} />
           <span>Back to Gym Portal</span>
         </button>
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-sm">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-sm">
           No active gym facility is linked to your account. Contact Super Admin to link your gym before configuring bank details.
         </div>
       </div>
@@ -130,7 +130,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
         <div>
           <button
             onClick={() => onNavigate('gym-manage')}
-            className="flex items-center gap-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2"
+            className="flex items-center gap-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Portal</span>
@@ -139,7 +139,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
             <Landmark className="text-primary" size={24} />
             <span>Payment & Bank Details</span>
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Securely manage settlement bank details, verification status, revenue balance, and payout history.
           </p>
         </div>
@@ -157,13 +157,13 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
 
       {/* Honest Provider Status Banner */}
       {provider && !provider.automatedTransfersAvailable && (
-        <div className="p-4 rounded-2xl bg-[#F3F7FF] dark:bg-[#10294D] border border-[#0878F9]/25 flex items-start gap-3 text-xs">
-          <Info size={18} className="text-[#0878F9] shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-[#F5F2EC] dark:bg-[#26292E] border border-[#C47A45]/25 flex items-start gap-3 text-xs">
+          <Info size={18} className="text-[#C47A45] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-extrabold text-[#10294D] dark:text-white">
+            <p className="font-extrabold text-[#26292E] dark:text-white">
               Settlement Mode: Manual Bank Transfer Reconciliation
             </p>
-            <p className="text-[#5B6B82] dark:text-[#94A6C2] leading-relaxed">
+            <p className="text-[#77736E] dark:text-[#9A9590] leading-relaxed">
               {provider.notice}
             </p>
           </div>
@@ -186,17 +186,17 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
       {/* Revenue & Balance KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {[
-          { label: 'Total Gym Revenue', value: dashboard?.totalRevenueInr || 0, color: 'text-[#101C32] dark:text-white' },
-          { label: 'Available Balance', value: dashboard?.availableBalanceInr || 0, color: 'text-[#0878F9]' },
+          { label: 'Total Gym Revenue', value: dashboard?.totalRevenueInr || 0, color: 'text-[#202124] dark:text-white' },
+          { label: 'Available Balance', value: dashboard?.availableBalanceInr || 0, color: 'text-[#C47A45]' },
           { label: 'Pending Transfers', value: dashboard?.pendingTransfersInr || 0, color: 'text-amber-500' },
           { label: 'Completed Transfers', value: dashboard?.completedTransfersInr || 0, color: 'text-emerald-500' },
           { label: 'Failed Transfers', value: dashboard?.failedTransfersInr || 0, color: 'text-rose-500' }
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="p-4 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm"
+            className="p-4 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm"
           >
-            <span className="text-[10px] font-bold uppercase tracking-wide text-surface-mutedLight dark:text-[#94A6C2] block">
+            <span className="text-[10px] font-bold uppercase tracking-wide text-surface-mutedLight dark:text-[#9A9590] block">
               {kpi.label}
             </span>
             <p className={`text-lg sm:text-xl font-black mt-1 ${kpi.color}`}>
@@ -208,7 +208,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
 
       {/* Masked Registered Account Summary */}
       {acc && !editing && (
-        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-black flex items-center gap-2">
               <ShieldCheck size={18} className="text-emerald-500" />
@@ -223,27 +223,27 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <div>
-              <span className="text-surface-mutedLight dark:text-[#94A6C2] block">Account Holder</span>
+              <span className="text-surface-mutedLight dark:text-[#9A9590] block">Account Holder</span>
               <strong className="text-sm">{acc.accountHolderName}</strong>
             </div>
             <div>
-              <span className="text-surface-mutedLight dark:text-[#94A6C2] block">Account Number (Masked)</span>
+              <span className="text-surface-mutedLight dark:text-[#9A9590] block">Account Number (Masked)</span>
               <strong className="text-sm font-mono">{acc.maskedAccountNumber}</strong>
             </div>
             <div>
-              <span className="text-surface-mutedLight dark:text-[#94A6C2] block">IFSC Code</span>
+              <span className="text-surface-mutedLight dark:text-[#9A9590] block">IFSC Code</span>
               <strong className="text-sm font-mono">{acc.ifscCode}</strong>
             </div>
             <div>
-              <span className="text-surface-mutedLight dark:text-[#94A6C2] block">Bank Name</span>
+              <span className="text-surface-mutedLight dark:text-[#9A9590] block">Bank Name</span>
               <strong className="text-sm">{acc.bankName}</strong>
             </div>
             <div>
-              <span className="text-surface-mutedLight dark:text-[#94A6C2] block">Branch</span>
+              <span className="text-surface-mutedLight dark:text-[#9A9590] block">Branch</span>
               <strong className="text-sm">{acc.branchName}</strong>
             </div>
             <div>
-              <span className="text-surface-mutedLight dark:text-[#94A6C2] block">UPI ID</span>
+              <span className="text-surface-mutedLight dark:text-[#9A9590] block">UPI ID</span>
               <strong className="text-sm">{acc.upiId || 'Not provided'}</strong>
             </div>
           </div>
@@ -260,17 +260,17 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
       {editing && (
         <form
           onSubmit={handleSubmit}
-          className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4"
+          className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-black">
               {acc ? 'Update Bank Account Details' : 'Register Payout Bank Account'}
             </h3>
-            <span className="text-[10px] font-bold uppercase text-[#0878F9] bg-[#0878F9]/10 px-2.5 py-1 rounded-full">
+            <span className="text-[10px] font-bold uppercase text-[#C47A45] bg-[#C47A45]/10 px-2.5 py-1 rounded-full">
               AES-256-GCM Encrypted
             </span>
           </div>
-          <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+          <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
             Full account numbers are encrypted at rest and never displayed again after saving. Updating bank details submits them for Super Admin re-verification.
           </p>
 
@@ -282,7 +282,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 required
                 value={form.accountHolderName}
                 onChange={(e) => setForm({ ...form, accountHolderName: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-semibold"
               />
             </div>
             <div>
@@ -294,7 +294,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 placeholder="HDFC0001234"
                 value={form.ifscCode}
                 onChange={(e) => setForm({ ...form, ifscCode: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono font-bold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-mono font-bold"
               />
             </div>
             <div>
@@ -307,7 +307,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 placeholder="9–18 digits"
                 value={form.accountNumber}
                 onChange={(e) => setForm({ ...form, accountNumber: e.target.value.replace(/\D/g, '') })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono font-bold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-mono font-bold"
               />
             </div>
             <div>
@@ -320,7 +320,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 placeholder="Re-enter account number"
                 value={form.confirmAccountNumber}
                 onChange={(e) => setForm({ ...form, confirmAccountNumber: e.target.value.replace(/\D/g, '') })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono font-bold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-mono font-bold"
               />
             </div>
             <div>
@@ -330,7 +330,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 required
                 value={form.bankName}
                 onChange={(e) => setForm({ ...form, bankName: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-semibold"
               />
             </div>
             <div>
@@ -340,7 +340,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 required
                 value={form.branchName}
                 onChange={(e) => setForm({ ...form, branchName: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-semibold"
               />
             </div>
             <div className="sm:col-span-2">
@@ -350,7 +350,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
                 placeholder="gymname@okhdfcbank"
                 value={form.upiId}
                 onChange={(e) => setForm({ ...form, upiId: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold"
+                className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-semibold"
               />
             </div>
           </div>
@@ -360,7 +360,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                className="px-4 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
               >
                 Cancel
               </button>
@@ -377,7 +377,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
       )}
 
       {/* Payout & Transfer History */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
+      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-3">
         <h3 className="text-sm font-black flex items-center gap-2">
           <Clock size={16} className="text-primary" />
           <span>Payout & Transfer History</span>
@@ -386,14 +386,14 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
         {loading ? (
           <p className="text-xs text-surface-mutedLight">Loading payout history...</p>
         ) : !dashboard?.transfers?.length ? (
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
             No payout transfers have been recorded yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-surface-borderLight dark:border-[#1E3459] text-[10px] uppercase text-surface-mutedLight">
+                <tr className="border-b border-surface-borderLight dark:border-[#34383E] text-[10px] uppercase text-surface-mutedLight">
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">Amount</th>
                   <th className="py-2 pr-3">Method</th>
@@ -403,7 +403,7 @@ export const GymPayoutDetailsScreen: React.FC<GymPayoutDetailsScreenProps> = ({ 
               </thead>
               <tbody>
                 {dashboard.transfers.map((t: any) => (
-                  <tr key={t.id} className="border-b border-surface-borderLight/50 dark:border-[#1E3459]/50">
+                  <tr key={t.id} className="border-b border-surface-borderLight/50 dark:border-[#34383E]/50">
                     <td className="py-2.5 pr-3 whitespace-nowrap">{new Date(t.initiatedAt).toLocaleDateString()}</td>
                     <td className="py-2.5 pr-3 font-bold whitespace-nowrap">₹{Number(t.amountInr).toLocaleString('en-IN')}</td>
                     <td className="py-2.5 pr-3 capitalize whitespace-nowrap">{String(t.provider).replace(/_/g, ' ')}</td>

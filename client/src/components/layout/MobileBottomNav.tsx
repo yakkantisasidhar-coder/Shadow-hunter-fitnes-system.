@@ -3,11 +3,12 @@ import {
   Home,
   Dumbbell,
   TrendingUp,
-  User,
-  Users,
-  Building2,
+  UserRound,
+  UsersRound,
+  Landmark,
+  Crown,
   CreditCard,
-  LayoutDashboard,
+  LayoutGrid,
   GraduationCap,
   UserCheck
 } from 'lucide-react';
@@ -29,19 +30,19 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
   const items =
     role === 'super_admin'
       ? [
-          { id: 'admin', label: 'Admin', icon: LayoutDashboard },
-          { id: 'admin-users', label: 'Users', icon: Users },
-          { id: 'admin-gyms', label: 'Gyms', icon: Building2 },
-          { id: 'subscriptions', label: 'Plans', icon: CreditCard },
-          { id: 'profile', label: 'Profile', icon: User }
+          { id: 'admin', label: 'Admin', icon: LayoutGrid },
+          { id: 'admin-users', label: 'Users', icon: UsersRound },
+          { id: 'admin-gyms', label: 'Gyms', icon: Landmark },
+          { id: 'subscriptions', label: 'Plans', icon: Crown },
+          { id: 'profile', label: 'Profile', icon: UserRound }
         ]
       : hasGymOwnerAccess
       ? [
-          { id: 'gym-manage', label: 'Gym', icon: Building2 },
-          { id: 'gym-members', label: 'Members', icon: Users },
+          { id: 'gym-manage', label: 'Gym', icon: Landmark },
+          { id: 'gym-members', label: 'Members', icon: UsersRound },
           { id: 'gym-billing', label: 'Billing', icon: CreditCard },
           { id: 'gym-trainers', label: 'Trainers', icon: UserCheck },
-          { id: 'profile', label: 'Profile', icon: User }
+          { id: 'profile', label: 'Profile', icon: UserRound }
         ]
       : isTrainer
       ? [
@@ -49,13 +50,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentScreen,
           { id: 'trainer-dashboard', label: 'Coach', icon: GraduationCap },
           { id: 'workouts', label: 'Workouts', icon: Dumbbell },
           { id: 'progress', label: 'Progress', icon: TrendingUp },
-          { id: 'profile', label: 'Profile', icon: User }
+          { id: 'profile', label: 'Profile', icon: UserRound }
         ]
       : [
           { id: 'home', label: 'Home', icon: Home },
           { id: 'workouts', label: 'Workouts', icon: Dumbbell },
           { id: 'progress', label: 'Progress', icon: TrendingUp },
-          { id: 'profile', label: 'Profile', icon: User }
+          { id: 'profile', label: 'Profile', icon: UserRound }
         ];
 
   return (

@@ -92,7 +92,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-borderLight dark:bg-surface-borderDark text-surface-mutedLight dark:text-[#94A6C2]">
+      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-borderLight dark:bg-surface-borderDark text-surface-mutedLight dark:text-[#9A9590]">
         Verified Member
       </span>
     );
@@ -101,7 +101,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header Banner */}
-      <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-slate-900 via-[#11203A] to-primary text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-slate-900 via-[#202124] to-primary text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2">
             <Building2 size={12} className="text-primary-light" />
@@ -124,13 +124,13 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
       </div>
 
       {/* Channel Switcher */}
-      <div className="flex border-b border-surface-borderLight dark:border-[#1E3459] gap-4">
+      <div className="flex border-b border-surface-borderLight dark:border-[#34383E] gap-4">
         <button
           onClick={() => setActiveChannel('community')}
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all ${
             activeChannel === 'community'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <Users size={16} />
@@ -141,7 +141,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
           className={`flex items-center space-x-2 pb-3 px-2 text-sm font-bold border-b-2 transition-all ${
             activeChannel === 'trainer_qa'
               ? 'border-primary text-primary dark:text-primary-light'
-              : 'border-transparent text-surface-mutedLight dark:text-[#94A6C2] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
+              : 'border-transparent text-surface-mutedLight dark:text-[#9A9590] hover:text-textPrimary-light dark:hover:text-textPrimary-dark'
           }`}
         >
           <UserCheck size={16} />
@@ -150,15 +150,15 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
       </div>
 
       {/* Message Feed Card */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
-        <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#1E3459]">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
+        <div className="flex justify-between items-center pb-2 border-b border-surface-borderLight dark:border-[#34383E]">
           <div className="flex items-center space-x-2">
             <MessageSquare size={16} className="text-primary" />
             <h3 className="text-xs font-black uppercase tracking-wider text-textPrimary-light dark:text-textPrimary-dark">
               {activeChannel === 'community' ? 'Facility Discussion Feed' : 'Direct Trainer Guidance Thread'}
             </h3>
           </div>
-          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+          <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#9A9590]">
             {messages.length} Messages Logged
           </span>
         </div>
@@ -166,16 +166,16 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
         {/* Messages List */}
         <div className="space-y-4 min-h-[280px] max-h-[480px] overflow-y-auto pr-2">
           {loading ? (
-            <div className="flex justify-center py-12 text-surface-mutedLight dark:text-[#94A6C2] text-xs font-semibold">
+            <div className="flex justify-center py-12 text-surface-mutedLight dark:text-[#9A9590] text-xs font-semibold">
               Loading communication records...
             </div>
           ) : messages.length === 0 ? (
             <div className="text-center py-12 space-y-2">
-              <HelpCircle className="mx-auto text-surface-mutedLight dark:text-[#94A6C2]" size={32} />
-              <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+              <HelpCircle className="mx-auto text-surface-mutedLight dark:text-[#9A9590]" size={32} />
+              <p className="text-xs font-bold text-surface-mutedLight dark:text-[#9A9590]">
                 No inquiries or community updates in this channel yet.
               </p>
-              <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+              <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                 Be the first to post a fitness topic or ask our coaching staff a question below.
               </p>
             </div>
@@ -183,7 +183,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
             messages.map((msg) => (
               <div
                 key={msg.id}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2 transition-all hover:border-primary/30"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] space-y-2 transition-all hover:border-primary/30"
               >
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex items-center space-x-2">
@@ -204,7 +204,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
                       )}
                     </div>
                   </div>
-                  <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                  <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -218,16 +218,16 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
         </div>
 
         {/* Message Input Dock */}
-        <form onSubmit={handleSendMessage} className="pt-4 border-t border-surface-borderLight dark:border-[#1E3459] space-y-3">
+        <form onSubmit={handleSendMessage} className="pt-4 border-t border-surface-borderLight dark:border-[#34383E] space-y-3">
           {activeChannel === 'trainer_qa' && trainers.length > 0 && (
             <div className="flex items-center space-x-3 text-xs">
-              <label className="font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+              <label className="font-bold text-surface-mutedLight dark:text-[#9A9590]">
                 Consult With Trainer:
               </label>
               <select
                 value={selectedTrainerId}
                 onChange={(e) => setSelectedTrainerId(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary"
+                className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 {trainers.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -248,7 +248,7 @@ export const GymCommunityScreen: React.FC<GymCommunityScreenProps> = ({ onNaviga
                   ? 'Ask a question about lifting technique, split recovery, or programming...'
                   : 'Share workout milestones, facility tips, or training plans with gym members...'
               }
-              className="flex-1 px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary"
               disabled={posting}
             />
             <button

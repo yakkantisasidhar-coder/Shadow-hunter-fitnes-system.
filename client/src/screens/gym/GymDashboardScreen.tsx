@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Gym, GymTrainer, GymAnnouncement, GymCompetition } from '../../types';
 import { RoleBadge, resolveVerifiedBadgeRole } from '../../components/common/RoleBadge';
+import { FITNESS_PHOTOS, FitnessImage } from '../../components/ui/BrandLogo';
 
 interface GymDashboardScreenProps {
   onNavigate: (screen: string) => void;
@@ -58,13 +59,22 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
 
   return (
     <div className="space-y-6">
-      {/* Gym Banner — Copper & Emerald on Dark Chocolate/Graphite */}
+      {/* Gym Banner — Copper & Emerald on Dark Chocolate/Graphite with Gym Interior Photography */}
       <div
-        className="relative overflow-hidden rounded-2xl p-5 md:p-7 text-white border border-[#C47A45]/30"
-        style={{
-          background: 'linear-gradient(135deg, #202124 0%, #382820 55%, #163029 100%)'
-        }}
+        className="relative overflow-hidden rounded-2xl p-5 md:p-7 text-white border border-[#C47A45]/30 bg-[#202124]"
       >
+        <FitnessImage
+          src={FITNESS_PHOTOS.gymInterior}
+          alt={gym?.name || 'Commercial gym interior'}
+          className="absolute right-0 top-0 h-full w-3/5 sm:w-1/2 object-cover opacity-30 sm:opacity-38"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(95deg, #202124 0%, rgba(56,40,32,0.92) 52%, rgba(22,48,41,0.58) 100%)'
+          }}
+        />
         <div className="relative z-10 flex flex-col md:flex-row justify-between md:items-center gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -109,14 +119,14 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
 
       {/* Join Code Module if not connected or pending */}
       {(!user?.gymId || user.gymStatus !== 'approved') && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-3">
           <div className="flex items-center space-x-2">
             <Key size={18} className="text-primary" />
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Connect to Your Commercial Gym
             </h3>
           </div>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
             Enter the unique 6-character gym collaboration joining code provided by your front desk to link your membership and unlock the 50% subscription discount.
           </p>
 
@@ -126,7 +136,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value)}
               placeholder="e.g. APEX50"
-              className="flex-1 px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold uppercase"
+              className="flex-1 px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold uppercase"
               required
             />
             <button
@@ -146,7 +156,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
       {/* Announcements & Facility Trainers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Gym Announcements */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-2">
               <Bell size={18} className="text-primary" />
@@ -154,7 +164,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
                 Official Gym Announcements
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#9A9590]">
               Verified Broadcasts
             </span>
           </div>
@@ -163,7 +173,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
             {gymData?.announcements?.map((ann) => (
               <div
                 key={ann.id}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-1.5"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] space-y-1.5"
               >
                 <div className="flex justify-between items-center">
                   <h4 className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">
@@ -175,10 +185,10 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
+                <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] leading-relaxed">
                   {ann.content}
                 </p>
-                <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] block pt-1">
+                <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] block pt-1">
                   Posted by {ann.author} &bull; {new Date(ann.createdAt).toLocaleDateString()}
                 </span>
               </div>
@@ -187,7 +197,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
         </div>
 
         {/* Certified Trainers */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-2">
               <UserCheck size={18} className="text-primary" />
@@ -195,7 +205,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
                 Facility Coaching Staff
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+            <span className="text-[10px] font-bold text-surface-mutedLight dark:text-[#9A9590]">
               {gymData?.trainers?.length || 0} Trainers
             </span>
           </div>
@@ -204,7 +214,7 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
             {gymData?.trainers?.map((trainer) => (
               <div
                 key={trainer.id}
-                className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] flex items-center justify-between"
+                className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] flex items-center justify-between"
               >
                 <div>
                   <h4 className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">
@@ -213,11 +223,11 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
                   <span className="text-[11px] font-bold text-primary dark:text-primary-light block">
                     {trainer.specialty}
                   </span>
-                  <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5 line-clamp-1">
+                  <p className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5 line-clamp-1">
                     {trainer.bio}
                   </p>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-surface-borderLight dark:bg-surface-borderDark text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-surface-borderLight dark:bg-surface-borderDark text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                   {trainer.experienceYears} Yrs Exp
                 </span>
               </div>
@@ -227,15 +237,15 @@ export const GymDashboardScreen: React.FC<GymDashboardScreenProps> = ({ onNaviga
       </div>
 
       {/* Facilities Strip */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-        <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] mb-3">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+        <h4 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590] mb-3">
           Available Facility Amenities
         </h4>
         <div className="flex flex-wrap gap-2">
           {gym?.facilities?.map((fac, idx) => (
             <span
               key={idx}
-              className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-semibold text-textPrimary-light dark:text-textPrimary-dark"
+              className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-semibold text-textPrimary-light dark:text-textPrimary-dark"
             >
               &bull; {fac}
             </span>

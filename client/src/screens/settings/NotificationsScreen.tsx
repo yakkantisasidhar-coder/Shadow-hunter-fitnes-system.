@@ -53,14 +53,14 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = () => {
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Notification Center
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Workout reminders, challenge achievements, payment confirmations, and gym notices.
           </p>
         </div>
 
         <button
           onClick={handleMarkAll}
-          className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold flex items-center space-x-1.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
         >
           <CheckCheck size={14} />
           <span>Mark All Read</span>
@@ -72,7 +72,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = () => {
         {loading ? (
           <div className="p-8 text-center text-xs">Loading notifications...</div>
         ) : notifications.length === 0 ? (
-          <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold">
+          <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold">
             No notifications at this time. You're all caught up!
           </div>
         ) : (
@@ -96,11 +96,11 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = () => {
                     <h4 className="text-xs font-black text-textPrimary-light dark:text-textPrimary-dark">
                       {n.title}
                     </h4>
-                    <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] whitespace-nowrap">
+                    <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] whitespace-nowrap">
                       {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1 leading-relaxed">
                     {n.message}
                   </p>
                 </div>

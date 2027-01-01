@@ -13,7 +13,7 @@ export const TiltCard: React.FC<TiltCardProps> = ({
 }) => {
   return (
     <div
-      className={`sh-card-3d rounded-2xl bg-white dark:bg-[#11203A] border border-[#E2E8F5] dark:border-[#1E3459] shadow-card ${className}`}
+      className={`sh-card-3d rounded-2xl bg-white dark:bg-[#202124] border border-[#E3DDD4] dark:border-[#34383E] shadow-card ${className}`}
       {...rest}
     >
       {children}
@@ -101,14 +101,14 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-[#E5EEFF] dark:text-[#1E3459]"
+          className="text-[#E5EEFF] dark:text-[#34383E]"
         />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#0878F9"
+          stroke="#C47A45"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -118,8 +118,8 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
       </svg>
       {(label || sublabel) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
-          {label && <span className="text-base font-black text-[#101C32] dark:text-white">{label}</span>}
-          {sublabel && <span className="text-[10px] font-semibold text-[#5B6B82] dark:text-[#94A6C2]">{sublabel}</span>}
+          {label && <span className="text-base font-black text-[#202124] dark:text-white">{label}</span>}
+          {sublabel && <span className="text-[10px] font-semibold text-[#77736E] dark:text-[#9A9590]">{sublabel}</span>}
         </div>
       )}
     </div>
@@ -128,6 +128,6 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
 
 export const SkeletonCard: React.FC<{ className?: string }> = ({ className = 'h-28' }) => (
   <div
-    className={`animate-pulse rounded-2xl bg-[#E5EEFF]/70 dark:bg-[#11203A] border border-[#E2E8F5] dark:border-[#1E3459] ${className}`}
+    className={`animate-pulse rounded-2xl bg-[#E5EEFF]/70 dark:bg-[#202124] border border-[#E3DDD4] dark:border-[#34383E] ${className}`}
   />
 );

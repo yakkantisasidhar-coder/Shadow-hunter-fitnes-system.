@@ -43,7 +43,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ onNaviga
         <div>
           <button
             onClick={() => onNavigate('challenges')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Challenges</span>
@@ -51,7 +51,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ onNaviga
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Verified Athletic Achievements
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Certified honors awarded exclusively for real-world physical training compliance and volume milestones.
           </p>
         </div>
@@ -70,8 +70,8 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ onNaviga
               key={badge.id}
               className={`p-6 rounded-3xl border transition-all flex flex-col justify-between ${
                 badge.isUnlocked
-                  ? 'bg-white dark:bg-[#11203A] border-surface-borderLight dark:border-[#1E3459] shadow-sm'
-                  : 'bg-surface-light/50 dark:bg-[#10294D]/50 border-dashed border-surface-borderLight dark:border-[#1E3459] opacity-60'
+                  ? 'bg-white dark:bg-[#202124] border-surface-borderLight dark:border-[#34383E] shadow-sm'
+                  : 'bg-surface-light/50 dark:bg-[#26292E]/50 border-dashed border-surface-borderLight dark:border-[#34383E] opacity-60'
               }`}
             >
               <div>
@@ -80,7 +80,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ onNaviga
                     className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
                       badge.isUnlocked
                         ? 'bg-gradient-to-tr from-primary to-secondary text-white shadow-lg shadow-primary/25'
-                        : 'bg-surface-light dark:bg-[#10294D] text-surface-mutedLight dark:text-[#94A6C2]'
+                        : 'bg-surface-light dark:bg-[#26292E] text-surface-mutedLight dark:text-[#9A9590]'
                     }`}
                   >
                     <Icon size={24} />
@@ -90,25 +90,25 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ onNaviga
                       <CheckCircle2 size={16} />
                     </span>
                   ) : (
-                    <Lock size={16} className="text-surface-mutedLight dark:text-[#94A6C2]" />
+                    <Lock size={16} className="text-surface-mutedLight dark:text-[#9A9590]" />
                   )}
                 </div>
 
                 <h4 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
                   {badge.title}
                 </h4>
-                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
+                <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1 leading-relaxed">
                   {badge.description}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-[#1E3459] text-[10px] font-bold">
+              <div className="mt-4 pt-3 border-t border-surface-borderLight dark:border-[#34383E] text-[10px] font-bold">
                 {badge.isUnlocked ? (
                   <span className="text-emerald-500">
                     Unlocked on {new Date(badge.unlockedAt || '').toLocaleDateString()}
                   </span>
                 ) : (
-                  <span className="text-surface-mutedLight dark:text-[#94A6C2]">
+                  <span className="text-surface-mutedLight dark:text-[#9A9590]">
                     In Progress &bull; Requirements Not Met
                   </span>
                 )}

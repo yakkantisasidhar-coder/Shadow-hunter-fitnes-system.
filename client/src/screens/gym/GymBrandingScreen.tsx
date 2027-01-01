@@ -33,7 +33,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
   const [branding, setBranding] = useState<GymBranding | null>(null);
   const [brandingForm, setBrandingForm] = useState({
     gymName: '',
-    primaryColor: '#0878F9',
+    primaryColor: '#C47A45',
     secondaryColor: '#3B95FF',
     logoUrl: '',
     coverImageUrl: '',
@@ -70,7 +70,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
       setBranding(res.branding);
       setBrandingForm({
         gymName: res.branding.gymName || user?.gymName || '',
-        primaryColor: res.branding.primaryColor || '#0878F9',
+        primaryColor: res.branding.primaryColor || '#C47A45',
         secondaryColor: res.branding.secondaryColor || '#3B95FF',
         logoUrl: res.branding.logoUrl || '',
         coverImageUrl: res.branding.coverImageUrl || '',
@@ -189,7 +189,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#11203A] to-primary p-6 md:p-8 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#202124] to-primary p-6 md:p-8 text-white shadow-xl">
         <div className="relative z-10">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider mb-2">
             <Palette size={12} className="text-primary-light" />
@@ -207,7 +207,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
       </div>
 
       {/* ==================== BRANDING SETTINGS ==================== */}
-      <div className="bg-[#11203A] rounded-3xl p-6 shadow-lg border border-white/5">
+      <div className="bg-[#202124] rounded-3xl p-6 shadow-lg border border-white/5">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-lg font-black text-white flex items-center gap-2">
@@ -245,8 +245,8 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                     type="text"
                     value={brandingForm.primaryColor}
                     onChange={(e) => setBrandingForm({ ...brandingForm, primaryColor: e.target.value })}
-                    className="flex-1 bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
-                    placeholder="#0878F9"
+                    className="flex-1 bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                    placeholder="#C47A45"
                   />
                   <div
                     className="w-10 h-10 rounded-xl border-2 border-white/10 shadow-inner"
@@ -270,7 +270,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                     type="text"
                     value={brandingForm.secondaryColor}
                     onChange={(e) => setBrandingForm({ ...brandingForm, secondaryColor: e.target.value })}
-                    className="flex-1 bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                    className="flex-1 bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                     placeholder="#3B95FF"
                   />
                   <div
@@ -289,7 +289,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                 type="text"
                 value={brandingForm.gymName}
                 onChange={(e) => setBrandingForm({ ...brandingForm, gymName: e.target.value })}
-                className="w-full bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                className="w-full bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                 placeholder="Enter your official gym name"
               />
               <p className="text-[11px] text-white/40 mt-1">
@@ -341,12 +341,12 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                     type="text"
                     value={brandingForm.logoUrl.startsWith('data:') ? '' : brandingForm.logoUrl}
                     onChange={(e) => setBrandingForm({ ...brandingForm, logoUrl: e.target.value })}
-                    className="w-full bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                    className="w-full bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                     placeholder={brandingForm.logoUrl.startsWith('data:') ? 'Uploaded image ready — click Save to apply' : 'https://example.com/logo.png'}
                   />
                 </div>
                 {brandingForm.logoUrl && (
-                  <div className="w-12 h-12 rounded-xl border-2 border-white/10 overflow-hidden bg-[#0C1628] flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl border-2 border-white/10 overflow-hidden bg-[#151719] flex-shrink-0">
                     <img
                       src={brandingForm.logoUrl}
                       alt="Logo preview"
@@ -365,11 +365,11 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                 type="text"
                 value={brandingForm.coverImageUrl}
                 onChange={(e) => setBrandingForm({ ...brandingForm, coverImageUrl: e.target.value })}
-                className="w-full bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                className="w-full bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                 placeholder="https://example.com/cover.jpg"
               />
               {brandingForm.coverImageUrl && (
-                <div className="mt-3 h-32 rounded-2xl border-2 border-white/10 overflow-hidden bg-[#0C1628]">
+                <div className="mt-3 h-32 rounded-2xl border-2 border-white/10 overflow-hidden bg-[#151719]">
                   <img
                     src={brandingForm.coverImageUrl}
                     alt="Cover preview"
@@ -390,7 +390,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                 type="text"
                 value={brandingForm.tagline}
                 onChange={(e) => setBrandingForm({ ...brandingForm, tagline: e.target.value })}
-                className="w-full bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                className="w-full bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                 placeholder="Your gym's tagline or motto..."
               />
             </div>
@@ -406,7 +406,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                   type="text"
                   value={brandingForm.customDomain}
                   readOnly
-                  className="w-full bg-[#0C1628]/50 border border-white/5 rounded-2xl px-4 py-2.5 text-sm text-white/40 cursor-not-allowed"
+                  className="w-full bg-[#151719]/50 border border-white/5 rounded-2xl px-4 py-2.5 text-sm text-white/40 cursor-not-allowed"
                   placeholder="yourgym.com"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -420,7 +420,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
             </div>
 
             {/* White-Label Toggle */}
-            <div className="flex items-center justify-between bg-[#0C1628] rounded-2xl px-4 py-3.5 border border-white/5">
+            <div className="flex items-center justify-between bg-[#151719] rounded-2xl px-4 py-3.5 border border-white/5">
               <div>
                 <p className="text-sm font-bold text-white">White-Label Mode</p>
                 <p className="text-xs text-white/40 mt-0.5">
@@ -445,7 +445,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => onNavigate('public-gym', gymId)}
-                className="px-5 py-2.5 rounded-2xl bg-surface-light dark:bg-[#0C1628] border border-white/10 text-white font-bold text-xs inline-flex items-center gap-2 hover:border-primary transition-all"
+                className="px-5 py-2.5 rounded-2xl bg-surface-light dark:bg-[#151719] border border-white/10 text-white font-bold text-xs inline-flex items-center gap-2 hover:border-primary transition-all"
               >
                 <Eye size={14} className="text-primary-light" />
                 <span>Preview Public Gym Profile</span>
@@ -469,7 +469,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
       </div>
 
       {/* ==================== GYM GALLERY ==================== */}
-      <div className="bg-[#11203A] rounded-3xl p-6 shadow-lg border border-white/5">
+      <div className="bg-[#202124] rounded-3xl p-6 shadow-lg border border-white/5">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-lg font-black text-white flex items-center gap-2">
@@ -502,10 +502,10 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
             {gallery.map((item, index) => (
               <div
                 key={item.id}
-                className="group relative rounded-2xl overflow-hidden border border-white/5 bg-[#0C1628]"
+                className="group relative rounded-2xl overflow-hidden border border-white/5 bg-[#151719]"
               >
                 {/* Image */}
-                <div className="aspect-video overflow-hidden bg-[#0C1628]">
+                <div className="aspect-video overflow-hidden bg-[#151719]">
                   <img
                     src={item.imageUrl}
                     alt={item.caption || 'Gallery image'}
@@ -581,7 +581,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
       {/* ==================== ADD IMAGE MODAL ==================== */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-[#11203A] rounded-3xl shadow-2xl border border-white/10 w-full max-w-md p-6">
+          <div className="bg-[#202124] rounded-3xl shadow-2xl border border-white/10 w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-5">
               <h4 className="text-base font-black text-white">Add Gallery Image</h4>
               <button
@@ -603,14 +603,14 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                   type="text"
                   value={newImageUrl}
                   onChange={(e) => setNewImageUrl(e.target.value)}
-                  className="w-full bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                  className="w-full bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                   placeholder="https://example.com/gym-photo.jpg"
                   autoFocus
                 />
               </div>
 
               {newImageUrl && (
-                <div className="h-32 rounded-2xl border border-white/10 overflow-hidden bg-[#0C1628]">
+                <div className="h-32 rounded-2xl border border-white/10 overflow-hidden bg-[#151719]">
                   <img
                     src={newImageUrl}
                     alt="Preview"
@@ -626,7 +626,7 @@ export const GymBrandingScreen: React.FC<GymBrandingScreenProps> = ({ onNavigate
                   type="text"
                   value={newImageCaption}
                   onChange={(e) => setNewImageCaption(e.target.value)}
-                  className="w-full bg-[#0C1628] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                  className="w-full bg-[#151719] border border-white/10 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
                   placeholder="Describe this photo..."
                 />
               </div>

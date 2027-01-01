@@ -141,7 +141,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
         <div>
           <button
             onClick={() => onNavigate('gym-manage')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Portal</span>
@@ -149,7 +149,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
           <h1 className="text-2xl md:text-3xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Financial Analytics & Collections
           </h1>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Real-time cash flow oversight, operating expense breakdown, recurring renewals, and downloadable audit reports.
           </p>
         </div>
@@ -157,7 +157,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setShowExpenseModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-textPrimary-light dark:text-textPrimary-dark text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:border-primary"
+            className="px-4 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-textPrimary-light dark:text-textPrimary-dark text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:border-primary"
           >
             <Plus size={16} />
             <span>Record Expense</span>
@@ -174,17 +174,17 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
 
       {/* 5-Card Analytics KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2] block">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
+          <span className="text-[10px] font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590] block">
             Billed Revenue
           </span>
           <p className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-1">
             ₹{metrics.totalBilled?.toLocaleString()}
           </p>
-          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">Monthly Generated</span>
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-1 block">Monthly Generated</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-wider text-emerald-500 block">
             Total Collections
           </span>
@@ -194,7 +194,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
           <span className="text-[10px] text-emerald-500/80 font-bold mt-1 block">Cash, UPI & Online</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-wider text-rose-500 block">
             Outstanding Due
           </span>
@@ -204,17 +204,17 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
           <span className="text-[10px] text-rose-500/80 font-bold mt-1 block">Unpaid Invoices</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-wider text-amber-500 block">
             Operating Expenses
           </span>
           <p className="text-xl font-black text-amber-500 mt-1">
             ₹{metrics.totalExpenses?.toLocaleString()}
           </p>
-          <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-1 block">Rent, Staff, Utilities</span>
+          <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-1 block">Rent, Staff, Utilities</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm col-span-2 md:col-span-1">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm col-span-2 md:col-span-1">
           <span className="text-[10px] font-black uppercase tracking-wider text-primary dark:text-primary-light block">
             Net Cash Flow
           </span>
@@ -230,48 +230,48 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
 
       {/* Membership Flow Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex items-center space-x-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex items-center space-x-3">
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-black">
             <Users size={22} />
           </div>
           <div>
-            <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#94A6C2]">New Enrolled Memberships</span>
+            <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#9A9590]">New Enrolled Memberships</span>
             <p className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-0.5">+{metrics.newMembershipsThisMonth} Athletes</p>
             <span className="text-[10px] text-emerald-500 font-bold">This Month</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex items-center space-x-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex items-center space-x-3">
           <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center font-black">
             <Activity size={22} />
           </div>
           <div>
-            <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#94A6C2]">Renewals Succeeded</span>
+            <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#9A9590]">Renewals Succeeded</span>
             <p className="text-xl font-black text-textPrimary-light dark:text-textPrimary-dark mt-0.5">{metrics.renewalsCount} Renewals</p>
             <span className="text-[10px] text-primary dark:text-primary-light font-bold">98.4% Retention Rate</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex items-center space-x-3">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex items-center space-x-3">
           <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center font-black">
             <Clock size={22} />
           </div>
           <div>
-            <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#94A6C2]">Expiring Within 14 Days</span>
+            <span className="text-[10px] font-black uppercase text-surface-mutedLight dark:text-[#9A9590]">Expiring Within 14 Days</span>
             <p className="text-xl font-black text-rose-500 mt-0.5">{metrics.expiringSoonCount} Expiring</p>
-            <span className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">Renewal notices active</span>
+            <span className="text-[10px] text-surface-mutedLight dark:text-[#9A9590]">Renewal notices active</span>
           </div>
         </div>
       </div>
 
       {/* Visual Revenue Trends Chart Strip */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
         <div className="flex justify-between items-center">
           <div>
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Month-over-Month Revenue & Expense Flow
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
               Comparative telemetry of billed dues, collections received, and operating expenses.
             </p>
           </div>
@@ -292,7 +292,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
         </div>
 
         {/* Visual Bar Graph */}
-        <div className="pt-4 grid grid-cols-5 gap-4 items-end h-48 border-b border-surface-borderLight dark:border-[#1E3459] pb-2">
+        <div className="pt-4 grid grid-cols-5 gap-4 items-end h-48 border-b border-surface-borderLight dark:border-[#34383E] pb-2">
           {trends.map((item: any, idx: number) => {
             const maxVal = 100000;
             const billedH = Math.min(100, Math.round((item.billed / maxVal) * 100));
@@ -318,7 +318,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
                     title={`Expenses: ₹${item.expenses}`}
                   />
                 </div>
-                <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#94A6C2] pt-1">
+                <span className="text-[11px] font-bold text-surface-mutedLight dark:text-[#9A9590] pt-1">
                   {item.month}
                 </span>
               </div>
@@ -328,13 +328,13 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
       </div>
 
       {/* Facility Operating Expenses Table */}
-      <div className="bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] rounded-3xl shadow-sm overflow-hidden p-6 space-y-4">
+      <div className="bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] rounded-3xl shadow-sm overflow-hidden p-6 space-y-4">
         <div className="flex justify-between items-center">
           <div>
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark">
               Recent Facility Operating Expenses
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               Track maintenance, rent, trainer payroll, and commercial utility allocations.
             </p>
           </div>
@@ -350,7 +350,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-surface-borderLight dark:border-[#1E3459] bg-surface-light/50 dark:bg-[#10294D]/50 text-surface-mutedLight dark:text-[#94A6C2] font-black uppercase text-[10px]">
+              <tr className="border-b border-surface-borderLight dark:border-[#34383E] bg-surface-light/50 dark:bg-[#26292E]/50 text-surface-mutedLight dark:text-[#9A9590] font-black uppercase text-[10px]">
                 <th className="py-2.5 px-3">Expense Title</th>
                 <th className="py-2.5 px-3">Category</th>
                 <th className="py-2.5 px-3">Date</th>
@@ -360,15 +360,15 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
             </thead>
             <tbody className="divide-y divide-surface-borderLight dark:divide-surface-borderDark">
               {expenses.map((e) => (
-                <tr key={e.id} className="hover:bg-surface-light/30 dark:hover:bg-[#10294D]/30">
+                <tr key={e.id} className="hover:bg-surface-light/30 dark:hover:bg-[#26292E]/30">
                   <td className="py-2.5 px-3 font-bold text-textPrimary-light dark:text-textPrimary-dark">{e.title}</td>
-                  <td className="py-2.5 px-3 uppercase text-[10px] font-bold text-surface-mutedLight dark:text-[#94A6C2]">
-                    <span className="px-2 py-0.5 rounded bg-surface-light dark:bg-[#10294D]">
+                  <td className="py-2.5 px-3 uppercase text-[10px] font-bold text-surface-mutedLight dark:text-[#9A9590]">
+                    <span className="px-2 py-0.5 rounded bg-surface-light dark:bg-[#26292E]">
                       {e.category}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#94A6C2]">{e.date}</td>
-                  <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#94A6C2]">{e.recordedBy}</td>
+                  <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#9A9590]">{e.date}</td>
+                  <td className="py-2.5 px-3 text-surface-mutedLight dark:text-[#9A9590]">{e.recordedBy}</td>
                   <td className="py-2.5 px-3 text-right font-black text-rose-500">₹{e.amount.toLocaleString()}</td>
                 </tr>
               ))}
@@ -380,8 +380,8 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
       {/* MODAL: RECORD FACILITY EXPENSE */}
       {showExpenseModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#1E3459]">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-borderLight dark:border-[#34383E] space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-surface-borderLight dark:border-[#34383E]">
               <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Record Facility Operating Expense
               </h3>
@@ -399,7 +399,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
                   value={expenseForm.title}
                   onChange={(e) => setExpenseForm({ ...expenseForm, title: e.target.value })}
                   placeholder="e.g. Olympic Barbell Calibration Service"
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-medium"
                 />
               </div>
 
@@ -409,7 +409,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
                   <select
                     value={expenseForm.category}
                     onChange={(e: any) => setExpenseForm({ ...expenseForm, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-bold"
                   >
                     <option value="rent">Facility Rent / Lease</option>
                     <option value="salaries">Staff / Trainer Payroll</option>
@@ -427,7 +427,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
                     required
                     value={expenseForm.amount}
                     onChange={(e) => setExpenseForm({ ...expenseForm, amount: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-black text-rose-500"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-black text-rose-500"
                   />
                 </div>
               </div>
@@ -438,7 +438,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
                   type="date"
                   value={expenseForm.date}
                   onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] font-medium"
                 />
               </div>
 
@@ -446,7 +446,7 @@ export const GymFinancialsScreen: React.FC<GymFinancialsScreenProps> = ({ onNavi
                 <button
                   type="button"
                   onClick={() => setShowExpenseModal(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] font-bold text-surface-mutedLight hover:text-textPrimary-light cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -83,7 +83,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
       <div>
         <button
           onClick={() => onNavigate('admin')}
-          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
+          className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Super Admin Dashboard</span>
@@ -116,7 +116,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
             <select
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
             >
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -131,7 +131,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
             <select
               value={selectedRole}
               onChange={(e: any) => setSelectedRole(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
             >
               <option value="individual">Individual Athlete</option>
               <option value="gym_member">Gym Member</option>
@@ -148,7 +148,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
             <select
               value={selectedGymId}
               onChange={(e) => setSelectedGymId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
             >
               {gyms.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -172,12 +172,12 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
                   className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-start space-x-3 ${
                     isChecked
                       ? 'border-primary bg-primary/10 shadow-sm'
-                      : 'border-surface-borderLight dark:border-[#1E3459]'
+                      : 'border-surface-borderLight dark:border-[#34383E]'
                   }`}
                 >
                   <div
                     className={`w-5 h-5 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      isChecked ? 'border-primary bg-primary text-white' : 'border-surface-borderLight dark:border-[#1E3459]'
+                      isChecked ? 'border-primary bg-primary text-white' : 'border-surface-borderLight dark:border-[#34383E]'
                     }`}
                   >
                     {isChecked && <Check size={12} strokeWidth={3} />}
@@ -186,7 +186,7 @@ export const PermissionManagementScreen: React.FC<PermissionManagementScreenProp
                     <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
                       {sub.label}
                     </h4>
-                    <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+                    <p className="text-[10px] text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
                       {sub.desc}
                     </p>
                   </div>

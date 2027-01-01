@@ -28,7 +28,7 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
         <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
           Account Settings & Preferences
         </h2>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+        <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
           Customize system interface theme, telemetry preferences, and push notification triggers.
         </p>
       </div>
@@ -41,8 +41,8 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
       )}
 
       {/* Interface Theme & Appearance */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
           Display & Appearance
         </h3>
 
@@ -51,26 +51,26 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Color Theme
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               Toggle between high-contrast dark commercial mode and clean light mode
             </p>
           </div>
 
           <button
             onClick={toggleTheme}
-            className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold flex items-center space-x-2"
+            className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold flex items-center space-x-2"
           >
             {theme === 'dark' ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-primary-hover" />}
             <span className="capitalize">{theme} Mode</span>
           </button>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-surface-borderLight dark:border-[#1E3459]">
+        <div className="flex items-center justify-between pt-3 border-t border-surface-borderLight dark:border-[#34383E]">
           <div>
             <h4 className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Language / Locale
             </h4>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
               Metric system defaults (kg / cm / ml)
             </p>
           </div>
@@ -78,7 +78,7 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+            className="px-3 py-1.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
           >
             <option value="English (US)">English (US)</option>
             <option value="English (UK)">English (UK)</option>
@@ -89,8 +89,8 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
       </div>
 
       {/* Notification Triggers */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
           Notification Preferences
         </h3>
 
@@ -100,7 +100,7 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
               <span className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                 Daily Workout Scheduling Reminders
               </span>
-              <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+              <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                 Prompt 30 minutes before your scheduled training split
               </span>
             </div>
@@ -112,12 +112,12 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
             />
           </label>
 
-          <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-surface-borderLight dark:border-[#1E3459]">
+          <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-surface-borderLight dark:border-[#34383E]">
             <div>
               <span className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                 Hydration & Macro Logs
               </span>
-              <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+              <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                 Periodic mid-day water intake milestone checks
               </span>
             </div>
@@ -129,12 +129,12 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
             />
           </label>
 
-          <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-surface-borderLight dark:border-[#1E3459]">
+          <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-surface-borderLight dark:border-[#34383E]">
             <div>
               <span className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark block">
                 Connected Gym Official Announcements
               </span>
-              <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+              <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                 Urgent equipment notices and trainer schedule updates
               </span>
             </div>
@@ -156,8 +156,8 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
       </div>
 
       {/* Account Security & Actions */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#94A6C2]">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
+        <h3 className="text-xs font-black uppercase tracking-wider text-surface-mutedLight dark:text-[#9A9590]">
           Account Actions
         </h3>
 
@@ -166,19 +166,19 @@ export const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ on
             <h4 className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
               Privacy & Security Center
             </h4>
-            <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+            <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
               Active sessions, encrypted biometric logs, GDPR data export
             </p>
           </div>
           <button
             onClick={() => onNavigate('privacy-security')}
-            className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
+            className="px-3.5 py-1.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5"
           >
             Review Security
           </button>
         </div>
 
-        <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center">
+        <div className="pt-3 border-t border-surface-borderLight dark:border-[#34383E] flex justify-between items-center">
           <button
             onClick={() => {
               logout();

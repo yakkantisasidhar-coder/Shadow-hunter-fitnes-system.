@@ -47,7 +47,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
     return (
       <div className="min-h-[500px] flex flex-col items-center justify-center space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-secondary animate-pulse" />
-        <p className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] uppercase tracking-widest">
+        <p className="text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] uppercase tracking-widest">
           Loading Coach Credentials...
         </p>
       </div>
@@ -56,10 +56,10 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
 
   if (error || !trainer) {
     return (
-      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-4">
+      <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-center space-y-4">
         <User className="w-12 h-12 text-rose-500 mx-auto" />
         <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">Trainer Not Found</h3>
-        <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+        <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
           {error || 'This coach profile is not publicly available.'}
         </p>
         <button
@@ -79,7 +79,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
       <div className="flex items-center justify-between">
         <button
           onClick={() => onNavigate('leaderboards')}
-          className="flex items-center space-x-2 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary transition-colors"
+          className="flex items-center space-x-2 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back to Rankings</span>
@@ -101,7 +101,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
       </div>
 
       {/* Trainer Profile Card Header */}
-      <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-xl space-y-6">
+      <div className="p-6 md:p-8 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
           <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 text-center md:text-left">
             <img
@@ -129,7 +129,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
                   <button
                     key={idx}
                     onClick={() => onNavigate('public-gym', ag.gymId)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-[11px] font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-[11px] font-bold text-textPrimary-light dark:text-textPrimary-dark hover:border-primary transition-colors"
                   >
                     <Building2 size={13} className="text-primary" />
                     <span>{ag.gymName}</span>
@@ -154,7 +154,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
               {trainer.publicContact.email && (
                 <a
                   href={`mailto:${trainer.publicContact.email}`}
-                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark flex items-center justify-center space-x-1.5"
+                  className="px-4 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark flex items-center justify-center space-x-1.5"
                 >
                   <Mail size={14} />
                   <span>Email Coach</span>
@@ -165,34 +165,34 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
         </div>
 
         {/* Triple Ranking & Verified Rating Ribbon */}
-        <div className="pt-6 border-t border-surface-borderLight dark:border-[#1E3459] grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="pt-6 border-t border-surface-borderLight dark:border-[#34383E] grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">District Trainer Rank</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">District Trainer Rank</span>
             <span className="text-xl font-black text-primary dark:text-primary-light">
               {trainer.districtRank ? `#${trainer.districtRank}` : 'N/A'}
             </span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">State Standing</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">State Standing</span>
             <span className="text-xl font-black text-primary-hover">
               {trainer.stateRank ? `#${trainer.stateRank}` : 'N/A'}
             </span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">National Standing</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">National Standing</span>
             <span className="text-xl font-black text-amber-500">
               {trainer.nationalRank ? `#${trainer.nationalRank}` : 'N/A'}
             </span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block">Student Rating</span>
+            <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block">Student Rating</span>
             <div className="flex items-center space-x-1 text-xl font-black text-emerald-500">
               <Star size={16} className="fill-emerald-500 text-emerald-500" />
               <span>{typeof trainer.averageRating === 'number'
                       ? trainer.averageRating.toFixed(1)
                       : 'N/A'}
                 </span>
-              <span className="text-xs font-normal text-surface-mutedLight dark:text-[#94A6C2]">({typeof trainer.reviewCount === 'number' ? trainer.reviewCount : 0})</span>
+              <span className="text-xs font-normal text-surface-mutedLight dark:text-[#9A9590]">({typeof trainer.reviewCount === 'number' ? trainer.reviewCount : 0})</span>
             </div>
           </div>
         </div>
@@ -203,16 +203,16 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
         {/* Left 2 Cols: Bio, Specializations, Student Reviews */}
         <div className="lg:col-span-2 space-y-6">
           {/* Biography */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-3">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
               Professional Biography
             </h3>
-            <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
+            <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] leading-relaxed">
               {trainer.bio}
             </p>
 
-            <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459]">
-              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-2">
+            <div className="pt-3 border-t border-surface-borderLight dark:border-[#34383E]">
+              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block mb-2">
                 Core Coaching Specializations
               </span>
               <div className="flex flex-wrap gap-2">
@@ -229,13 +229,13 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
           </div>
 
           {/* Genuine Student Testimonials */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider">
                   Verified Student Testimonials
                 </h3>
-                <p className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                <p className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                   Genuine reviews bound to completed coaching sessions.
                 </p>
               </div>
@@ -249,7 +249,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
               {(trainer.approvedReviews || []).map((rev: any) => (
                 <div
                   key={rev.id}
-                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-2"
+                  className="p-4 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] space-y-2"
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex items-center space-x-2">
@@ -267,10 +267,10 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
                       ))}
                     </div>
                   </div>
-                  <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] leading-relaxed">
+                  <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] leading-relaxed">
                     "{rev.text}"
                   </p>
-                  <span className="text-[9px] text-surface-mutedLight dark:text-[#94A6C2] block">
+                  <span className="text-[9px] text-surface-mutedLight dark:text-[#9A9590] block">
                     {new Date(rev.date).toLocaleDateString()}
                   </span>
                 </div>
@@ -282,7 +282,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
         {/* Right 1 Col: Verified Certifications & Career Achievements */}
         <div className="space-y-6">
           {/* Verified Certifications */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-4">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider flex items-center space-x-2">
               <ShieldCheck className="text-emerald-500 w-4 h-4" />
               <span>Verified Qualifications</span>
@@ -292,7 +292,7 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
               {(trainer.certifications || []).map((c: any, i: number) => (
                 <div
                   key={i}
-                  className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] space-y-1"
+                  className="p-3.5 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] space-y-1"
                 >
                   <div className="flex justify-between items-start">
                     <span className="text-xs font-bold text-textPrimary-light dark:text-textPrimary-dark">
@@ -304,18 +304,18 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2] block">
+                  <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590] block">
                     {c.issuingOrg} &bull; Class of {c.year}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="pt-3 border-t border-surface-borderLight dark:border-[#1E3459]">
-              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#94A6C2] block mb-2">
+            <div className="pt-3 border-t border-surface-borderLight dark:border-[#34383E]">
+              <span className="text-[10px] uppercase font-bold text-surface-mutedLight dark:text-[#9A9590] block mb-2">
                 Qualifications (Self-Reported)
               </span>
-              <ul className="space-y-1 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+              <ul className="space-y-1 text-xs text-surface-mutedLight dark:text-[#9A9590]">
                 {(trainer.qualifications || []).map((q: string, i: number) => (
                   <li key={i} className="flex items-center space-x-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -327,12 +327,12 @@ export const PublicTrainerProfileScreen: React.FC<PublicTrainerProfileScreenProp
           </div>
 
           {/* Coaching Career Achievements */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm space-y-3">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm space-y-3">
             <h3 className="text-sm font-black text-textPrimary-light dark:text-textPrimary-dark uppercase tracking-wider flex items-center space-x-2">
               <Award className="text-amber-500 w-4 h-4" />
               <span>Career Milestones</span>
             </h3>
-            <ul className="space-y-2 text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+            <ul className="space-y-2 text-xs text-surface-mutedLight dark:text-[#9A9590]">
               {(trainer.achievements || []).map((ach: string, idx: number) => (
                 <li key={idx} className="flex items-start space-x-2">
                   <Sparkles size={14} className="text-amber-500 flex-shrink-0 mt-0.5" />

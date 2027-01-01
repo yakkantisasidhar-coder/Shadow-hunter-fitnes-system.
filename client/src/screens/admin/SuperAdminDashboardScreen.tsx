@@ -103,7 +103,7 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       desc: 'Grant, audit, suspend, and revoke Gym Owner access with granular permissions across multiple facilities.',
       screen: 'admin-gym-access',
       icon: Key,
-      color: 'text-[#0878F9]'
+      color: 'text-[#C47A45]'
     },
     {
       title: 'Payout Management',
@@ -117,14 +117,14 @@ export const SuperAdminDashboardScreen: React.FC<SuperAdminDashboardScreenProps>
       desc: 'Search, review athlete profiles, suspend non-compliant users, and restore account access.',
       screen: 'admin-users',
       icon: Users,
-      color: 'text-[#0878F9]'
+      color: 'text-[#C47A45]'
     },
     {
       title: 'Gym Facility Management',
       desc: 'Review submitted gym applications, approve partnerships, and suspend non-compliant facilities.',
       screen: 'admin-gyms',
       icon: Building2,
-      color: 'text-[#10294D] dark:text-[#7BC0FF]'
+      color: 'text-[#26292E] dark:text-[#7BC0FF]'
     },
     {
       title: 'Subscription & Entitlement Centre',

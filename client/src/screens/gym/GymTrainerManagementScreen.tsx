@@ -172,7 +172,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
           <ArrowLeft size={16} />
           <span>Back to Gym Portal</span>
         </button>
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-sm text-surface-mutedLight">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-sm text-surface-mutedLight">
           No gym facility is linked to your account yet. Please contact the Super Admin to assign gym access.
         </div>
       </div>
@@ -186,7 +186,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
         <div>
           <button
             onClick={() => onNavigate('gym-manage')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Gym Portal</span>
@@ -194,7 +194,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
           <h2 className="text-2xl font-black text-textPrimary-light dark:text-textPrimary-dark">
             Facility Trainer Roster
           </h2>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1">
             Assign existing athletes as trainers using their 10-digit SH ID or manage your active coaching roster.
           </p>
         </div>
@@ -229,10 +229,10 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
       {loading ? (
         <div className="p-8 text-center text-xs text-surface-mutedLight">Loading trainers...</div>
       ) : trainers.length === 0 ? (
-        <div className="p-8 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] text-center space-y-2">
+        <div className="p-8 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] text-center space-y-2">
           <UserCheck size={28} className="mx-auto text-primary opacity-70" />
           <p className="text-sm font-bold text-textPrimary-light dark:text-textPrimary-dark">No trainers assigned yet</p>
-          <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2]">
+          <p className="text-xs text-surface-mutedLight dark:text-[#9A9590]">
             Click "Add Trainer" to assign an existing user using their 10-digit SH ID.
           </p>
         </div>
@@ -241,14 +241,14 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
           {trainers.map((tr) => (
             <div
               key={tr.id}
-              className="p-6 rounded-3xl bg-white dark:bg-[#11203A] border border-surface-borderLight dark:border-[#1E3459] shadow-sm flex flex-col justify-between space-y-4"
+              className="p-6 rounded-3xl bg-white dark:bg-[#202124] border border-surface-borderLight dark:border-[#34383E] shadow-sm flex flex-col justify-between space-y-4"
             >
               <div>
                 <div className="flex justify-between items-center mb-2 gap-2">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary dark:text-primary-light">
                     {tr.specialty}
                   </span>
-                  <span className="text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2]">
+                  <span className="text-xs font-bold text-surface-mutedLight dark:text-[#9A9590]">
                     {tr.experienceYears} Years Exp
                   </span>
                 </div>
@@ -256,14 +256,14 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                 <h3 className="text-base font-black text-textPrimary-light dark:text-textPrimary-dark">
                   Coach {tr.name}
                 </h3>
-                <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-1 leading-relaxed">
+                <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-1 leading-relaxed">
                   {tr.bio}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-surface-borderLight dark:border-[#1E3459] flex justify-between items-center text-xs gap-2">
+              <div className="pt-4 border-t border-surface-borderLight dark:border-[#34383E] flex justify-between items-center text-xs gap-2">
                 <div>
-                  <span className="text-surface-mutedLight dark:text-[#94A6C2]">Active Athletes: </span>
+                  <span className="text-surface-mutedLight dark:text-[#9A9590]">Active Athletes: </span>
                   <span className="font-extrabold text-primary dark:text-primary-light">{tr.assignedClientsCount ?? 0}</span>
                 </div>
                 <button
@@ -284,18 +284,18 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
       {/* Add Trainer Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11203A] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#1E3459] space-y-4">
+          <div className="bg-white dark:bg-[#202124] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-surface-borderLight dark:border-[#34383E] space-y-4">
             <div>
               <h3 className="text-lg font-black text-textPrimary-light dark:text-textPrimary-dark">
                 Add Facility Trainer
               </h3>
-              <p className="text-xs text-surface-mutedLight dark:text-[#94A6C2] mt-0.5">
+              <p className="text-xs text-surface-mutedLight dark:text-[#9A9590] mt-0.5">
                 Assign an existing Shadow Hunter account by SH ID without changing their primary role.
               </p>
             </div>
 
             {/* Mode Switcher */}
-            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-light dark:bg-[#10294D]">
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-light dark:bg-[#26292E]">
               <button
                 type="button"
                 onClick={() => {
@@ -305,7 +305,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                 className={`py-2 rounded-lg text-xs font-bold transition-all ${
                   modalMode === 'shid'
                     ? 'bg-primary text-white shadow-sm'
-                    : 'text-surface-mutedLight dark:text-[#94A6C2]'
+                    : 'text-surface-mutedLight dark:text-[#9A9590]'
                 }`}
               >
                 Assign by SH ID
@@ -319,7 +319,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                 className={`py-2 rounded-lg text-xs font-bold transition-all ${
                   modalMode === 'manual'
                     ? 'bg-primary text-white shadow-sm'
-                    : 'text-surface-mutedLight dark:text-[#94A6C2]'
+                    : 'text-surface-mutedLight dark:text-[#9A9590]'
                 }`}
               >
                 Create Profile
@@ -343,7 +343,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                     value={searchShId}
                     onChange={(e) => setSearchShId(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="Enter 10-digit SH ID"
-                    className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-mono font-bold"
+                    className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-mono font-bold"
                   />
                   <button
                     type="submit"
@@ -357,7 +357,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
 
                 {lookupResult && (
                   <div className="space-y-3">
-                    <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#10294D] border border-primary/20 flex items-center gap-3">
+                    <div className="p-3 rounded-2xl bg-surface-light dark:bg-[#26292E] border border-primary/20 flex items-center gap-3">
                       {lookupResult.avatarUrl ? (
                         <img
                           src={lookupResult.avatarUrl}
@@ -379,7 +379,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                         <p className="text-[11px] font-mono text-primary font-bold">
                           SH ID: {lookupResult.shId}
                         </p>
-                        <p className="text-[10px] text-surface-mutedLight dark:text-[#94A6C2]">
+                        <p className="text-[10px] text-surface-mutedLight dark:text-[#9A9590]">
                           Verified: {lookupResult.isVerified ? 'Yes' : 'Pending'}
                         </p>
                       </div>
@@ -392,7 +392,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                           type="text"
                           value={specialty}
                           onChange={(e) => setSpecialty(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                          className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                         />
                       </div>
                       <div>
@@ -402,7 +402,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                           min={0}
                           value={experienceYears}
                           onChange={(e) => setExperienceYears(Number(e.target.value))}
-                          className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                          className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                         />
                       </div>
                     </div>
@@ -414,7 +414,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder="Certified strength and conditioning coach..."
-                        className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
+                        className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs"
                       />
                     </div>
                   </div>
@@ -424,7 +424,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                    className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                   >
                     Cancel
                   </button>
@@ -447,7 +447,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. David Miller, CSCS"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                     required
                   />
                 </div>
@@ -460,7 +460,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="coach@gym.com"
-                      className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
+                      className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs"
                     />
                   </div>
                   <div>
@@ -470,7 +470,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                       min={0}
                       value={experienceYears}
                       onChange={(e) => setExperienceYears(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                      className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                     />
                   </div>
                 </div>
@@ -482,7 +482,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                     value={specialty}
                     onChange={(e) => setSpecialty(e.target.value)}
                     placeholder="e.g. Biomechanics & Olympic Weightlifting"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                     required
                   />
                 </div>
@@ -494,7 +494,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Certified conditioning coach specializing in strength..."
-                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#10294D] border border-surface-borderLight dark:border-[#1E3459] text-xs"
+                    className="w-full px-3 py-2 rounded-xl bg-surface-light dark:bg-[#26292E] border border-surface-borderLight dark:border-[#34383E] text-xs"
                   />
                 </div>
 
@@ -502,7 +502,7 @@ export const GymTrainerManagementScreen: React.FC<GymTrainerManagementScreenProp
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#1E3459] text-xs font-bold"
+                    className="flex-1 py-2.5 rounded-xl border border-surface-borderLight dark:border-[#34383E] text-xs font-bold"
                   >
                     Cancel
                   </button>

@@ -48,7 +48,7 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
         <div>
           <button
             onClick={() => onNavigate('admin')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#94A6C2] hover:text-primary mb-2 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold text-surface-mutedLight dark:text-[#9A9590] hover:text-primary mb-2 transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Back to Super Admin Dashboard</span>
@@ -113,14 +113,14 @@ export const UserAdministrationScreen: React.FC<UserAdministrationScreenProps> =
                       <div className="font-bold text-textPrimary-light dark:text-textPrimary-dark">
                         {u.fullName}
                       </div>
-                      <span className="text-[11px] text-surface-mutedLight dark:text-[#94A6C2]">
+                      <span className="text-[11px] text-surface-mutedLight dark:text-[#9A9590]">
                         {u.email}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 font-bold">
                       <RoleBadge role={resolveVerifiedBadgeRole(u)} size="sm" />
                     </td>
-                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#94A6C2] font-medium">
+                    <td className="py-3.5 px-4 text-surface-mutedLight dark:text-[#9A9590] font-medium">
                       {u.gymName || 'Global Platform'}
                     </td>
                     <td className="py-3.5 px-4 uppercase font-bold text-primary dark:text-primary-light">
