@@ -92,15 +92,15 @@ const PublicTrainerProfileScreen = lazy(() => import('./screens/public/PublicTra
 const PublicMemberProfileScreen = lazy(() => import('./screens/public/PublicMemberProfileScreen').then((m) => ({ default: m.PublicMemberProfileScreen })));
 
 const ScreenLoadingFallback: React.FC = () => (
-  <div className="space-y-4 py-2" role="status" aria-label="Loading screen">
-    <div className="h-28 w-full rounded-3xl sh-skeleton" />
+  <div className="sh-screen-transition space-y-4 py-2 min-h-[45vh]" role="status" aria-label="Loading screen">
+    <div className="h-24 w-full rounded-[24px] sh-skeleton" />
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div className="h-24 rounded-2xl sh-skeleton" />
-      <div className="h-24 rounded-2xl sh-skeleton" />
-      <div className="h-24 rounded-2xl sh-skeleton" />
-      <div className="h-24 rounded-2xl sh-skeleton" />
+      <div className="h-20 rounded-[20px] sh-skeleton" />
+      <div className="h-20 rounded-[20px] sh-skeleton" />
+      <div className="h-20 rounded-[20px] sh-skeleton" />
+      <div className="h-20 rounded-[20px] sh-skeleton" />
     </div>
-    <div className="h-44 w-full rounded-3xl sh-skeleton" />
+    <div className="h-36 w-full rounded-[20px] sh-skeleton" />
   </div>
 );
 

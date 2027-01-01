@@ -1,7 +1,7 @@
 // Shadow Hunter Fitness System - Production Service Worker
 // Caches static app shell only. Never caches API calls, Firebase Auth, or Razorpay payments.
 
-const CACHE_NAME = 'shadow-hunter-pwa-v10';
+const CACHE_NAME = 'shadow-hunter-pwa-v11';
 const APP_SHELL = [
   '/',
   '/index.html',
